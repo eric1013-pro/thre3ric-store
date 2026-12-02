@@ -1,0 +1,12 @@
+@import "tailwindcss";
+@custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
+
+@theme {
+  --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", sans-serif;
+  /* THRE3RIC STORE 팔레트 (사진 1) */
+  --color-abyss: #021024;
+  --color-deep: #052659;
+  --color-steel: #5483B3;
+  --color-mist: #7DA0CA;
+  --color-ice: #C1E8FF;
+}
