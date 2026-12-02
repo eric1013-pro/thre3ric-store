@@ -26,7 +26,7 @@ export default function DevPage({ id, road }: { id: string; road?: boolean }) {
   const shareUrl = location.origin + location.pathname.replace(/[^/]*$/, '') + '#/studio/' + S.id
   return (
     <div ref={sc} className="h-full overflow-y-auto overscroll-contain">
-      <PageHead scroller={sc} title={S.name} at={150} right={<GlassButton size="md" aria-label="공유" className="!w-10 !px-0" icon={<Share2 />} iconPosition="start" onClick={async () => { try { if (navigator.share) await navigator.share({ title: S.name, url: shareUrl }); else { await navigator.clipboard.writeText(shareUrl); toast('링크를 복사했어요', 'ok') } } catch { } }}>{''}</GlassButton>} />
+      <PageHead scroller={sc} title={S.name} at={150} right={<GlassButton size="md" aria-label="공유" className="!w-10 !px-0 rounded-[14px]" icon={<Share2 />} iconPosition="start" onClick={async () => { try { if (navigator.share) await navigator.share({ title: S.name, url: shareUrl }); else { await navigator.clipboard.writeText(shareUrl); toast('링크를 복사했어요', 'ok') } } catch { } }}>{''}</GlassButton>} />
       <div className="relative overflow-hidden pb-7 pt-[calc(env(safe-area-inset-top)+70px)]" style={{ background: C[1] }}>
         <span aria-hidden className="absolute -left-20 -top-24 size-[300px] rounded-full" style={{ background: C[0], opacity: 0.8 }} />
         <span aria-hidden className="absolute right-[-60px] top-[60px] h-20 w-[260px] rounded-full bg-[#C1E8FF]/70" />

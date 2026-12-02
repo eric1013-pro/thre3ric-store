@@ -40,7 +40,7 @@ export default function Present({ S0, onClose }: { S0: Studio; onClose: () => vo
       <span aria-hidden className="pres-blob2 absolute -right-20 bottom-24 h-28 w-[340px] rounded-full bg-[#C1E8FF]/60" />
       <span aria-hidden className="absolute -left-10 bottom-52 h-20 w-[260px] rounded-full bg-[#021024]/50" />
       <header className="relative z-10 flex items-center gap-3 px-4 pt-[calc(env(safe-area-inset-top)+10px)]">
-        <GlassButton size="md" aria-label="닫기" className="!w-10 !px-0" icon={<X />} iconPosition="start" onClick={close} pull={false}>{''}</GlassButton>
+        <GlassButton size="md" aria-label="닫기" className="!w-10 !px-0 rounded-[14px]" icon={<X />} iconPosition="start" onClick={close} pull={false}>{''}</GlassButton>
         <span className="min-w-0 flex-1"><b className="block truncate text-[16px] font-extrabold text-white">{S.name}</b><span className="text-[12px] text-white/70">{live ? '라이브 발표 중' : '로드맵 발표'}</span></span>
         {live && <span className="live-dot flex h-7 items-center gap-1.5 rounded-[9px] bg-[#FF3B5C] px-2.5 text-[12px] font-black tracking-wider text-white"><i className="size-1.5 rounded-[2px] bg-white" />LIVE</span>}
       </header>
@@ -55,9 +55,9 @@ export default function Present({ S0, onClose }: { S0: Studio; onClose: () => vo
           <GlassTabs aria-label="보는 방법" value={mode} onValueChange={v => setMode(v as any)} options={[{ value: 'follow', label: '따라가기' }, { value: 'free', label: '따로 보기' }]} highlightClassName="bg-[#2B5C9A]" className="!bg-[#021024]/60" />
         </div>}
         <div className="flex items-center gap-4 text-[13px] font-bold text-white/80">
-          <GlassButton size="lg" aria-label="이전" className="!w-12 !px-0" disabled={i === 0 || follow} icon={<ChevronLeft />} iconPosition="start" onClick={() => go(i - 1)} pull={false}>{''}</GlassButton>
+          <GlassButton size="lg" aria-label="이전" className="!w-12 !px-0 rounded-[16px]" disabled={i === 0 || follow} icon={<ChevronLeft />} iconPosition="start" onClick={() => go(i - 1)} pull={false}>{''}</GlassButton>
           <span>{i + 1} / {N}</span>
-          <GlassButton size="lg" aria-label="다음" className="!w-12 !px-0" disabled={i === N - 1 || follow} icon={<ChevronRight />} iconPosition="start" onClick={() => go(i + 1)} pull={false}>{''}</GlassButton>
+          <GlassButton size="lg" aria-label="다음" className="!w-12 !px-0 rounded-[16px]" disabled={i === N - 1 || follow} icon={<ChevronRight />} iconPosition="start" onClick={() => go(i + 1)} pull={false}>{''}</GlassButton>
         </div>
       </footer>
     </div>

@@ -11,7 +11,7 @@ export default function PageHead({ title, scroller, right, at = 120 }: { title?:
   return (
     <div className={'phead pointer-events-none absolute inset-x-0 top-0 z-20 flex items-center gap-2 px-3 pb-2 pt-[calc(env(safe-area-inset-top)+8px)]' + (sc ? ' sc' : '')}>
       <span aria-hidden className="phead-bg absolute inset-0" />
-      <GlassButton size="md" aria-label="뒤로" onClick={back} className="pointer-events-auto !w-10 !px-0" icon={<ChevronLeft />} iconPosition="start" pull={false}>{''}</GlassButton>
+      <GlassButton size="md" aria-label="뒤로" onClick={back} className="pointer-events-auto !w-10 !px-0 rounded-[14px]" icon={<ChevronLeft />} iconPosition="start" pull={false}>{''}</GlassButton>
       <b className="phead-t relative min-w-0 flex-1 truncate text-center text-[16px] font-extrabold text-white">{title}</b>
       <span className="pointer-events-auto relative flex min-w-10 items-center justify-end gap-2">{right}</span>
     </div>

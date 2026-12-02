@@ -32,10 +32,10 @@ export default function Player({ w, onClose }: { w: Work; onClose: () => void })
         {ld && <div className="absolute inset-0 grid place-items-center bg-abyss"><div className="flex flex-col items-center gap-4"><AppIcon w={w} size={84} className="loading-pop" /><span className="text-[14px] font-semibold text-mist">{w.title} 여는 중</span></div></div>}
       </div>
       <div className="pointer-events-none absolute inset-x-0 top-0 flex items-center justify-between px-3 pt-[calc(env(safe-area-inset-top)+8px)]">
-        <GlassButton size="md" aria-label="닫기" className="pointer-events-auto !w-10 !px-0" icon={<X />} iconPosition="start" onClick={close} pull={false}>{''}</GlassButton>
+        <GlassButton size="md" aria-label="닫기" className="pointer-events-auto !w-10 !px-0 rounded-[14px]" icon={<X />} iconPosition="start" onClick={close} pull={false}>{''}</GlassButton>
         <span className="pointer-events-auto">
           <GlassDropdownMenu over="edge">
-            <GlassDropdownMenuTrigger aria-label="앱 메뉴" className="!h-10 !w-10 !px-0"><Ellipsis /></GlassDropdownMenuTrigger>
+            <GlassDropdownMenuTrigger aria-label="앱 메뉴" className="!h-10 !w-[54px] !px-0"><Ellipsis /></GlassDropdownMenuTrigger>
             <GlassDropdownMenuContent align="end">
               <GlassDropdownMenuItem onSelect={() => { setLd(true); setK(x => x + 1) }}><RotateCcw size={16} />처음부터 다시</GlassDropdownMenuItem>
               <GlassDropdownMenuItem onSelect={() => { close(); setTimeout(() => nav.openApp(w), 400) }}><Info size={16} />앱 정보 · 리뷰</GlassDropdownMenuItem>

@@ -43,7 +43,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
     <div ref={sc} className="h-full overflow-y-auto overscroll-contain">
       <PageHead scroller={sc} title={w.title} at={170}
         right={<GlassDropdownMenu over="edge">
-          <GlassDropdownMenuTrigger aria-label="더 보기" className="!h-10 !w-10 !px-0"><Ellipsis /></GlassDropdownMenuTrigger>
+          <GlassDropdownMenuTrigger aria-label="더 보기" className="!h-10 !w-[54px] !px-0"><Ellipsis /></GlassDropdownMenuTrigger>
           <GlassDropdownMenuContent align="end">
             <GlassDropdownMenuItem onSelect={share}><Share2 size={16} />공유하기</GlassDropdownMenuItem>
             <GlassDropdownMenuItem onSelect={() => { navigator.clipboard?.writeText(shareUrl(w)).then(() => toast('링크를 복사했어요', 'ok'), () => toast(shareUrl(w))) }}><Link2 size={16} />링크 복사</GlassDropdownMenuItem>
