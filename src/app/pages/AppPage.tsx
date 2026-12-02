@@ -191,14 +191,16 @@ function BuyDialog({ w, open, onOpenChange }: { w: Work; open: boolean; onOpenCh
   const me = useStore(s => s.me)
   const nav = useNav()
   const [done, setDone] = useState(false)
-  const p = price(w), have = (me && me.coins) || 0
-  useEffect(() => { if (!open) setDone(false) }, [open])
+  const p = price(w), now = (me && me.coins) || 0
+  // 연 순간의 잔액을 기억해요: 결제 뒤에 숫자가 한 번 더 빠져 보이지 않게
+  const [have, setHave] = useState(now)
+  useEffect(() => { if (open) setHave(now); else setDone(false) }, [open])
   return (
     <GlassDialog open={open} onOpenChange={o => onOpenChange(o)}>
       <GlassDialogContent className="!w-[min(25rem,calc(100%-2rem))]">
-        <div className="flex items-center gap-3"><AppIcon w={w} size={56} /><div className="min-w-0"><GlassDialogTitle>{w.title}</GlassDialogTitle><GlassDialogDescription>{p} D-ot으로 사면 언제든 바로 열 수 있어요.</GlassDialogDescription></div></div>
+        <div className="flex items-center gap-3"><AppIcon w={w} size={56} /><div className="min-w-0"><GlassDialogTitle>{w.title}</GlassDialogTitle><GlassDialogDescription className="!mt-0.5">{done ? '내 앱에 들어왔어요. 언제든 바로 열 수 있어요.' : p + ' D-ot으로 사면 언제든 바로 열 수 있어요.'}</GlassDialogDescription></div></div>
         <div className="flex items-center justify-between rounded-[16px] bg-black/20 px-4 py-3 text-[14px]"><span className="opacity-75">내 D-ot</span><b className={cx('flex items-center gap-1.5', have < p && 'text-[#FF9AA8]')}><Dot size={16} />{have.toLocaleString()} → {Math.max(0, have - p).toLocaleString()}</b></div>
-        {have < p ? <p className="text-[13.5px] font-semibold text-[#FF9AA8]">D-ot이 {p - have} 모자라요. DKO에서 모으거나 충전해 주세요.</p> : (
+        {have < p && !done ? <p className="text-[13.5px] font-semibold text-[#FF9AA8]">D-ot이 {p - have} 모자라요. DKO에서 모으거나 충전해 주세요.</p> : (
           <GlassSlideToConfirm className="w-full" size="lg" fillClassName="bg-[#7DA0CA] text-[#021024]" pendingLabel="결제하는 중" successLabel="구매 완료" errorLabel="결제하지 못했어요 · 다시 밀어 주세요"
             onConfirm={async () => { await act.buy(w); setDone(true); navigator.vibrate?.([16, 40, 20]) }}>{'밀어서 ' + p + ' D-ot 결제'}</GlassSlideToConfirm>
         )}
