@@ -52,9 +52,9 @@ export default function SearchTab() {
           <div className="mb-3 flex items-end justify-between px-5"><h2 className="text-[20px] font-extrabold text-white">최근 검색</h2><button type="button" onClick={() => { localStorage.removeItem('t3-rq'); setRq([]) }} className="press text-[14px] font-semibold text-ice">지우기</button></div>
           <div className="flex flex-wrap gap-2 px-5">
             {rq.map(r => (
-              <span key={r.layer + r.v} className="rise inline-flex h-9 items-center gap-1.5 rounded-[12px] bg-deep pl-3 pr-1.5 text-[14px] font-semibold text-white ring-1 ring-ice/10">
+              <span key={r.layer + r.v} className="rise inline-flex h-9 items-center gap-1.5 rounded-ctl bg-deep pl-3 pr-1.5 text-[14px] font-semibold text-white ring-1 ring-ice/10">
                 <button type="button" onClick={() => open(r.layer, r.v)} className="press flex items-center gap-1.5"><History size={14} className="text-mist" />{r.l}</button>
-                <button type="button" aria-label="지우기" onClick={() => { const L = getRq().filter(x => !(x.v === r.v && x.layer === r.layer)); localStorage.setItem('t3-rq', JSON.stringify(L)); setRq(L) }} className="press grid size-6 place-items-center rounded-[8px] text-mist"><X size={13} /></button>
+                <button type="button" aria-label="지우기" onClick={() => { const L = getRq().filter(x => !(x.v === r.v && x.layer === r.layer)); localStorage.setItem('t3-rq', JSON.stringify(L)); setRq(L) }} className="press grid size-6 place-items-center rounded-tag text-mist"><X size={13} /></button>
               </span>
             ))}
           </div>
@@ -63,14 +63,14 @@ export default function SearchTab() {
       {tags.length > 0 && (
         <section className="mt-8">
           <SectionHead t="많이 쓰는 태그" />
-          <div className="flex flex-wrap gap-2 px-5">{tags.slice(0, 12).map((t, i) => <button key={t} type="button" onClick={() => open('tags', t)} className="rise press h-9 rounded-[12px] bg-deep px-3 text-[14px] font-semibold text-ice ring-1 ring-ice/10" style={{ '--d': i * 25 + 'ms' } as CSSProperties}>#{t}</button>)}</div>
+          <div className="flex flex-wrap gap-2 px-5">{tags.slice(0, 12).map((t, i) => <button key={t} type="button" onClick={() => open('tags', t)} className="rise press h-9 rounded-ctl bg-deep px-3 text-[14px] font-semibold text-ice ring-1 ring-ice/10" style={{ '--d': i * 25 + 'ms' } as CSSProperties}>#{t}</button>)}</div>
         </section>
       )}
       <section className="mt-8">
         <SectionHead t="둘러보기" />
         <div className="grid grid-cols-2 gap-3 px-5">
           {BROWSE.map(([k, l, a, b], i) => (
-            <button key={k} type="button" onClick={() => browse(k, l)} className="rise press relative h-[92px] overflow-hidden rounded-[22px] p-3.5 text-left" style={{ background: b, '--d': i * 30 + 'ms' } as CSSProperties}>
+            <button key={k} type="button" onClick={() => browse(k, l)} className="rise press relative h-[92px] overflow-hidden rounded-card p-3.5 text-left" style={{ background: b, '--d': i * 30 + 'ms' } as CSSProperties}>
               <span aria-hidden className="absolute -right-8 -top-10 size-28 rounded-full" style={{ background: a, opacity: 0.9 }} />
               <b className="relative text-[16px] font-extrabold text-white drop-shadow">{l}</b>
             </button>

@@ -26,7 +26,7 @@ export default function DevPage({ id, road }: { id: string; road?: boolean }) {
   const shareUrl = location.origin + location.pathname.replace(/[^/]*$/, '') + '#/studio/' + S.id
   return (
     <div ref={sc} className="h-full overflow-y-auto overscroll-contain">
-      <PageHead scroller={sc} title={S.name} at={150} right={<GlassButton size="md" aria-label="공유" className="!w-10 !px-0 rounded-[14px]" icon={<Share2 />} iconPosition="start" onClick={async () => { try { if (navigator.share) await navigator.share({ title: S.name, url: shareUrl }); else { await navigator.clipboard.writeText(shareUrl); toast('링크를 복사했어요', 'ok') } } catch { } }}>{''}</GlassButton>} />
+      <PageHead scroller={sc} title={S.name} at={150} right={<GlassButton size="md" aria-label="공유" className="!w-10 !px-0 rounded-btn" icon={<Share2 />} iconPosition="start" onClick={async () => { try { if (navigator.share) await navigator.share({ title: S.name, url: shareUrl }); else { await navigator.clipboard.writeText(shareUrl); toast('링크를 복사했어요', 'ok') } } catch { } }}>{''}</GlassButton>} />
       <div className="relative overflow-hidden pb-7 pt-[calc(env(safe-area-inset-top)+70px)]" style={{ background: C[1] }}>
         <span aria-hidden className="absolute -left-20 -top-24 size-[300px] rounded-full" style={{ background: C[0], opacity: 0.8 }} />
         <span aria-hidden className="absolute right-[-60px] top-[60px] h-20 w-[260px] rounded-full bg-[#C1E8FF]/70" />
@@ -47,7 +47,7 @@ export default function DevPage({ id, road }: { id: string; road?: boolean }) {
         <section ref={roadRef} className="mt-10 scroll-mt-[calc(env(safe-area-inset-top)+64px)] px-5">
           <div className="flex items-end justify-between gap-3">
             <div><h2 className="text-[22px] font-extrabold text-white">개발 로드맵</h2><p className="text-[13px] text-mist">전체 진행률 {roadProg(L)}% · 완료 {done.length} / {L.length}</p></div>
-            <GlassTabs aria-label="로드맵 보기" value={f} onValueChange={v => setF(v as any)} options={[{ value: 'open', label: '진행 ' + open.length }, { value: 'done', label: '완료 ' + done.length }]} highlightClassName="bg-[#2B5C9A]" className="!bg-deep/80" />
+            <GlassTabs aria-label="로드맵 보기" value={f} onValueChange={v => setF(v as any)} options={[{ value: 'open', label: '진행 ' + open.length }, { value: 'done', label: '완료 ' + done.length }]} highlightClassName="bg-[#2B5C9A] !rounded-ctl" className="!rounded-btn !bg-deep/80" />
           </div>
           <div className="mt-3 h-2 overflow-hidden rounded-full bg-white/10"><span className="bar block h-full rounded-full bg-ice" style={{ width: roadProg(L) + '%' }} /></div>
           <div className="mt-4 flex flex-col gap-3">{(f === 'open' ? open : done).map((x, i) => <RoadCard key={x.id} S={S} x={x} i={i} />)}{(f === 'open' ? open : done).length === 0 && <p className="py-6 text-center text-[14px] text-mist">{f === 'open' ? '진행 중인 계획이 없어요' : '아직 완료한 계획이 없어요'}</p>}</div>

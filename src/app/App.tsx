@@ -1,6 +1,8 @@
 // THRE3RIC STORE
 import { useEffect, useState } from 'react'
 import { boot, useStore } from '@/lib/store'
+import { inDko } from '@/lib/bridge'
+inDko()
 import { StoreAppIcon } from '@/brand/Wordmark'
 import Intro from './Intro'
 import Login from './Login'

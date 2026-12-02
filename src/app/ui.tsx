@@ -65,7 +65,7 @@ export function GetPill({ w, onRun, className = '' }: { w: Work; onRun: (w: Work
   const own = owns(me, uid, isAdmin, w, S)
   const p = price(w)
   return (
-    <button type="button" onClick={e => { e.stopPropagation(); onRun(w) }} className={cx('press h-[30px] shrink-0 rounded-[10px] px-4 text-[14px] font-extrabold', own ? 'bg-ice/15 text-ice' : 'bg-ice text-deep', className)}>
+    <button type="button" onClick={e => { e.stopPropagation(); onRun(w) }} className={cx('press h-[30px] shrink-0 rounded-ctl px-4 text-[14px] font-extrabold', own ? 'bg-ice/15 text-ice' : 'bg-ice text-deep', className)}>
       {own ? '열기' : p + ' D-ot'}
     </button>
   )
@@ -98,7 +98,7 @@ export function AppRow({ w, onOpen, onRun, rank, sub, i = 0 }: { w: Work; onOpen
 export function Empty({ icon, t, sub, children }: { icon?: ReactNode; t: string; sub?: string; children?: ReactNode }) {
   return (
     <div className="flex flex-col items-center px-8 py-14 text-center">
-      {icon && <div className="mb-4 grid size-16 place-items-center rounded-[22px] bg-deep text-ice">{icon}</div>}
+      {icon && <div className="mb-4 grid size-16 place-items-center rounded-card bg-deep text-ice">{icon}</div>}
       <b className="text-[17px] font-bold text-white">{t}</b>
       {sub && <p className="mt-1.5 text-[14px] leading-relaxed text-mist">{sub}</p>}
       {children}

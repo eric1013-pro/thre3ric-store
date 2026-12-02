@@ -11,6 +11,7 @@ import { AppIcon, AppRow, Dot, Empty, SectionHead, Stars, StudioLogo, cx } from 
 import { RoadCard } from '../Road'
 import { useNav } from '../nav'
 import PageHead from './PageHead'
+import ActionRow from './ActionRow'
 
 const FB: Record<string, { l: string; c: string }> = { idea: { l: '제안', c: '#FFC46B' }, bug: { l: '버그', c: '#FF8A9A' }, love: { l: '칭찬', c: '#FF9BC8' } }
 export const shareUrl = (w: Work) => location.origin + location.pathname.replace(/[^/]*$/, '') + '#/app/' + w.id
@@ -37,13 +38,13 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
   const myStar = (w.stars || {})[uid || ''] || 0
   const dist = [5, 4, 3, 2, 1].map(n => Object.values(w.stars || {}).filter(v => v === n).length)
   const same = S ? works.filter(x => x.studio === S.id && x.id !== w.id).slice(0, 6) : []
-  const share = async () => { const u = shareUrl(w); try { if (navigator.share) await navigator.share({ title: w.title, text: w.title + ' · THRE3RIC STORE', url: u }); else { await navigator.clipboard.writeText(u); toast('링크를 복사했어요', 'ok') } } catch { } }
+  const share = async () => { const u = shareUrl(w); try { if (navigator.share) { await navigator.share({ title: w.title, text: w.title + ' · THRE3RIC STORE', url: u }); return true } await navigator.clipboard.writeText(u); toast('링크를 복사했어요', 'ok'); return true } catch { return false } }
   const action = () => own ? nav.run(w) : setBuyOpen(true)
   return (
     <div ref={sc} className="h-full overflow-y-auto overscroll-contain">
       <PageHead scroller={sc} title={w.title} at={170}
         right={<GlassDropdownMenu over="edge">
-          <GlassDropdownMenuTrigger aria-label="더 보기" className="!h-10 !w-[54px] !px-0"><Ellipsis /></GlassDropdownMenuTrigger>
+          <GlassDropdownMenuTrigger asChild><GlassButton size="md" aria-label="더 보기" className="!w-10 !px-0 rounded-btn" icon={<Ellipsis />} iconPosition="start" pull={false}>{''}</GlassButton></GlassDropdownMenuTrigger>
           <GlassDropdownMenuContent align="end">
             <GlassDropdownMenuItem onSelect={share}><Share2 size={16} />공유하기</GlassDropdownMenuItem>
             <GlassDropdownMenuItem onSelect={() => { navigator.clipboard?.writeText(shareUrl(w)).then(() => toast('링크를 복사했어요', 'ok'), () => toast(shareUrl(w))) }}><Link2 size={16} />링크 복사</GlassDropdownMenuItem>
@@ -70,11 +71,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
           </div>
         </div>
       </div>
-      <div className="relative -mt-2 flex items-center gap-3 px-5">
-        <GlassButton material="tinted" size="lg" className={cx('min-w-[132px] flex-1', own ? 'bg-ice text-deep' : 'bg-[#7DA0CA] text-deep')} icon={own ? <Play className="fill-deep" /> : <Dot size={18} />} iconPosition="start" onClick={action}>{own ? '열기' : p + ' D-ot 받기'}</GlassButton>
-        <button type="button" aria-pressed={liked} aria-label="좋아요" onClick={() => { act.like(w); if (!liked) navigator.vibrate?.(8) }} className={cx('press grid size-12 place-items-center rounded-[16px] ring-1 transition-colors', liked ? 'bg-[#FF7AA8]/20 text-[#FF9BC0] ring-[#FF9BC0]/30' : 'bg-deep text-ice ring-ice/10')}><Heart className={liked ? 'fill-current' : ''} size={21} /></button>
-        <button type="button" aria-label="공유" onClick={share} className="press grid size-12 place-items-center rounded-[16px] bg-deep text-ice ring-1 ring-ice/10"><Share2 size={20} /></button>
-      </div>
+      <ActionRow own={own} price={p} liked={liked} likes={nLikes(w)} onAction={action} onLike={() => act.like(w)} onShare={share} />
 
       {/* 숫자 띠 */}
       <div className="no-bar mt-6 flex overflow-x-auto px-3">
@@ -100,7 +97,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
       {(w.shots || []).length > 0 && (
         <section className="mt-9">
           <h2 className="mb-3 px-5 text-[21px] font-extrabold text-white">미리 보기</h2>
-          <div className="no-bar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5">{w.shots!.map((s, i) => <img key={i} src={s} alt={w.title + ' 화면 ' + (i + 1)} className="h-[360px] shrink-0 snap-start rounded-[22px] object-cover ring-1 ring-white/10" />)}</div>
+          <div className="no-bar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5">{w.shots!.map((s, i) => <img key={i} src={s} alt={w.title + ' 화면 ' + (i + 1)} className="h-[360px] shrink-0 snap-start rounded-card object-cover ring-1 ring-white/10" />)}</div>
         </section>
       )}
 
@@ -127,7 +124,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
             <div key={i} className="flex items-center gap-2"><span className="w-3 text-right text-[11px] text-mist">{5 - i}</span><span className="h-1.5 flex-1 overflow-hidden rounded-full bg-white/10"><span className="bar block h-full rounded-full bg-ice" style={{ width: (nStars(w) ? n / nStars(w) * 100 : 0) + '%' }} /></span></div>
           ))}</div>
         </div>
-        <div className="mt-4 flex items-center justify-between rounded-[18px] bg-deep/70 px-4 py-3 ring-1 ring-ice/[0.07]">
+        <div className="mt-4 flex items-center justify-between rounded-card bg-deep/70 px-4 py-3 ring-1 ring-ice/[0.07]">
           <span className="text-[14px] font-semibold text-white">{myStar ? '내 별점' : '눌러서 평가하기'}</span>
           <span className="flex gap-1">{[1, 2, 3, 4, 5].map(n => <button key={n} type="button" aria-label={n + '점'} onClick={() => act.star(w, n)} className="press grid size-9 place-items-center"><Star size={26} className={n <= myStar ? 'fill-ice text-ice' : 'text-mist/50'} /></button>)}</span>
         </div>
@@ -143,10 +140,10 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
           {fbs.length ? fbs.slice(0, 5).map((x, i) => {
             const up = !!(x.ups || {})[uid || '']; const T = FB[x.fb || 'idea'] || FB.idea
             return (
-              <div key={x.id} className="rise flex items-start gap-3 rounded-[18px] bg-deep/60 p-3.5 ring-1 ring-ice/[0.06]" style={{ '--d': i * 35 + 'ms' } as CSSProperties}>
-                <span className="mt-0.5 shrink-0 rounded-[7px] px-1.5 py-0.5 text-[11px] font-black" style={{ color: T.c, background: T.c + '22' }}>{T.l}</span>
+              <div key={x.id} className="rise flex items-start gap-3 rounded-card bg-deep/60 p-3.5 ring-1 ring-ice/[0.06]" style={{ '--d': i * 35 + 'ms' } as CSSProperties}>
+                <span className="mt-0.5 shrink-0 rounded-tag px-1.5 py-0.5 text-[11px] font-black" style={{ color: T.c, background: T.c + '22' }}>{T.l}</span>
                 <span className="min-w-0 flex-1"><p className="text-[14.5px] leading-relaxed text-white/90">{x.t}</p><span className="text-[12px] text-mist">{(members[x.uid] || {}).nick || '크루원'} · {ago(x.at)}{x.st === 'done' ? ' · 반영 완료' : ''}</span></span>
-                <button type="button" aria-pressed={up} disabled={x.uid === uid} onClick={() => act.fbUp(x)} className={cx('press flex shrink-0 flex-col items-center rounded-[12px] px-2.5 py-1.5 text-[12px] font-black', up ? 'bg-ice text-deep' : 'bg-white/[0.07] text-ice')}>▲<span>{Object.keys(x.ups || {}).length}</span></button>
+                <button type="button" aria-pressed={up} disabled={x.uid === uid} onClick={() => act.fbUp(x)} className={cx('press flex shrink-0 flex-col items-center rounded-ctl px-2.5 py-1.5 text-[12px] font-black', up ? 'bg-ice text-deep' : 'bg-white/[0.07] text-ice')}>▲<span>{Object.keys(x.ups || {}).length}</span></button>
               </div>
             )
           }) : <p className="py-4 text-center text-[14px] text-mist">버그나 바라는 점을 알려 주면 제작자가 바로 봐요.</p>}
@@ -177,7 +174,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
 
 function Review({ x, nick, star, mine, i }: { x: Comment; nick: string; star?: number; mine: boolean; i: number }) {
   return (
-    <div className="rise rounded-[20px] bg-deep/70 p-4 ring-1 ring-ice/[0.07]" style={{ '--d': i * 35 + 'ms' } as CSSProperties}>
+    <div className="rise rounded-card bg-deep/70 p-4 ring-1 ring-ice/[0.07]" style={{ '--d': i * 35 + 'ms' } as CSSProperties}>
       <div className="flex items-center justify-between gap-2"><b className="text-[14.5px] font-bold text-white">{nick}</b><span className="text-[12px] text-mist">{ago(x.at)}</span></div>
       {star ? <Stars v={star} size={11} className="mt-1" /> : null}
       <p className="mt-1.5 whitespace-pre-wrap text-[14.5px] leading-relaxed text-white/85">{x.t}</p>
@@ -199,7 +196,7 @@ function BuyDialog({ w, open, onOpenChange }: { w: Work; open: boolean; onOpenCh
     <GlassDialog open={open} onOpenChange={o => onOpenChange(o)}>
       <GlassDialogContent className="!w-[min(25rem,calc(100%-2rem))]">
         <div className="flex items-center gap-3"><AppIcon w={w} size={56} /><div className="min-w-0"><GlassDialogTitle>{w.title}</GlassDialogTitle><GlassDialogDescription className="!mt-0.5">{done ? '내 앱에 들어왔어요. 언제든 바로 열 수 있어요.' : p + ' D-ot으로 사면 언제든 바로 열 수 있어요.'}</GlassDialogDescription></div></div>
-        <div className="flex items-center justify-between rounded-[16px] bg-black/20 px-4 py-3 text-[14px]"><span className="opacity-75">내 D-ot</span><b className={cx('flex items-center gap-1.5', have < p && 'text-[#FF9AA8]')}><Dot size={16} />{have.toLocaleString()} → {Math.max(0, have - p).toLocaleString()}</b></div>
+        <div className="flex items-center justify-between rounded-btn bg-black/20 px-4 py-3 text-[14px]"><span className="opacity-75">내 D-ot</span><b className={cx('flex items-center gap-1.5', have < p && 'text-[#FF9AA8]')}><Dot size={16} />{have.toLocaleString()} → {Math.max(0, have - p).toLocaleString()}</b></div>
         {have < p && !done ? <p className="text-[13.5px] font-semibold text-[#FF9AA8]">D-ot이 {p - have} 모자라요. DKO에서 모으거나 충전해 주세요.</p> : (
           <GlassSlideToConfirm className="w-full" size="lg" fillClassName="bg-[#7DA0CA] text-[#021024]" pendingLabel="결제하는 중" successLabel="구매 완료" errorLabel="결제하지 못했어요 · 다시 밀어 주세요"
             onConfirm={async () => { await act.buy(w); setDone(true); navigator.vibrate?.([16, 40, 20]) }}>{'밀어서 ' + p + ' D-ot 결제'}</GlassSlideToConfirm>
@@ -223,7 +220,7 @@ function WriteDialog({ w, kind, onClose }: { w: Work; kind: null | 'review' | 'f
         <GlassDialogTitle>{kind === 'fb' ? '피드백 남기기' : '리뷰 쓰기'}</GlassDialogTitle>
         <GlassDialogDescription>{kind === 'fb' ? '제작자에게 바로 전달돼요. 버그라면 어떻게 하면 생기는지 적어 주세요.' : w.title + '을(를) 써 본 느낌을 크루에게 알려 주세요.'}</GlassDialogDescription>
         {kind === 'fb' && <GlassSelect label="종류" value={fb} onValueChange={setFb} options={Object.entries(FB).map(([k, v]) => ({ value: k, label: v.l }))} className="!w-full" />}
-        <textarea value={t} onChange={e => setT(e.target.value)} maxLength={300} rows={4} placeholder={kind === 'fb' ? '예: 소리를 끄는 버튼이 있으면 좋겠어요' : '좋았던 점, 아쉬운 점'} className="w-full resize-none rounded-[16px] bg-black/25 p-3.5 text-[16px] leading-relaxed text-current outline-none ring-1 ring-white/10 placeholder:opacity-40 focus:ring-2 focus:ring-[#C1E8FF]/50" />
+        <textarea value={t} onChange={e => setT(e.target.value)} maxLength={300} rows={4} placeholder={kind === 'fb' ? '예: 소리를 끄는 버튼이 있으면 좋겠어요' : '좋았던 점, 아쉬운 점'} className="w-full resize-none rounded-btn bg-black/25 p-3.5 text-[16px] leading-relaxed text-current outline-none ring-1 ring-white/10 placeholder:opacity-40 focus:ring-2 focus:ring-[#C1E8FF]/50" />
         <GlassDialogFooter>
           <GlassDialogClose>취소</GlassDialogClose>
           <GlassDialogClose variant="solid" disabled={!t.trim()} action={async () => { const ok = await act.comment(w, t, kind === 'fb' ? { fb: fb || 'idea' } : {}); if (ok) toast(kind === 'fb' ? '피드백을 보냈어요. 고마워요!' : '리뷰를 남겼어요', 'ok') }}>{kind === 'fb' ? '보내기' : '올리기'}</GlassDialogClose>

@@ -25,8 +25,8 @@ export default function Login() {
           <form onSubmit={e => { e.preventDefault(); go() }} className="flex flex-col gap-3">
             <p className="text-[15px] font-bold text-white">DKO 계정으로 로그인</p>
             <p className="-mt-1.5 text-[13px] leading-relaxed text-white/60">DKO 앱과 같은 아이디(오버워치 닉네임)와 비밀번호예요. D-ot, 산 앱, 내 앱 목록이 그대로 이어져요.</p>
-            <input value={id} onChange={e => setId(e.target.value)} autoComplete="username" placeholder="아이디" className="h-12 rounded-2xl bg-black/30 px-4 text-[16px] text-white outline-none ring-1 ring-white/10 placeholder:text-white/35 focus:ring-2 focus:ring-ice/60" />
-            <input value={pw} onChange={e => setPw(e.target.value)} type="password" autoComplete="current-password" placeholder="비밀번호" className="h-12 rounded-2xl bg-black/30 px-4 text-[16px] text-white outline-none ring-1 ring-white/10 placeholder:text-white/35 focus:ring-2 focus:ring-ice/60" />
+            <input value={id} onChange={e => setId(e.target.value)} autoComplete="username" placeholder="아이디" className="h-12 rounded-btn bg-black/30 px-4 text-[16px] text-white outline-none ring-1 ring-white/10 placeholder:text-white/35 focus:ring-2 focus:ring-ice/60" />
+            <input value={pw} onChange={e => setPw(e.target.value)} type="password" autoComplete="current-password" placeholder="비밀번호" className="h-12 rounded-btn bg-black/30 px-4 text-[16px] text-white outline-none ring-1 ring-white/10 placeholder:text-white/35 focus:ring-2 focus:ring-ice/60" />
             {err && <p className="text-[13px] font-semibold text-[#FF9AA8]" role="alert">{err}</p>}
             <GlassButton type="submit" material="tinted" size="lg" className="mt-1 w-full bg-ice text-deep" disabled={busy || !id || !pw}>{busy ? '확인하는 중…' : '로그인'}</GlassButton>
           </form>

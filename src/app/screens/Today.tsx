@@ -29,8 +29,8 @@ export default function Today() {
       {hero && <Hero w={hero} />}
       {live.map(S => (
         <div key={S.id} className="mt-5 px-5">
-          <button type="button" onClick={() => nav.present(S)} className="press flex w-full items-center gap-3 rounded-[22px] bg-[#0B3A7A] p-3.5 text-left ring-1 ring-ice/15">
-            <span className="live-dot grid size-11 place-items-center rounded-[14px] bg-ice text-deep"><Radio size={20} /></span>
+          <button type="button" onClick={() => nav.present(S)} className="press flex w-full items-center gap-3 rounded-card bg-[#0B3A7A] p-3.5 text-left ring-1 ring-ice/15">
+            <span className="live-dot grid size-11 place-items-center rounded-btn bg-ice text-deep"><Radio size={20} /></span>
             <span className="min-w-0 flex-1"><b className="block text-[15px] font-extrabold text-white">{S.name} · 지금 라이브 발표 중</b><span className="text-[13px] text-mist">발표자가 넘기는 장이 같이 넘어가요 · 같이 보기</span></span>
             <ChevronRight size={18} className="text-mist" />
           </button>
@@ -63,9 +63,9 @@ export default function Today() {
           <SectionHead t="새 버전이 나왔어요" />
           <div className="flex flex-col gap-2 px-5">
             {ups.map((w, i) => (
-              <button key={w.id} type="button" onClick={() => nav.openApp(w)} className="rise press flex items-center gap-3 rounded-[20px] bg-deep/70 p-3 text-left ring-1 ring-ice/[0.07]" style={{ '--d': i * 40 + 'ms' } as CSSProperties}>
+              <button key={w.id} type="button" onClick={() => nav.openApp(w)} className="rise press flex items-center gap-3 rounded-card bg-deep/70 p-3 text-left ring-1 ring-ice/[0.07]" style={{ '--d': i * 40 + 'ms' } as CSSProperties}>
                 <AppIcon w={w} size={46} />
-                <span className="min-w-0 flex-1"><b className="block truncate text-[15px] font-bold text-white">{w.title} <em className="ml-1 rounded-md bg-ice/15 px-1.5 py-0.5 text-[11px] font-black not-italic text-ice">v{w.ver}</em></b><span className="block truncate text-[13px] text-mist">{w.notes![0].t}</span></span>
+                <span className="min-w-0 flex-1"><b className="block truncate text-[15px] font-bold text-white">{w.title} <em className="ml-1 rounded-tag bg-ice/15 px-1.5 py-0.5 text-[11px] font-black not-italic text-ice">v{w.ver}</em></b><span className="block truncate text-[13px] text-mist">{w.notes![0].t}</span></span>
                 <span className="shrink-0 text-[12px] text-mist/70">{ago(w.notes![0].at)}</span>
               </button>
             ))}
@@ -85,7 +85,7 @@ function Hero({ w }: { w: Work }) {
   const C = (w.cover && w.cover.c) || ['#7DA0CA', '#052659']
   return (
     <div className="rise px-5" style={{ '--d': '60ms' } as CSSProperties}>
-      <div role="button" tabIndex={0} onClick={() => nav.openApp(w)} onKeyDown={e => e.key === 'Enter' && nav.openApp(w)} className="press-soft relative h-[452px] cursor-pointer overflow-hidden rounded-[30px]" style={{ background: C[1] }}>
+      <div role="button" tabIndex={0} onClick={() => nav.openApp(w)} onKeyDown={e => e.key === 'Enter' && nav.openApp(w)} className="press-soft relative h-[452px] cursor-pointer overflow-hidden rounded-hero" style={{ background: C[1] }}>
         <span aria-hidden className="absolute -right-24 -top-28 size-[360px] rounded-full" style={{ background: C[0] }} />
         <span aria-hidden className="absolute -left-16 top-[208px] h-[96px] w-[300px] rounded-full bg-[#021024]/45" />
         <span aria-hidden className="absolute right-[-40px] top-[250px] h-[70px] w-[230px] rounded-full bg-[#C1E8FF]/85" />
@@ -96,7 +96,7 @@ function Hero({ w }: { w: Work }) {
           <h3 className="mt-1.5 text-[30px] font-black leading-[1.12] tracking-[-0.03em] text-white">{w.title}</h3>
           <p className="mt-2 line-clamp-2 text-[14px] font-medium leading-snug text-white/80">{(w.desc || '').split('\n')[0]}</p>
         </div>
-        <GlassCard tint={0.42} blur={5} className="!absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-[24px] p-3">
+        <GlassCard tint={0.42} blur={5} className="!absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-card p-3">
           <AppIcon w={w} size={50} />
           <span className="min-w-0 flex-1 text-left"><b className="block truncate text-[16px] font-extrabold">{w.title}</b><span className="block truncate text-[12.5px] opacity-75">{S ? S.name : ''} · {catL(w.cat)}</span></span>
           <GetPill w={w} onRun={nav.run} className="!bg-white !text-deep" />
@@ -111,7 +111,7 @@ function Tile({ w, i }: { w: Work; i: number }) {
   const C = (w.cover && w.cover.c) || ['#7DA0CA', '#052659']
   return (
     <button type="button" onClick={() => nav.openApp(w)} className="rise press w-[150px] shrink-0 snap-start text-left" style={{ '--d': i * 40 + 'ms' } as CSSProperties}>
-      <span className="relative block h-[150px] overflow-hidden rounded-[26px]" style={{ background: C[1] }}>
+      <span className="relative block h-[150px] overflow-hidden rounded-card" style={{ background: C[1] }}>
         <span className="absolute -left-8 -top-10 size-40 rounded-full" style={{ background: C[0] }} />
         <span className="absolute inset-0 grid place-items-center text-[60px] text-white"><Gly e={w.cover && w.cover.e} /></span>
       </span>
