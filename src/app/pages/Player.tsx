@@ -4,7 +4,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { ChevronLeft, Ellipsis, RotateCcw, Info, Share2, ExternalLink, Maximize2, Minimize2 } from 'lucide-react'
 import { GlassButton } from '@/components/liquid-glass'
-import { GlassDropdownMenu, GlassDropdownMenuContent, GlassDropdownMenuItem, GlassDropdownMenuSeparator, GlassDropdownMenuTrigger } from '@/components/liquid-glass/glass-dropdown-menu'
+import { SqItem, SqMenu, SqSep } from '../SqMenu'
 import { act, toast, useStore } from '@/lib/store'
 import { stWrap, lsSave } from '@/lib/sandbox'
 import type { Work } from '@/lib/core'
@@ -35,21 +35,18 @@ export default function Player({ w, onClose }: { w: Work; onClose: () => void })
   const site = () => { if (w.url) window.open(w.url, '_blank', 'noopener') }
   return (
     <div className={cx('player fixed inset-0 z-[70] flex flex-col bg-abyss', out && 'out', fs && 'fs')} role="dialog" aria-label={w.title + ' 실행'}>
-      <header className="pl-head relative z-10 flex items-center gap-2.5 bg-abyss px-3 pb-2 pt-[calc(env(safe-area-inset-top)+8px)]">
+      <header className="pl-head relative z-10 flex items-center gap-2.5 bg-abyss px-3 pb-2 pt-[calc(var(--sat)+8px)]">
         <GlassButton size="md" aria-label="닫기" className="!w-10 !px-0 rounded-btn" icon={<ChevronLeft />} iconPosition="start" onClick={close} pull={false}>{''}</GlassButton>
         <AppIcon w={w} size={34} />
         <span className="min-w-0 flex-1 leading-tight"><b className="block truncate text-[15px] font-extrabold text-white">{w.title}</b><small className="block truncate text-[11.5px] font-semibold text-mist">{(S && S.name) || 'THRE3RIC STORE'} · {web ? new URL(w.url!).host : '실행 중'}</small></span>
         {web && <GlassButton size="md" aria-label="사이트로 가기" className="!w-10 !px-0 rounded-btn" icon={<ExternalLink />} iconPosition="start" onClick={site} pull={false}>{''}</GlassButton>}
-        <GlassDropdownMenu over="edge">
-          <GlassDropdownMenuTrigger asChild><GlassButton size="md" aria-label="앱 메뉴" className="!w-10 !px-0 rounded-btn" icon={<Ellipsis />} iconPosition="start" pull={false}>{''}</GlassButton></GlassDropdownMenuTrigger>
-          <GlassDropdownMenuContent align="end">
-            <GlassDropdownMenuItem onSelect={() => setFs(true)}><Maximize2 size={16} />전체 화면</GlassDropdownMenuItem>
-            <GlassDropdownMenuItem onSelect={() => setK(x => x + 1)}><RotateCcw size={16} />처음부터 다시</GlassDropdownMenuItem>
-            <GlassDropdownMenuSeparator />
-            <GlassDropdownMenuItem onSelect={() => { close(); setTimeout(() => nav.openApp(w), 400) }}><Info size={16} />앱 정보 · 리뷰</GlassDropdownMenuItem>
-            <GlassDropdownMenuItem onSelect={async () => { const u = shareUrl(w); try { if (navigator.share) await navigator.share({ title: w.title, url: u }); else { await navigator.clipboard.writeText(u); toast('링크를 복사했어요', 'ok') } } catch { } }}><Share2 size={16} />공유하기</GlassDropdownMenuItem>
-          </GlassDropdownMenuContent>
-        </GlassDropdownMenu>
+        <SqMenu label="앱 메뉴" icon={<Ellipsis />}>
+          <SqItem i={0} onSelect={() => setFs(true)}><Maximize2 />전체 화면</SqItem>
+          <SqItem i={1} onSelect={() => setK(x => x + 1)}><RotateCcw />처음부터 다시</SqItem>
+          <SqSep />
+          <SqItem i={2} onSelect={() => { close(); setTimeout(() => nav.openApp(w), 400) }}><Info />앱 정보 · 리뷰</SqItem>
+          <SqItem i={3} onSelect={async () => { const u = shareUrl(w); try { if (navigator.share) await navigator.share({ title: w.title, url: u }); else { await navigator.clipboard.writeText(u); toast('링크를 복사했어요', 'ok') } } catch { } }}><Share2 />공유하기</SqItem>
+        </SqMenu>
       </header>
       <div className="pl-body relative flex-1 overflow-hidden">
         {w.kind === 'code'
@@ -64,7 +61,7 @@ export default function Player({ w, onClose }: { w: Work; onClose: () => void })
           </div>
         </div>}
       </div>
-      {fs && <button type="button" onClick={() => setFs(false)} className="pl-fsx press absolute right-3 top-[calc(env(safe-area-inset-top)+8px)] z-20 flex h-9 items-center gap-1.5 rounded-ctl bg-[#021024]/70 px-3 text-[12.5px] font-bold text-ice ring-1 ring-ice/15 backdrop-blur-xl"><Minimize2 size={14} />나가기</button>}
+      {fs && <button type="button" onClick={() => setFs(false)} className="pl-fsx press absolute right-3 top-[calc(var(--sat)+8px)] z-20 flex h-9 items-center gap-1.5 rounded-ctl bg-[#021024]/70 px-3 text-[12.5px] font-bold text-ice ring-1 ring-ice/15 backdrop-blur-xl"><Minimize2 size={14} />나가기</button>}
     </div>
   )
 }

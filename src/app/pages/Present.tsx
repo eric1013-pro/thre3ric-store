@@ -39,7 +39,7 @@ export default function Present({ S0, onClose }: { S0: Studio; onClose: () => vo
       <span aria-hidden className="pres-blob absolute -left-28 -top-24 size-[380px] rounded-full" style={{ background: C[0] }} />
       <span aria-hidden className="pres-blob2 absolute -right-20 bottom-24 h-28 w-[340px] rounded-full bg-[#C1E8FF]/60" />
       <span aria-hidden className="absolute -left-10 bottom-52 h-20 w-[260px] rounded-full bg-[#021024]/50" />
-      <header className="relative z-10 flex items-center gap-3 px-4 pt-[calc(env(safe-area-inset-top)+10px)]">
+      <header className="relative z-10 flex items-center gap-3 px-4 pt-[calc(var(--sat)+10px)]">
         <GlassButton size="md" aria-label="닫기" className="!w-10 !px-0 rounded-btn" icon={<X />} iconPosition="start" onClick={close} pull={false}>{''}</GlassButton>
         <span className="min-w-0 flex-1"><b className="block truncate text-[16px] font-extrabold text-white">{S.name}</b><span className="text-[12px] text-white/70">{live ? '라이브 발표 중' : '로드맵 발표'}</span></span>
         {live && <span className="live-dot flex h-7 items-center gap-1.5 rounded-tag bg-[#FF3B5C] px-2.5 text-[12px] font-black tracking-wider text-white"><i className="size-1.5 rounded-[2px] bg-white" />LIVE</span>}
@@ -48,7 +48,7 @@ export default function Present({ S0, onClose }: { S0: Studio; onClose: () => vo
         <div key={i} className="slide-in w-full max-w-[560px] rounded-hero bg-[#021024]/55 p-7 ring-1 ring-ice/15 backdrop-blur-xl">{slide}</div>
       </div>
       <div aria-hidden className="pointer-events-none absolute inset-0 z-20 overflow-hidden">{fx.map(f => <span key={f.id} className="rx-fly absolute bottom-36 text-[30px]" style={{ left: f.x + '%' }}>{f.e}</span>)}</div>
-      <footer className="relative z-10 flex flex-col items-center gap-3 px-4 pb-[calc(env(safe-area-inset-bottom)+14px)]">
+      <footer className="relative z-10 flex flex-col items-center gap-3 px-4 pb-[calc(var(--sab)+14px)]">
         <div className="flex gap-1.5">{Array.from({ length: N }).map((_, k) => <i key={k} className="h-[7px] rounded-[3px] transition-all duration-500" style={{ width: k === i ? 22 : 7, background: k === i ? '#C1E8FF' : k < i ? 'rgba(193,232,255,.55)' : 'rgba(193,232,255,.22)' }} />)}</div>
         {live && <div className="flex items-center gap-2">
           {RX.map(([k, e]) => <button key={k} type="button" aria-label={'반응 ' + e} onClick={() => { pop(e); act.react(S, k); navigator.vibrate?.(6) }} className="press grid size-11 place-items-center rounded-btn bg-[#021024]/45 text-[20px] ring-1 ring-ice/15 backdrop-blur-xl">{e}</button>)}

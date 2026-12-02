@@ -16,7 +16,7 @@ export default function Login() {
         <div className="absolute -left-10 top-[44%] h-28 w-[70%] rounded-full bg-mist" />
         <div className="absolute right-[-30%] top-[56%] h-24 w-[80%] rounded-full bg-ice" />
       </div>
-      <div className="relative mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center gap-7 px-6 py-[calc(env(safe-area-inset-top)+40px)]">
+      <div className="relative mx-auto flex min-h-dvh max-w-[440px] flex-col justify-center gap-7 px-6 py-[calc(var(--sat)+40px)]">
         <div className="login-in flex flex-col items-center gap-5">
           <StoreAppIcon size={76} />
           <Wordmark height={26} />

@@ -1,6 +1,6 @@
 // 스토어 뼈대: 아래 탭 바(유리 렌즈) · 쌓이는 페이지 · 실행기 · 발표
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import { Gamepad2, LayoutGrid, Search, Sparkles, UserRound } from 'lucide-react'
+import { TabIcon } from './TabIcons'
 import { GlassLens } from '@/components/liquid-glass'
 import { getState, useStore } from '@/lib/store'
 import { owns, type Studio, type Work } from '@/lib/core'
@@ -17,10 +17,7 @@ import Present from './pages/Present'
 import { useEdgeSwipe } from './swipe'
 import { dragDko, inDko, listenDko, reportHash, toDko } from '@/lib/bridge'
 
-const TABS: [Tab, string, ReactNode][] = [
-  ['today', '투데이', <Sparkles key="t" />], ['apps', '앱', <LayoutGrid key="a" />], ['games', '게임', <Gamepad2 key="g" />],
-  ['search', '검색', <Search key="s" />], ['me', '내 앱', <UserRound key="m" />],
-]
+const TABS: [Tab, string][] = [['today', '발견'], ['apps', '앱'], ['games', '게임'], ['search', '검색'], ['me', '내 앱']]
 
 function parseHash(): Page[] {
   const m = location.hash.match(/#\/(app|studio)\/([\w-]+)/)
@@ -69,7 +66,7 @@ export default function Shell() {
         {TABS.map(([k]) => (
           <section key={k} ref={el => { scrollers.current[k] = el }} className={'tab-scroll absolute inset-0 overflow-y-auto overscroll-contain' + (k === tab ? ' on' : '')} hidden={k !== tab} aria-hidden={k !== tab}>
             {k === 'today' ? <Today /> : k === 'apps' ? <Browse kind="app" /> : k === 'games' ? <Browse kind="game" /> : k === 'search' ? <SearchTab /> : <Library />}
-            <div className="h-[calc(env(safe-area-inset-bottom)+120px)]" />
+            <div className="h-[calc(var(--sab)+120px)]" />
           </section>
         ))}
         {stack.map((p, i) => (
@@ -108,14 +105,14 @@ export const usePageBack = () => useContext(PageBack)
 /** 아래 탭 바: 고른 탭으로 유리 렌즈가 미끄러지며 아이콘을 크게 비춰요 (트릭이님이 보내 준 Liquid Glass 키트의 GlassLens 그대로) */
 function TabBar({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
   return (
-    <nav className="tabbar pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(env(safe-area-inset-bottom)+8px)]">
+    <nav className="tabbar pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(var(--sab)+8px)]">
       <div role="tablist" aria-label="THRE3RIC STORE" data-glass-host="" className="pointer-events-auto relative isolate mx-auto flex max-w-[480px] rounded-hero bg-[#052659]/70 p-[5px] shadow-[0_18px_40px_-12px_rgba(0,0,0,.7)] ring-1 ring-[#C1E8FF]/12 backdrop-blur-2xl backdrop-saturate-150">
         <GlassLens value={tab} />
-        {TABS.map(([k, l, ic]) => (
+        {TABS.map(([k, l]) => (
           <button key={k} type="button" role="tab" aria-selected={k === tab} aria-label={l} onClick={() => setTab(k)}
-            className={'relative flex h-[54px] flex-1 cursor-pointer flex-col items-center justify-center gap-[3px] rounded-[23px] outline-none transition-colors duration-200 [&_svg]:size-[21px] ' + (k === tab ? 'text-ice [[data-glass-traveling]_&]:text-mist' : 'text-mist/75')}>
+            className={'relative flex h-[54px] flex-1 cursor-pointer flex-col items-center justify-center gap-[3px] rounded-[23px] outline-none transition-colors duration-200 [&_svg]:size-[23px] ' + (k === tab ? 'text-ice [[data-glass-traveling]_&]:text-mist' : 'text-mist/75')}>
             {k === tab && <span data-glass-highlight="" className="absolute inset-0 rounded-[23px] bg-[#2B5C9A] [[data-glass-moving]_&]:opacity-0" />}
-            <span className="relative z-20 flex">{ic}</span>
+            <span className="relative z-20 flex"><TabIcon k={k} on={k === tab} /></span>
             <span className="relative z-20 text-[10.5px] font-bold tracking-[-0.01em]">{l}</span>
           </button>
         ))}
@@ -128,7 +125,7 @@ function Toast() {
   const t = useStore(s => s.toast)
   if (!t) return null
   return (
-    <div key={t.id} role="status" className="toast fixed inset-x-0 top-[calc(env(safe-area-inset-top)+10px)] z-[90] flex justify-center px-6">
+    <div key={t.id} role="status" className="toast fixed inset-x-0 top-[calc(var(--sat)+10px)] z-[90] flex justify-center px-6">
       <div className={'max-w-[440px] rounded-card px-4 py-3 text-center text-[14px] font-semibold shadow-[0_14px_40px_-10px_rgba(0,0,0,.7)] ring-1 backdrop-blur-2xl ' + (t.kind === 'err' ? 'bg-[#3a0f1c]/85 text-[#FFC2CC] ring-[#FF8FA3]/20' : 'bg-[#052659]/85 text-ice ring-ice/15')}>{t.t}</div>
     </div>
   )

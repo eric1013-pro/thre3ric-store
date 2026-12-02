@@ -11,7 +11,12 @@ export function inDko() {
   try { q = new URLSearchParams(location.search).get('embed') === 'dko' || sessionStorage.getItem('t3-embed') === 'dko' } catch { }
   embedded = q && window.parent !== window
   try { if (embedded) sessionStorage.setItem('t3-embed', 'dko') } catch { }
-  if (embedded) document.documentElement.classList.add('in-dko')
+  if (embedded) {
+    const R = document.documentElement; R.classList.add('in-dko')
+    // 안에 띄운 창(iframe)은 노치 · 홈 바 여백(env)을 0으로 받아요 → DKO가 재서 넘겨준 값을 써요
+    try { const P = new URLSearchParams(location.search); const t = P.get('sat'), b = P.get('sab'); if (t) sessionStorage.setItem('t3-sat', t); if (b) sessionStorage.setItem('t3-sab', b)
+      const T = sessionStorage.getItem('t3-sat'), B = sessionStorage.getItem('t3-sab'); if (T) R.style.setProperty('--sat', T + 'px'); if (B) R.style.setProperty('--sab', B + 'px') } catch { }
+  }
   return embedded
 }
 

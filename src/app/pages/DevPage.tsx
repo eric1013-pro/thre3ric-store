@@ -8,6 +8,8 @@ import { AppRow, Empty, StudioLogo } from '../ui'
 import { RoadCard } from '../Road'
 import { useNav } from '../nav'
 import PageHead from './PageHead'
+import { GlassSelect } from '@/components/liquid-glass/glass-select'
+import { SORTS, sortBy } from '../screens/Browse'
 
 export default function DevPage({ id, road }: { id: string; road?: boolean }) {
   const studios = useStore(s => s.studios), works = useStore(s => s.works), uid = useStore(s => s.uid)
@@ -15,6 +17,7 @@ export default function DevPage({ id, road }: { id: string; road?: boolean }) {
   const sc = useRef<HTMLDivElement>(null), roadRef = useRef<HTMLElement>(null)
   const S = studios.find(x => x.id === id)
   const [f, setF] = useState<'open' | 'done'>('open')
+  const [so, setSo] = useState<string | null>('rec')
   useEffect(() => { if (road && roadRef.current) setTimeout(() => roadRef.current && roadRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }), 420) }, [road, !!S])
   if (!S) return <div ref={sc} className="h-full overflow-y-auto"><PageHead scroller={sc} /><Empty t="스튜디오를 찾지 못했어요" /></div>
   const W = rank(works.filter(w => w.studio === S.id))
@@ -27,7 +30,7 @@ export default function DevPage({ id, road }: { id: string; road?: boolean }) {
   return (
     <div ref={sc} className="h-full overflow-y-auto overscroll-contain">
       <PageHead scroller={sc} title={S.name} at={150} right={<GlassButton size="md" aria-label="공유" className="!w-10 !px-0 rounded-btn" icon={<Share2 />} iconPosition="start" onClick={async () => { try { if (navigator.share) await navigator.share({ title: S.name, url: shareUrl }); else { await navigator.clipboard.writeText(shareUrl); toast('링크를 복사했어요', 'ok') } } catch { } }}>{''}</GlassButton>} />
-      <div className="relative overflow-hidden pb-7 pt-[calc(env(safe-area-inset-top)+70px)]" style={{ background: C[1] }}>
+      <div className="relative overflow-hidden pb-7 pt-[calc(var(--sat)+70px)]" style={{ background: C[1] }}>
         <span aria-hidden className="absolute -left-20 -top-24 size-[300px] rounded-full" style={{ background: C[0], opacity: 0.8 }} />
         <span aria-hidden className="absolute right-[-60px] top-[60px] h-20 w-[260px] rounded-full bg-[#C1E8FF]/70" />
         <span aria-hidden className="absolute inset-x-0 bottom-0 h-14 bg-abyss" style={{ borderRadius: '40px 40px 0 0' }} />
@@ -44,7 +47,7 @@ export default function DevPage({ id, road }: { id: string; road?: boolean }) {
       </div>
 
       {L.length > 0 && (
-        <section ref={roadRef} className="mt-10 scroll-mt-[calc(env(safe-area-inset-top)+64px)] px-5">
+        <section ref={roadRef} className="mt-10 scroll-mt-[calc(var(--sat)+64px)] px-5">
           <div className="flex items-end justify-between gap-3">
             <div><h2 className="text-[22px] font-extrabold text-white">개발 로드맵</h2><p className="text-[13px] text-mist">전체 진행률 {roadProg(L)}% · 완료 {done.length} / {L.length}</p></div>
             <GlassTabs aria-label="로드맵 보기" value={f} onValueChange={v => setF(v as any)} options={[{ value: 'open', label: '진행 ' + open.length }, { value: 'done', label: '완료 ' + done.length }]} highlightClassName="bg-[#2B5C9A] !rounded-ctl" className="!rounded-btn !bg-deep/80" />
@@ -55,10 +58,10 @@ export default function DevPage({ id, road }: { id: string; road?: boolean }) {
       )}
 
       <section className="mt-10">
-        <h2 className="mb-2 px-5 text-[22px] font-extrabold text-white">작품</h2>
-        {W.length ? W.map((w, i) => <AppRow key={w.id} w={w} i={i} onOpen={nav.openApp} onRun={nav.run} />) : <Empty t="아직 올린 작품이 없어요" />}
+        <div className="mb-2 flex items-center justify-between gap-3 px-5"><h2 className="text-[22px] font-extrabold text-white">작품 <small className="ml-1 text-[14px] font-bold text-mist">{W.length}</small></h2>{W.length > 1 && <GlassSelect label="" value={so} onValueChange={setSo} options={SORTS} className="!w-[9.5rem]" />}</div>
+        {W.length ? sortBy(W, so).map((w, i) => <AppRow key={w.id} w={w} i={i} onOpen={nav.openApp} onRun={nav.run} />) : <Empty t="아직 올린 작품이 없어요" />}
       </section>
-      <div className="h-[calc(env(safe-area-inset-bottom)+120px)]" />
+      <div className="h-[calc(var(--sab)+120px)]" />
     </div>
   )
 }

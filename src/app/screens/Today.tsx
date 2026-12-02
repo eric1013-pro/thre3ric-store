@@ -1,4 +1,4 @@
-// 투데이: 오늘의 앱 · 라이브 발표 · 곧 나와요 · 크루 픽 · 새로 나온 · 인기 차트 · 새 버전
+// 발견: 오늘의 앱 · 라이브 발표 · 곧 나와요 · 크루 픽 · 새로 나온 · 인기 차트 · 새 버전
 import { type CSSProperties } from 'react'
 import { Radio, ChevronRight } from 'lucide-react'
 import { GlassCard } from '@/components/liquid-glass'
@@ -10,12 +10,11 @@ import { useNav } from '../nav'
 import Head from './Head'
 import { E3Mark } from '@/brand/Wordmark'
 
-const dateL = () => { const d = new Date(); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + '일월화수목금토'[d.getDay()] + '요일' }
 
 export default function Today() {
   const works = useStore(s => s.works), studios = useStore(s => s.studios)
   const nav = useNav()
-  if (!works.length) return <><Head eyebrow={dateL()} title="투데이" /><Empty t="아직 올라온 앱이 없어요" sub="THRE3RIC SPACE에서 첫 작품을 올리면 여기에 나와요." /></>
+  if (!works.length) return <><Head title="발견" /><Empty t="아직 올라온 앱이 없어요" sub="THRE3RIC SPACE에서 첫 작품을 올리면 여기에 나와요." /></>
   const R = rank(works)
   const hero = pick(R.slice(0, 6), 1, day())[0]
   const picks = works.filter(w => w.pick)
@@ -25,7 +24,7 @@ export default function Today() {
   const road = studios.flatMap(S => roadPub(S).filter(x => x.st !== 'done').map(x => ({ S, x }))).sort((a, b) => (a.x.due || '9999') < (b.x.due || '9999') ? -1 : 1).slice(0, 10)
   return (
     <>
-      <Head eyebrow={dateL()} title="투데이" />
+      <Head title="발견" />
       {hero && <Hero w={hero} />}
       {live.map(S => (
         <div key={S.id} className="mt-5 px-5">
