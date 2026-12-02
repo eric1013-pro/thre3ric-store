@@ -65,7 +65,7 @@ export function GetPill({ w, onRun, className = '' }: { w: Work; onRun: (w: Work
   const own = owns(me, uid, isAdmin, w, S)
   const p = price(w)
   return (
-    <button type="button" onClick={e => { e.stopPropagation(); onRun(w) }} className={cx('press h-[30px] shrink-0 rounded-full px-4 text-[14px] font-extrabold', own ? 'bg-ice/15 text-ice' : 'bg-ice text-deep', className)}>
+    <button type="button" onClick={e => { e.stopPropagation(); onRun(w) }} className={cx('press h-[30px] shrink-0 rounded-[10px] px-4 text-[14px] font-extrabold', own ? 'bg-ice/15 text-ice' : 'bg-ice text-deep', className)}>
       {own ? '열기' : p + ' D-ot'}
     </button>
   )
