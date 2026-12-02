@@ -38,10 +38,6 @@ export default function SearchTab() {
     <>
       <Head title="검색" />
       <div className="relative z-10 px-5">
-        {/* 유리가 굴절할 평평한 띠 */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-3 h-[74px] overflow-hidden">
-          <span className="absolute left-[-10%] top-1 h-7 w-[70%] rounded-full bg-[#052659]" /><span className="absolute right-[-12%] top-9 h-7 w-[64%] rounded-full bg-[#5483B3]/70" />
-        </div>
         <GlassSearch label="앱, 게임, 스튜디오, 태그 검색" placeholder="앱, 게임, 스튜디오, 태그" className="!w-full" empty="찾는 작품이 없어요"
           onAction={(it: any, layer: any) => open(layer.value, it.value)}
           layers={[

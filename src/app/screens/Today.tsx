@@ -4,10 +4,11 @@ import { Radio, ChevronRight } from 'lucide-react'
 import { GlassCard } from '@/components/liquid-glass'
 import { useStore } from '@/lib/store'
 import { ago, catL, day, liveOn, pick, rank, roadPub, type Work } from '@/lib/core'
-import { AppIcon, AppRow, Empty, GetPill, Gly, SectionHead, StudioLogo } from '../ui'
+import { AppIcon, AppRow, Empty, GetPill, Gly, SectionHead } from '../ui'
 import { RoadCard } from '../Road'
 import { useNav } from '../nav'
 import Head from './Head'
+import { E3Mark } from '@/brand/Wordmark'
 
 const dateL = () => { const d = new Date(); return (d.getMonth() + 1) + '월 ' + d.getDate() + '일 ' + '일월화수목금토'[d.getDay()] + '요일' }
 
@@ -89,8 +90,8 @@ function Hero({ w }: { w: Work }) {
         <span aria-hidden className="absolute -left-16 top-[208px] h-[96px] w-[300px] rounded-full bg-[#021024]/45" />
         <span aria-hidden className="absolute right-[-40px] top-[250px] h-[70px] w-[230px] rounded-full bg-[#C1E8FF]/85" />
         <span aria-hidden className="absolute left-[-30px] top-[300px] h-[64px] w-[210px] rounded-full bg-[#5483B3]" />
-        <span aria-hidden className="hero-gly absolute right-7 top-20 text-[132px] text-white drop-shadow-[0_18px_30px_rgba(2,16,36,.35)]"><Gly e={w.cover && w.cover.e} /></span>
-        <div className="absolute left-6 top-6 max-w-[62%] text-left">
+        <span aria-hidden className="hero-gly absolute right-6 top-[132px] text-[112px] text-white drop-shadow-[0_18px_30px_rgba(2,16,36,.35)]"><Gly e={w.cover && w.cover.e} /></span>
+        <div className="absolute left-6 top-6 max-w-[60%] text-left">
           <p className="text-[12.5px] font-extrabold uppercase tracking-[0.12em] text-white/75">오늘의 {w.cat === 'game' ? '게임' : '앱'}</p>
           <h3 className="mt-1.5 text-[30px] font-black leading-[1.12] tracking-[-0.03em] text-white">{w.title}</h3>
           <p className="mt-2 line-clamp-2 text-[14px] font-medium leading-snug text-white/80">{(w.desc || '').split('\n')[0]}</p>
@@ -123,7 +124,7 @@ function Tile({ w, i }: { w: Work; i: number }) {
 export function Credit() {
   return (
     <div className="mt-14 flex flex-col items-center gap-2 pb-2 text-center">
-      <StudioLogo size={34} S={{ id: 'x', name: 'THRE3RIC STUDIO', emoji: '⚡', col: ['#7DA0CA', '#052659'] }} />
+      <E3Mark size={30} />
       <p className="text-[12px] font-semibold tracking-[0.18em] text-mist/70">MADE BY THRE3RIC STUDIO</p>
       <p className="text-[11px] text-mist/45">유리 부품: Liquid Glass UI (MIT) · THRE3RIC STORE 1.0</p>
     </div>
