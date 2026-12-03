@@ -54,10 +54,11 @@ const meMut = async (fn: (m: Member) => Partial<Member> | null) => { const m = S
 /* ── 작품 ── */
 export const act = {
   async like(w: Work) { const L = { ...(w.likes || {}) }; if (L[S.uid!]) delete L[S.uid!]; else L[S.uid!] = now(); await B!.update('works', w.id, { likes: L }).catch(() => toast('반영하지 못했어요.', 'err')) },
-  async star(w: Work, n: number) { await B!.update('works', w.id, { stars: { ...(w.stars || {}), [S.uid!]: n } }).catch(() => {}); toast('별점 ' + n + '점을 남겼어요', 'ok') },
+  async star(w: Work, n: number) { await B!.update('works', w.id, { stars: { ...(w.stars || {}), [S.uid!]: n } }).catch(() => {}); },
   async play(w: Work) { const k = 'dko-st-p-' + w.id; try { if (sessionStorage.getItem(k)) return; sessionStorage.setItem(k, '1') } catch { } await B!.inc('works', w.id, 'plays', 1).catch(() => {}) },
   async code(id: string): Promise<string> { try { const d = await B!.get('workcode', id); if (!d) return ''; const n = +d.n || 1; if (n <= 1) return d.code || ''; const P = await Promise.all(Array.from({ length: n - 1 }, (_, i) => B!.get('workcode', id + '_p' + (i + 1)).catch(() => null))); return (d.code || '') + P.map(x => (x && x.code) || '').join('') } catch { return '' } },
   async comment(w: Work, t: string, x: { re?: string; fb?: string } = {}) { t = String(t || '').trim().slice(0, 300); if (!t) return false; await B!.add('workcm', { w: w.id, uid: S.uid, t, at: now(), ...(x.re ? { re: x.re } : {}), ...(x.fb ? { fb: x.fb, st: 'open', ups: {} } : {}) }); return true },
+  async editComment(id: string, t: string) { t = String(t || '').trim().slice(0, 300); if (!t) return false; await B!.update('workcm', id, { t, ed: now() }); return true },
   async uncomment(id: string) { await B!.remove('workcm', id).catch(() => toast('지우지 못했어요.', 'err')) },
   async fbUp(x: Comment) { if (x.uid === S.uid) return; const U = { ...(x.ups || {}) }; if (U[S.uid!]) delete U[S.uid!]; else U[S.uid!] = 1; await B!.update('workcm', x.id, { ups: U }).catch(() => {}) },
   async toggleApp(id: string, on?: boolean) { let was = false; const ok = await meMut(m => { const L = Array.isArray(m.stApps) ? m.stApps : []; was = L.includes(id); const want = on == null ? !was : on; if (want === was) return null; return { stApps: want ? [id, ...L].slice(0, 24) : L.filter(x => x !== id) } }); if (ok && on == null) toast(was ? '내 앱에서 뺐어요' : '내 앱에 추가했어요 · DKO에서도 바로 열려요', 'ok'); return ok },

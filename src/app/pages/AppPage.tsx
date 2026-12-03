@@ -38,6 +38,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
   const inMine = ((me && me.stApps) || []).includes(w.id)
   const liked = !!(w.likes || {})[uid || '']
   const C = (w.cover && w.cover.c) || ['#7DA0CA', '#052659']
+  const myReview = cms.find(x => x.w === w.id && !x.fb && !x.re && x.uid === uid)
   const stOf = (x: Comment) => (w.stars || {})[x.uid] || 0
   const reviews = cms.filter(x => x.w === w.id && !x.fb && !x.re).sort((a, b) => rvSort === 'hi' ? stOf(b) - stOf(a) || b.at - a.at : rvSort === 'lo' ? (stOf(a) || 9) - (stOf(b) || 9) || b.at - a.at : b.at - a.at)
   const nUp = (x: Comment) => Object.keys(x.ups || {}).length
@@ -124,7 +125,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
 
       {/* 평가 및 리뷰 */}
       <section className="mt-10 px-5">
-        <div className="mb-3 flex items-end justify-between"><h2 className="text-[21px] font-extrabold text-white">평가 및 리뷰</h2><button type="button" onClick={() => setRv('review')} className="press rounded-ctl bg-ice/10 px-3 py-1.5 text-[14px] font-bold text-ice">리뷰 쓰기</button></div>
+        <div className="mb-3 flex items-end justify-between"><h2 className="text-[21px] font-extrabold text-white">평가 및 리뷰</h2><button type="button" onClick={() => setRv('review')} className="press rounded-ctl bg-ice/10 px-3 py-1.5 text-[14px] font-bold text-ice">{myReview ? '내 리뷰 고치기' : '리뷰 쓰기'}</button></div>
         <div className="flex items-center gap-5">
           <div className="text-center"><b className="block text-[54px] font-black leading-none text-white">{nStars(w) ? avg(w).toFixed(1) : '–'}</b><span className="text-[12.5px] font-semibold text-mist">5점 만점 · {nStars(w)}명</span></div>
           <div className="flex flex-1 flex-col gap-1">{dist.map((n, i) => (
@@ -177,7 +178,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
       <div className="h-[calc(var(--sab)+120px)]" />
 
       <BuyDialog w={w} open={buyOpen} onOpenChange={setBuyOpen} />
-      <WriteDialog w={w} kind={rv} onClose={() => setRv(null)} />
+      <WriteDialog w={w} kind={rv} mine={myReview} onClose={() => setRv(null)} />
     </div>
   )
 }
@@ -221,22 +222,26 @@ function BuyDialog({ w, open, onOpenChange }: { w: Work; open: boolean; onOpenCh
 }
 
 /** 리뷰 · 피드백 쓰기 */
-function WriteDialog({ w, kind, onClose }: { w: Work; kind: null | 'review' | 'fb'; onClose: () => void }) {
+function WriteDialog({ w, kind: kind0, mine: my, onClose }: { w: Work; kind: null | 'review' | 'fb'; mine?: Comment; onClose: () => void }) {
   const uid = useStore(s => s.uid)
   const mine = (w.stars || {})[uid || ''] || 0
+  // 닫히는 동안에도 내용이 그대로 있어야 창이 자연스럽게 줄어들어요 (마지막 종류를 기억)
+  const last = useRef<'review' | 'fb'>('review'); if (kind0) last.current = kind0
+  const kind = last.current
+  const edit = kind === 'review' && !!my
   const [t, setT] = useState(''); const [fb, setFb] = useState<string | null>('idea')
-  useEffect(() => { if (kind) setT('') }, [kind])
+  useEffect(() => { if (kind0) setT(kind0 === 'review' && my ? my.t : '') }, [kind0])
   return (
-    <GlassDialog open={!!kind} onOpenChange={o => { if (!o) onClose() }}>
+    <GlassDialog open={!!kind0} onOpenChange={o => { if (!o) onClose() }}>
       <GlassDialogContent>
-        <GlassDialogTitle>{kind === 'fb' ? '피드백 남기기' : '리뷰 쓰기'}</GlassDialogTitle>
+        <GlassDialogTitle>{kind === 'fb' ? '피드백 남기기' : edit ? '내 리뷰 고치기' : '리뷰 쓰기'}</GlassDialogTitle>
         <GlassDialogDescription>{kind === 'fb' ? '제작자에게 바로 전달돼요. 버그라면 어떻게 하면 생기는지 적어 주세요.' : w.title + '을(를) 써 본 느낌을 크루에게 알려 주세요.'}</GlassDialogDescription>
  {kind === 'review' && <div className="flex justify-center rounded-btn bg-black/20 py-2"><StarRate value={mine} onRate={n => act.star(w, n)} size={28} /></div>}
         {kind === 'fb' && <GlassSelect label="종류" value={fb} onValueChange={setFb} options={Object.entries(FB).map(([k, v]) => ({ value: k, label: v.l }))} className="!w-full" />}
         <div className="relative"><textarea value={t} onChange={e => setT(e.target.value)} maxLength={300} rows={4} placeholder={kind === 'fb' ? '예: 소리를 끄는 버튼이 있으면 좋겠어요' : '좋았던 점, 아쉬운 점'} className="w-full resize-none rounded-btn bg-black/25 p-3.5 text-[16px] leading-relaxed text-current outline-none ring-1 ring-white/10 placeholder:opacity-40 focus:ring-2 focus:ring-[#C1E8FF]/50" /><span className={cx('pointer-events-none absolute bottom-2.5 right-3 text-[11.5px] font-bold tabular-nums transition-colors', t.length > 270 ? 'text-[#FF9AA8]' : 'opacity-40')}>{t.length}/300</span></div>
         <GlassDialogFooter>
           <GlassDialogClose>취소</GlassDialogClose>
-          <GlassDialogClose variant="solid" disabled={!t.trim()} action={async () => { const ok = await act.comment(w, t, kind === 'fb' ? { fb: fb || 'idea' } : {}); if (ok) toast(kind === 'fb' ? '피드백을 보냈어요. 고마워요!' : '리뷰를 남겼어요', 'ok') }}>{kind === 'fb' ? '보내기' : '올리기'}</GlassDialogClose>
+          <GlassDialogClose variant="solid" disabled={!t.trim()} action={async () => { const ok = edit ? await act.editComment(my!.id, t) : await act.comment(w, t, kind === 'fb' ? { fb: fb || 'idea' } : {}); if (ok) toast(kind === 'fb' ? '피드백을 보냈어요. 고마워요!' : edit ? '리뷰를 고쳤어요' : '리뷰를 남겼어요', 'ok') }}>{kind === 'fb' ? '보내기' : edit ? '고치기' : '올리기'}</GlassDialogClose>
         </GlassDialogFooter>
       </GlassDialogContent>
     </GlassDialog>

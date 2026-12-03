@@ -9,30 +9,39 @@ import { cx } from '../ui'
 const WORD = ['', '별로예요', '아쉬워요', '괜찮아요', '좋아요', '최고예요']
 
 export function StarRate({ value, onRate, size = 30 }: { value: number; onRate: (n: number) => void; size?: number }) {
+  // 구조는 늘 그대로(다시 만들지 않음) 두고, 움직임만 그때그때 붙여요 → 별이 겹쳐 쌓이는 일이 없어요
   const [hover, setHover] = useState(0)
-  const [burst, setBurst] = useState<{ n: number; id: number } | null>(null)
+  const [said, setSaid] = useState(0)
   const box = useRef<HTMLDivElement>(null)
+  const drag = useRef(false)
   const at = (x: number) => { const b = box.current!.getBoundingClientRect(); return Math.max(1, Math.min(5, Math.ceil((x - b.left) / (b.width / 5)))) }
-  const pick = (n: number) => { onRate(n); setBurst({ n, id: Date.now() }); setHover(0); navigator.vibrate?.(n >= 4 ? [6, 30, 10] : 8) }
+  const pick = (n: number) => {
+    setHover(0); setSaid(n); onRate(n); navigator.vibrate?.(n >= 4 ? [6, 30, 10] : 8)
+    const L = box.current?.querySelectorAll<HTMLElement>('.st-i') || []
+    L.forEach((el, i) => { if (i < n && el.animate) el.animate([{ transform: 'scale(.55) rotate(-20deg)' }, { transform: 'scale(1.28) rotate(6deg)', offset: .55 }, { transform: 'none' }], { duration: 480, delay: i * 55, easing: 'cubic-bezier(.3,1.4,.5,1)', fill: 'backwards' }) })
+    const ring = box.current?.querySelectorAll<HTMLElement>('.st-ring')[n - 1]
+    ring?.animate?.([{ opacity: .9, transform: 'scale(.6)' }, { opacity: 0, transform: 'scale(1.45)' }], { duration: 600, delay: 200, easing: 'cubic-bezier(.16,1,.3,1)' })
+  }
   const shown = hover || value
   return (
-    <div className="flex items-center gap-3">
-      <div ref={box} role="radiogroup" aria-label="별점" className="flex touch-none select-none"
-        onPointerDown={e => { (e.target as HTMLElement).releasePointerCapture?.(e.pointerId); setHover(at(e.clientX)) }}
-        onPointerMove={e => { if (e.buttons || e.pointerType === 'touch') { const n = at(e.clientX); if (n !== hover) { setHover(n); navigator.vibrate?.(3) } } }}
-        onPointerUp={e => pick(at(e.clientX))} onPointerLeave={() => setHover(0)}>
+    <div className="flex items-center gap-2.5" onClick={e => e.stopPropagation()}>
+      <div ref={box} role="radiogroup" aria-label="별점" className="flex shrink-0 touch-none select-none"
+        onPointerDown={e => { e.stopPropagation(); drag.current = true; setHover(at(e.clientX)) }}
+        onPointerMove={e => { if (!drag.current) return; const n = at(e.clientX); if (n !== hover) { setHover(n); navigator.vibrate?.(3) } }}
+        onPointerUp={e => { e.stopPropagation(); if (!drag.current) return; drag.current = false; pick(at(e.clientX)) }}
+        onPointerCancel={() => { drag.current = false; setHover(0) }}>
         {[1, 2, 3, 4, 5].map(n => (
           <span key={n} role="radio" aria-checked={value === n} aria-label={n + '점'} tabIndex={0}
             onKeyDown={e => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pick(n) } }}
-            className="relative grid place-items-center px-[3px] outline-none" style={{ width: size + 8, height: size + 8 }}>
-            <span key={burst && n <= burst.n ? burst.id : 0} className={cx('st-i grid place-items-center', burst && n <= burst.n && 'st-pop')} style={{ ['--n' as string]: n }}>
+            className="relative grid shrink-0 place-items-center outline-none" style={{ width: size + 6, height: size + 6 }}>
+            <span className="st-i grid place-items-center">
               <Star size={size} strokeWidth={1.8} className={cx('transition-[color,fill,transform] duration-200', n <= shown ? 'fill-[#FFD36B] text-[#FFD36B]' : 'text-mist/45', hover && n <= hover && 'scale-110')} />
             </span>
-            {burst && n === burst.n && <i key={burst.id} aria-hidden className="st-ring" />}
+            <i aria-hidden className="st-ring" />
           </span>
         ))}
       </div>
-      <span key={shown} className="st-word min-w-[4.5em] text-[14px] font-bold text-[#FFD36B]">{WORD[shown] || ''}</span>
+      <span key={shown + ':' + said} className="st-word w-[4.6em] shrink-0 text-[14px] font-bold text-[#FFD36B]">{WORD[shown] || ''}</span>
     </div>
   )
 }
