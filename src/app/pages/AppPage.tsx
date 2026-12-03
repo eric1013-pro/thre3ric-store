@@ -12,10 +12,12 @@ import { useNav } from '../nav'
 import PageHead from './PageHead'
 import { SqItem, SqMenu, SqSep } from '../SqMenu'
 import ActionRow from './ActionRow'
+import ShareSheet from './ShareSheet'
 import { Leaving, StarRate, UpVote } from './Rate'
 
 const FB: Record<string, { l: string; c: string }> = { idea: { l: '제안', c: '#FFC46B' }, bug: { l: '버그', c: '#FF8A9A' }, love: { l: '칭찬', c: '#FF9BC8' } }
-export const shareUrl = (w: Work) => location.origin + location.pathname.replace(/[^/]*$/, '') + '#/app/' + w.id
+export const STORE_URL = 'https://eric1013-pro.github.io/thre3ric-store/'
+export const shareUrl = (w: Work) => STORE_URL + '#/app/' + w.id
 
 export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
   const works = useStore(s => s.works), studios = useStore(s => s.studios), me = useStore(s => s.me), uid = useStore(s => s.uid), isAdmin = useStore(s => s.isAdmin), cms = useStore(s => s.cms), members = useStore(s => s.members)
@@ -30,6 +32,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
   const [fbView, setFbView] = useState<string | null>('top')
   const [gone, setGone] = useState<Record<string, 1>>({})
   const [asked, setAsked] = useState(0)
+  const [shareOpen, setShareOpen] = useState(false)
   const born = useRef(Date.now())
   if (!w) return <div ref={sc} className="h-full overflow-y-auto"><PageHead scroller={sc} /><Empty t="앱을 찾지 못했어요" sub="내려갔거나 주소가 바뀌었을 수 있어요." /></div>
   const S = studios.find(x => x.id === w.studio)
@@ -49,7 +52,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
   const myStar = (w.stars || {})[uid || ''] || 0
   const dist = [5, 4, 3, 2, 1].map(n => Object.values(w.stars || {}).filter(v => v === n).length)
   const same = S ? works.filter(x => x.studio === S.id && x.id !== w.id).slice(0, 6) : []
-  const share = async () => { const u = shareUrl(w); try { if (navigator.share) { await navigator.share({ title: w.title, text: w.title + ' · THRE3RIC STORE', url: u }); return true } await navigator.clipboard.writeText(u); toast('링크를 복사했어요', 'ok'); return true } catch { return false } }
+  const share = async () => { setShareOpen(true); return false }
   const action = () => own ? nav.run(w) : setBuyOpen(true)
   return (
     <div ref={sc} className="h-full overflow-y-auto overscroll-contain">
@@ -179,6 +182,8 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
 
       <BuyDialog w={w} open={buyOpen} onOpenChange={setBuyOpen} />
       <WriteDialog w={w} kind={rv} mine={myReview} onClose={() => setRv(null)} />
+      <ShareSheet open={shareOpen} onClose={() => setShareOpen(false)} url={shareUrl(w)} head={<AppIcon w={w} size={52} />}
+        it={{ k: 'work', lab: 'THRE3RIC STORE', t: w.title, s: [S && S.name, (w.desc || '').split('\n')[0]].filter(Boolean).join(' · ').slice(0, 80), text: shareUrl(w), link: { work: w.id } }} />
     </div>
   )
 }

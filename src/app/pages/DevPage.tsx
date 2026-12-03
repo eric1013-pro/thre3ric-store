@@ -8,6 +8,8 @@ import { AppRow, Empty, StudioLogo, SELECT_AZURE, BlueBack } from '../ui'
 import { RoadCard } from '../Road'
 import { useNav } from '../nav'
 import PageHead from './PageHead'
+import ShareSheet from './ShareSheet'
+import { STORE_URL } from './AppPage'
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { SORTS, sortBy } from '../screens/Browse'
 
@@ -18,6 +20,7 @@ export default function DevPage({ id, road }: { id: string; road?: boolean }) {
   const S = studios.find(x => x.id === id)
   const [f, setF] = useState<'open' | 'done'>('open')
   const [so, setSo] = useState<string | null>('rec')
+  const [sh, setSh] = useState(false)
   useEffect(() => { if (road && roadRef.current) setTimeout(() => roadRef.current && roadRef.current.scrollIntoView({ behavior: 'smooth', block: 'start' }), 420) }, [road, !!S])
   if (!S) return <div ref={sc} className="h-full overflow-y-auto"><PageHead scroller={sc} /><Empty t="스튜디오를 찾지 못했어요" /></div>
   const W = rank(works.filter(w => w.studio === S.id))
@@ -26,10 +29,10 @@ export default function DevPage({ id, road }: { id: string; road?: boolean }) {
   const nf = Object.keys(S.followers || {}).length
   const live = liveOn(S)
   const C = S.col || ['#7DA0CA', '#052659']
-  const shareUrl = location.origin + location.pathname.replace(/[^/]*$/, '') + '#/studio/' + S.id
+  const shareUrl = STORE_URL + '#/studio/' + S.id
   return (
     <div ref={sc} className="h-full overflow-y-auto overscroll-contain">
-      <PageHead scroller={sc} title={S.name} at={150} right={<GlassButton material="tinted" size="md" aria-label="공유" className="!w-10 !px-0 rounded-btn bg-navy !text-ice" icon={<Share2 />} iconPosition="start" onClick={async () => { try { if (navigator.share) await navigator.share({ title: S.name, url: shareUrl }); else { await navigator.clipboard.writeText(shareUrl); toast('링크를 복사했어요', 'ok') } } catch { } }}>{''}</GlassButton>} />
+      <PageHead scroller={sc} title={S.name} at={150} right={<GlassButton material="tinted" size="md" aria-label="공유" className="!w-10 !px-0 rounded-btn bg-navy !text-ice" icon={<Share2 />} iconPosition="start" onClick={() => setSh(true)}>{''}</GlassButton>} />
       <div className="relative overflow-hidden pb-7 pt-[calc(var(--sat)+70px)]" style={{ background: C[1] }}>
         <span aria-hidden className="absolute -left-20 -top-24 size-[300px] rounded-full" style={{ background: C[0], opacity: 0.8 }} />
         <span aria-hidden className="absolute right-[-60px] top-[60px] h-20 w-[260px] rounded-full bg-[#C1E8FF]/70" />
@@ -62,6 +65,8 @@ export default function DevPage({ id, road }: { id: string; road?: boolean }) {
         {W.length ? sortBy(W, so).map((w, i) => <AppRow key={w.id} w={w} i={i} onOpen={nav.openApp} onRun={nav.run} />) : <Empty t="아직 올린 작품이 없어요" />}
       </section>
       <div className="h-[calc(var(--sab)+120px)]" />
+      <ShareSheet open={sh} onClose={() => setSh(false)} url={shareUrl} head={<StudioLogo S={S} size={52} />}
+        it={{ k: 'studio', lab: 'THRE3RIC STORE 스튜디오', t: S.name, s: (S.bio || '').slice(0, 80), text: shareUrl, link: { studio: S.id } }} />
     </div>
   )
 }

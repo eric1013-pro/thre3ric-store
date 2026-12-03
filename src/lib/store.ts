@@ -59,6 +59,11 @@ export const act = {
   async code(id: string): Promise<string> { try { const d = await B!.get('workcode', id); if (!d) return ''; const n = +d.n || 1; if (n <= 1) return d.code || ''; const P = await Promise.all(Array.from({ length: n - 1 }, (_, i) => B!.get('workcode', id + '_p' + (i + 1)).catch(() => null))); return (d.code || '') + P.map(x => (x && x.code) || '').join('') } catch { return '' } },
   async comment(w: Work, t: string, x: { re?: string; fb?: string } = {}) { t = String(t || '').trim().slice(0, 300); if (!t) return false; await B!.add('workcm', { w: w.id, uid: S.uid, t, at: now(), ...(x.re ? { re: x.re } : {}), ...(x.fb ? { fb: x.fb, st: 'open', ups: {} } : {}) }); return true },
   async editComment(id: string, t: string) { t = String(t || '').trim().slice(0, 300); if (!t) return false; await B!.update('workcm', id, { t, ed: now() }); return true },
+  /** DKO 밖에서 열었을 때: DKO 메인 채팅에 공유 카드를 직접 보내요 (DKO와 같은 모양) */
+  async shareChat(it: { k: string; lab: string; t: string; s?: string; link: any }, note: string, room = 'all') {
+    const m = S.me || {} as any; const n = String(note || '').trim().slice(0, 200)
+    try { await B!.add('messages', { uid: S.uid, nick: m.nick || '크루', pos: m.pos || null, tier: m.tier || null, div: m.div || 3, admin: false, room, text: (n ? n + ' · ' : '') + '[' + (it.lab || '공유') + '] ' + (it.t || ''), shr: { k: it.k, lab: it.lab, t: String(it.t || '').slice(0, 60), s: String(it.s || '').slice(0, 90), link: it.link || null }, ...(n ? { note: n } : {}), createdAt: Date.now() }); return true } catch { toast('보내지 못했어요. 잠시 뒤 다시 해 주세요.', 'err'); return false }
+  },
   async uncomment(id: string) { await B!.remove('workcm', id).catch(() => toast('지우지 못했어요.', 'err')) },
   async fbUp(x: Comment) { if (x.uid === S.uid) return; const U = { ...(x.ups || {}) }; if (U[S.uid!]) delete U[S.uid!]; else U[S.uid!] = 1; await B!.update('workcm', x.id, { ups: U }).catch(() => {}) },
   async toggleApp(id: string, on?: boolean) { let was = false; const ok = await meMut(m => { const L = Array.isArray(m.stApps) ? m.stApps : []; was = L.includes(id); const want = on == null ? !was : on; if (want === was) return null; return { stApps: want ? [id, ...L].slice(0, 24) : L.filter(x => x !== id) } }); if (ok && on == null) toast(was ? '내 앱에서 뺐어요' : '내 앱에 추가했어요 · DKO에서도 바로 열려요', 'ok'); return ok },

@@ -20,7 +20,7 @@ export function inDko() {
   return embedded
 }
 
-type Msg = { t3: 'close' } | { t3: 'studio'; id?: string; edit?: string } | { t3: 'mode'; k: string } | { t3: 'shop' } | { t3: 'ready' } | { t3: 'hash'; h: string } | { t3: 'drag'; x: number; anim: boolean }
+type Msg = { t3: 'close' } | { t3: 'studio'; id?: string; edit?: string } | { t3: 'mode'; k: string } | { t3: 'shop' } | { t3: 'ready' } | { t3: 'hash'; h: string } | { t3: 'drag'; x: number; anim: boolean } | { t3: 'rooms'; q: number } | { t3: 'share'; q: number; room: string; it: ShareIt; note: string } | { t3: 'write'; it: ShareIt; note: string }
 const send = (m: Msg) => { try { window.parent.postMessage(m, location.origin === 'null' ? '*' : location.origin) } catch { window.parent.postMessage(m, '*') } }
 
 /** DKO로 돌아가요: DKO 안이면 창을 닫고, 따로 열었으면 DKO로 가요. */
@@ -45,3 +45,21 @@ export function listenDko() {
 export const reportHash = (h: string) => { if (inDko()) send({ t3: 'hash', h }) }
 /** 첫 화면에서 밀 때: DKO가 이 창 전체를 손가락 따라 옮겨요 */
 export const dragDko = (x: number, anim: boolean) => send({ t3: 'drag', x, anim })
+
+/** DKO 채팅 · 커뮤니티로 보내는 카드 (DKO의 공유 카드와 같은 모양: 채팅에서 누르면 이 스토어 화면이 열려요) */
+export type ShareIt = { k: string; lab: string; t: string; s?: string; text?: string; link: { work?: string; studio?: string } }
+export type Room = { id: string; name: string; sub?: string; k?: string }
+let q = 0
+function ask<T>(m: any, ms = 2500): Promise<T | null> {
+  return new Promise(res => {
+    const id = ++q; const t = setTimeout(() => { window.removeEventListener('message', f); res(null) }, ms)
+    function f(e: MessageEvent) { if (e.source !== window.parent || !e.data || e.data.q !== id) return; clearTimeout(t); window.removeEventListener('message', f); res(e.data as T) }
+    window.addEventListener('message', f); send({ ...m, q: id })
+  })
+}
+/** DKO 안이면 내 채팅방 목록을 받아 와요 */
+export async function dkoRooms(): Promise<Room[] | null> { if (!inDko()) return null; const r = await ask<{ list: Room[] }>({ t3: 'rooms' }); return r && Array.isArray(r.list) ? r.list : null }
+/** DKO 채팅방에 카드 + 한마디를 보내요 (DKO가 대신 보내요) */
+export async function dkoShare(room: string, it: ShareIt, note: string): Promise<boolean> { const r = await ask<{ ok: boolean }>({ t3: 'share', room, it, note }, 6000); return !!(r && r.ok) }
+/** DKO 커뮤니티 글쓰기를 카드 · 한마디를 채운 채로 열어요 (스토어는 닫혀요) */
+export function dkoWrite(it: ShareIt, note: string) { send({ t3: 'write', it, note }) }
