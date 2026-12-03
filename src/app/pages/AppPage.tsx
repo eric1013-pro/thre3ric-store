@@ -6,7 +6,7 @@ import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescripti
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { act, toast, useStore } from '@/lib/store'
 import { ago, avg, bytes, catL, fnum, nLikes, nStars, owns, price, roadPub, type Comment, type Work } from '@/lib/core'
-import { AppIcon, AppRow, Dot, Empty, SectionHead, Stars, StudioLogo, cx, SELECT_AZURE, BlueBack } from '../ui'
+import { AppIcon, AppRow, Dot, Empty, SectionHead, Stars, StudioLogo, cx, SELECT_AZURE, BlueBack, sinkDialog } from '../ui'
 import { RoadCard } from '../Road'
 import { useNav } from '../nav'
 import PageHead from './PageHead'
@@ -213,8 +213,8 @@ function BuyDialog({ w, open, onOpenChange }: { w: Work; open: boolean; onOpenCh
             onConfirm={async () => { await act.buy(w); setDone(true); navigator.vibrate?.([16, 40, 20]) }}>{'밀어서 ' + p + ' D-ot 결제'}</GlassSlideToConfirm>
         )}
         <GlassDialogFooter>
-          <GlassDialogClose>{done ? '닫기' : '취소'}</GlassDialogClose>
-          {done && <GlassDialogClose variant="solid" onClick={() => setTimeout(() => nav.run(w), 260)}>바로 열기</GlassDialogClose>}
+          <GlassDialogClose action={() => sinkDialog()}>{done ? '닫기' : '취소'}</GlassDialogClose>
+          {done && <GlassDialogClose variant="solid" action={async () => { await sinkDialog(260); setTimeout(() => nav.run(w), 60) }}>바로 열기</GlassDialogClose>}
         </GlassDialogFooter>
       </GlassDialogContent>
     </GlassDialog>
@@ -240,8 +240,8 @@ function WriteDialog({ w, kind: kind0, mine: my, onClose }: { w: Work; kind: nul
         {kind === 'fb' && <GlassSelect label="종류" value={fb} onValueChange={setFb} options={Object.entries(FB).map(([k, v]) => ({ value: k, label: v.l }))} className="!w-full" />}
         <div className="relative"><textarea value={t} onChange={e => setT(e.target.value)} maxLength={300} rows={4} placeholder={kind === 'fb' ? '예: 소리를 끄는 버튼이 있으면 좋겠어요' : '좋았던 점, 아쉬운 점'} className="w-full resize-none rounded-btn bg-black/25 p-3.5 text-[16px] leading-relaxed text-current outline-none ring-1 ring-white/10 placeholder:opacity-40 focus:ring-2 focus:ring-[#C1E8FF]/50" /><span className={cx('pointer-events-none absolute bottom-2.5 right-3 text-[11.5px] font-bold tabular-nums transition-colors', t.length > 270 ? 'text-[#FF9AA8]' : 'opacity-40')}>{t.length}/300</span></div>
         <GlassDialogFooter>
-          <GlassDialogClose>취소</GlassDialogClose>
-          <GlassDialogClose variant="solid" disabled={!t.trim()} action={async () => { const ok = edit ? await act.editComment(my!.id, t) : await act.comment(w, t, kind === 'fb' ? { fb: fb || 'idea' } : {}); if (ok) toast(kind === 'fb' ? '피드백을 보냈어요. 고마워요!' : edit ? '리뷰를 고쳤어요' : '리뷰를 남겼어요', 'ok') }}>{kind === 'fb' ? '보내기' : edit ? '고치기' : '올리기'}</GlassDialogClose>
+          <GlassDialogClose action={() => sinkDialog()}>취소</GlassDialogClose>
+          <GlassDialogClose variant="solid" disabled={!t.trim()} action={async () => { await new Promise(r => setTimeout(r, 140)); const p = sinkDialog(); const ok = edit ? await act.editComment(my!.id, t) : await act.comment(w, t, kind === 'fb' ? { fb: fb || 'idea' } : {}); await p; if (ok) toast(kind === 'fb' ? '피드백을 보냈어요. 고마워요!' : edit ? '리뷰를 고쳤어요' : '리뷰를 남겼어요', 'ok') }}>{kind === 'fb' ? '보내기' : edit ? '고치기' : '올리기'}</GlassDialogClose>
         </GlassDialogFooter>
       </GlassDialogContent>
     </GlassDialog>

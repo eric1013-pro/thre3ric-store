@@ -126,3 +126,15 @@ export const SELECT_AZURE = '!gap-0 [&>:first-child]:hidden'
 export function BlueBack({ children }: { children: ReactNode }) {
   return <span className="relative inline-flex"><span aria-hidden className="absolute inset-x-0 bottom-0 h-12 rounded-full bg-azure shadow-[0_8px_20px_-8px_rgba(58,91,217,.9)]" />{children}</span>
 }
+
+/** 유리 창을 닫을 때: 열릴 때처럼 천천히 가라앉고(살짝 작아지며 흐려짐) 그다음에 닫혀요.
+ *  GlassDialogClose의 action에 넣으면 버튼은 눌린 채로 기다렸다가 창과 함께 사라져요. */
+export function sinkDialog(ms = 320): Promise<void> {
+  const L = [...document.querySelectorAll<HTMLElement>('[role=dialog],[role=alertdialog]')].filter(e => e.offsetParent !== null || getComputedStyle(e).position === 'fixed')
+  const el = L[L.length - 1]
+  if (!el || !el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve()
+  const a = el.animate([{ scale: '1', opacity: 1, filter: 'blur(0)' }, { scale: '.9', opacity: 0, filter: 'blur(6px)' }], { duration: ms, easing: 'cubic-bezier(.45,0,.75,.25)', fill: 'forwards' })
+  const bd = el.parentElement && [...el.parentElement.children].find(x => x !== el && /glass-dialog-dim/.test((x as HTMLElement).className)) as HTMLElement | undefined
+  bd?.animate?.([{ opacity: 1 }, { opacity: 0 }], { duration: ms + 40, easing: 'ease-in', fill: 'forwards' })
+  return a.finished.then(() => {}, () => {})
+}
