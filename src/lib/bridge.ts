@@ -2,7 +2,7 @@
 // 로그인은 DKO와 그대로 이어지고, 여기서 보내는 말(postMessage)로 DKO가 닫기 · 스튜디오 · 공식 게임 · 충전을 처리해요.
 
 export const DKO_URL = 'https://overwatche3-6508d.web.app'
-export const SPACE_URL = '' // THRE3RIC SPACE가 열리면 주소를 넣어요 (그 전엔 DKO 스튜디오로 이어져요)
+export const SPACE_URL = 'https://eric1013-pro.github.io/thre3ric-space-/'
 
 let embedded: boolean | null = null
 export function inDko() {
@@ -20,15 +20,16 @@ export function inDko() {
   return embedded
 }
 
-type Msg = { t3: 'close' } | { t3: 'studio'; id?: string; edit?: string } | { t3: 'mode'; k: string } | { t3: 'shop' } | { t3: 'ready' } | { t3: 'hash'; h: string } | { t3: 'drag'; x: number; anim: boolean } | { t3: 'rooms'; q: number } | { t3: 'share'; q: number; room: string; it: ShareIt; note: string } | { t3: 'write'; it: ShareIt; note: string }
+type Msg = { t3: 'space'; hash: string } | { t3: 'close' } | { t3: 'studio'; id?: string; edit?: string } | { t3: 'mode'; k: string } | { t3: 'shop' } | { t3: 'ready' } | { t3: 'hash'; h: string } | { t3: 'drag'; x: number; anim: boolean } | { t3: 'rooms'; q: number } | { t3: 'share'; q: number; room: string; it: ShareIt; note: string } | { t3: 'write'; it: ShareIt; note: string }
 const send = (m: Msg) => { try { window.parent.postMessage(m, location.origin === 'null' ? '*' : location.origin) } catch { window.parent.postMessage(m, '*') } }
 
 /** DKO로 돌아가요: DKO 안이면 창을 닫고, 따로 열었으면 DKO로 가요. */
 export function toDko() { if (inDko()) send({ t3: 'close' }); else location.href = DKO_URL }
 /** 스튜디오(SPACE): SPACE가 있으면 거기로, 없으면 DKO 스튜디오로 */
 export function openSpace(id?: string, edit?: string) {
-  if (SPACE_URL) { location.href = SPACE_URL + (id ? '#/studio/' + id : ''); return }
-  if (inDko()) send({ t3: 'studio', id, edit }); else window.open(DKO_URL + '#studio', '_blank')
+  const h = id ? '#/studio/' + id + (edit === 'new' ? '/new' : edit ? '/work/' + edit : '') : ''
+  if (inDko()) { send({ t3: 'space', hash: h } as any); return }
+  window.open(SPACE_URL + h, '_blank', 'noopener')
 }
 export function openMode(k: string) { if (inDko()) send({ t3: 'mode', k }); else window.open(DKO_URL, '_blank') }
 export function openShop() { if (inDko()) send({ t3: 'shop' }); else window.open(DKO_URL, '_blank') }
