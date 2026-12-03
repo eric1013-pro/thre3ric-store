@@ -4,7 +4,7 @@ import { LayoutGrid, Flame, Sparkles, BadgeCheck, Gift, Wrench, Palette, Globe, 
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { useStore } from '@/lib/store'
 import { avg, catL, isGame, nStars, rank, type Work } from '@/lib/core'
-import { AppIcon, AppRow, Empty, GetPill, Gly, SectionHead, SELECT_AZURE } from '../ui'
+import { AppIcon, AppRow, Empty, GetPill, Gly, SectionHead, SELECT_AZURE, BlueBack } from '../ui'
 import { useNav } from '../nav'
 import Head from './Head'
 
@@ -109,7 +109,7 @@ export default function Browse({ kind }: { kind: 'app' | 'game' }) {
           <section className="mt-9">
             <div className="mb-2 flex items-center justify-between gap-3 px-5">
               <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-white">모든 {name} <small className="ml-1 text-[14px] font-bold text-mist">{all.length}</small></h2>
-              <GlassSelect label="" value={so} onValueChange={v => { setSo(v); try { localStorage.setItem('t3-sort', v || 'rec') } catch { } }} options={SORTS} className={SELECT_AZURE + ' !w-[9.5rem]'} />
+              <BlueBack><GlassSelect label="" value={so} onValueChange={v => { setSo(v); try { localStorage.setItem('t3-sort', v || 'rec') } catch { } }} options={SORTS} className={SELECT_AZURE + ' !w-[9.5rem]'} /></BlueBack>
             </div>
             {all.map((w, i) => <AppRow key={w.id} w={w} i={i} onOpen={nav.openApp} onRun={nav.run} />)}
           </section>

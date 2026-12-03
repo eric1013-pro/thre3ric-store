@@ -121,5 +121,8 @@ export function Dot({ size = 16 }: { size?: number }) {
 export const ICON_BTN = '!w-10 !px-0 rounded-btn bg-navy !text-ice'
 /** 눈에 띄어야 하는 작은 버튼(DKO로 돌아가기 · 정렬): 사진 3 같은 선명한 파랑 */
 export const AZURE = 'bg-azure !text-white'
-/** GlassSelect를 파란 알약으로: 뒤에 파란 바탕을 깔면 유리가 그 색을 머금어요 */
-export const SELECT_AZURE = '!gap-0 [&>:first-child]:hidden rounded-full bg-azure shadow-[0_8px_20px_-8px_rgba(58,91,217,.8)]'
+/** GlassSelect를 파란 알약으로: 유리 바로 뒤에 파란 판을 깔면 유리가 그 색을 머금어요 */
+export const SELECT_AZURE = '!gap-0 [&>:first-child]:hidden'
+export function BlueBack({ children }: { children: ReactNode }) {
+  return <span className="relative inline-flex"><span aria-hidden className="absolute inset-x-0 bottom-0 h-12 rounded-full bg-azure shadow-[0_8px_20px_-8px_rgba(58,91,217,.9)]" />{children}</span>
+}

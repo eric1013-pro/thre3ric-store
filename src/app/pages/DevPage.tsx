@@ -4,7 +4,7 @@ import { BadgeCheck, Presentation, Radio, Share2 } from 'lucide-react'
 import { GlassButton, GlassTabs } from '@/components/liquid-glass'
 import { act, toast, useStore } from '@/lib/store'
 import { liveOn, rank, roadProg, roadPub } from '@/lib/core'
-import { AppRow, Empty, StudioLogo, SELECT_AZURE } from '../ui'
+import { AppRow, Empty, StudioLogo, SELECT_AZURE, BlueBack } from '../ui'
 import { RoadCard } from '../Road'
 import { useNav } from '../nav'
 import PageHead from './PageHead'
@@ -58,7 +58,7 @@ export default function DevPage({ id, road }: { id: string; road?: boolean }) {
       )}
 
       <section className="mt-10">
-        <div className="mb-2 flex items-center justify-between gap-3 px-5"><h2 className="text-[22px] font-extrabold text-white">작품 <small className="ml-1 text-[14px] font-bold text-mist">{W.length}</small></h2>{W.length > 1 && <GlassSelect label="" value={so} onValueChange={setSo} options={SORTS} className={SELECT_AZURE + ' !w-[9.5rem]'} />}</div>
+        <div className="mb-2 flex items-center justify-between gap-3 px-5"><h2 className="text-[22px] font-extrabold text-white">작품 <small className="ml-1 text-[14px] font-bold text-mist">{W.length}</small></h2>{W.length > 1 && <BlueBack><GlassSelect label="" value={so} onValueChange={setSo} options={SORTS} className={SELECT_AZURE + ' !w-[9.5rem]'} /></BlueBack>}</div>
         {W.length ? sortBy(W, so).map((w, i) => <AppRow key={w.id} w={w} i={i} onOpen={nav.openApp} onRun={nav.run} />) : <Empty t="아직 올린 작품이 없어요" />}
       </section>
       <div className="h-[calc(var(--sab)+120px)]" />
