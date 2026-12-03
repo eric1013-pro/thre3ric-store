@@ -1,10 +1,10 @@
 // 앱 · 게임 탭: 분류 버튼(색 아이콘 칩, 가로로 밀어 보기) · 정렬(GlassSelect) · 대표 작품 · 인기 순위 · 전체
-import { useState, type CSSProperties, type ReactNode } from 'react'
+import { useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { LayoutGrid, Flame, Sparkles, BadgeCheck, Gift, Wrench, Palette, Globe, FlaskConical, Crosshair, Flag, Puzzle, Swords, Music, Spade, CircleHelp, Users, Gamepad2, Zap, Brush, Hash } from 'lucide-react'
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { useStore } from '@/lib/store'
 import { avg, catL, isGame, nStars, rank, type Work } from '@/lib/core'
-import { AppIcon, AppRow, Empty, GetPill, Gly, SectionHead } from '../ui'
+import { AppIcon, AppRow, Empty, GetPill, Gly, SectionHead, SELECT_AZURE } from '../ui'
 import { useNav } from '../nav'
 import Head from './Head'
 
@@ -30,13 +30,33 @@ const tagChips = (L: Work[], skip: string[]): Chip[] => {
 }
 
 function Chips({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: Chip[] }) {
+  // 고른 칩 뒤로 밝은 "알"이 미끄러져 가요: 가는 동안 두 칩 사이로 늘어났다가 도착하면 줄어들어요 (탭 바 렌즈와 같은 느낌)
+  const row = useRef<HTMLDivElement>(null), pill = useRef<HTMLSpanElement>(null), last = useRef<{ x: number; w: number } | null>(null)
+  useLayoutEffect(() => {
+    const r = row.current, p = pill.current; if (!r || !p) return
+    const el = r.querySelector<HTMLElement>('[aria-selected=true]'); if (!el) return
+    const to = { x: el.offsetLeft, w: el.offsetWidth }, from = last.current
+    p.style.width = to.w + 'px'; p.style.transform = `translate3d(${to.x}px,0,0)`
+    if (from && (from.x !== to.x) && p.animate) {
+      const L = Math.min(from.x, to.x), R = Math.max(from.x + from.w, to.x + to.w)
+      p.animate([
+        { transform: `translate3d(${from.x}px,0,0)`, width: from.w + 'px' },
+        { transform: `translate3d(${L + (R - L) * 0.08}px,0,0) scaleY(.9)`, width: (R - L) * 0.84 + 'px', offset: 0.42 },
+        { transform: `translate3d(${to.x}px,0,0)`, width: to.w + 'px' },
+      ], { duration: 460, easing: 'cubic-bezier(.3,1.15,.4,1)' })
+      const sl = r.scrollLeft, vw = r.clientWidth
+      if (to.x < sl + 20 || to.x + to.w > sl + vw - 20) r.scrollTo({ left: to.x - vw / 2 + to.w / 2, behavior: 'smooth' })
+    }
+    last.current = to
+  }, [value, options.length])
   return (
-    <div role="tablist" aria-label={label} className="no-bar -mt-1 flex gap-2 overflow-x-auto overscroll-x-contain px-5 pb-2 pt-1">
+    <div ref={row} role="tablist" aria-label={label} className="no-bar relative -mt-1 flex gap-2 overflow-x-auto overscroll-x-contain px-5 pb-2 pt-1">
+      <span ref={pill} aria-hidden className="chip-pill pointer-events-none absolute left-0 top-1 h-11 rounded-btn bg-ice" />
       {options.map((o, i) => {
         const on = o.value === value
         return (
           <button key={o.value} type="button" role="tab" aria-selected={on} onClick={() => { if (!on) { onChange(o.value); navigator.vibrate?.(5) } }}
-            className={'chip rise flex h-11 shrink-0 items-center gap-2 rounded-btn pl-3 pr-4 text-[14.5px] font-bold ring-1 ' + (on ? 'on bg-ice text-deep ring-ice' : 'bg-deep/75 text-white/90 ring-ice/[0.09]')}
+            className={'chip rise relative z-[1] flex h-11 shrink-0 items-center gap-2 rounded-btn pl-3 pr-4 text-[14.5px] font-bold ring-1 ' + (on ? 'on text-deep ring-transparent' : 'bg-navy/80 text-white/90 ring-ice/[0.09]')}
             style={{ '--d': i * 30 + 'ms' } as CSSProperties}>
             <span className="chip-ic grid size-[26px] place-items-center rounded-ctl" style={{ background: on ? 'rgba(5,38,89,.92)' : 'rgba(2,16,36,.55)' }}>{o.icon}</span>
             {o.label}
@@ -89,7 +109,7 @@ export default function Browse({ kind }: { kind: 'app' | 'game' }) {
           <section className="mt-9">
             <div className="mb-2 flex items-center justify-between gap-3 px-5">
               <h2 className="text-[22px] font-extrabold tracking-[-0.02em] text-white">모든 {name} <small className="ml-1 text-[14px] font-bold text-mist">{all.length}</small></h2>
-              <GlassSelect label="" value={so} onValueChange={v => { setSo(v); try { localStorage.setItem('t3-sort', v || 'rec') } catch { } }} options={SORTS} className="!w-[9.5rem]" />
+              <GlassSelect label="" value={so} onValueChange={v => { setSo(v); try { localStorage.setItem('t3-sort', v || 'rec') } catch { } }} options={SORTS} className={SELECT_AZURE + ' !w-[9.5rem]'} />
             </div>
             {all.map((w, i) => <AppRow key={w.id} w={w} i={i} onOpen={nav.openApp} onRun={nav.run} />)}
           </section>

@@ -1,23 +1,18 @@
-// 내 앱: THRE3RIC SPACE(스튜디오)와 이어지는 곳
-//  지갑 → 내 스튜디오(작품 · 피드백 · 로드맵 한눈에, SPACE에서 관리) → DKO 공식 게임 → 담은 앱 · 최근 · 산 앱 → 설정
+// 마이페이지: THRE3RIC SPACE(스튜디오)와 이어지는 곳
+//  지갑 → 내 스튜디오(작품 · 피드백 · 로드맵 한눈에, SPACE에서 관리) → 담은 앱 · 최근 · 산 앱 → 설정
 import { useState, type CSSProperties } from 'react'
-import { ExternalLink, LogOut, ChevronLeft, Upload, SlidersHorizontal, Play, Heart, Star, MessageSquare, ChevronRight, Box, ChartColumnIncreasing, Plus } from 'lucide-react'
+import { ExternalLink, LogOut, ChevronLeft, Upload, SlidersHorizontal, Play, Heart, Star, MessageSquare, ChevronRight, Plus } from 'lucide-react'
 import { GlassButton, GlassCard } from '@/components/liquid-glass'
 import { Switch } from '@/components/liquid-glass/controls/Switch'
-import { act, logout, useStore } from '@/lib/store'
+import { logout, useStore } from '@/lib/store'
 import { ago, avg, canEdit, fnum, nLikes, roadProg, roadPub, type Studio, type Work } from '@/lib/core'
-import { DKO_URL, inDko, openMode, openShop, openSpace, toDko } from '@/lib/bridge'
+import { DKO_URL, inDko, openShop, openSpace, toDko } from '@/lib/bridge'
 import { E3Mark, SPACE_ACCENT } from '@/brand/Wordmark'
 import { AppIcon, AppRow, Dot, Empty, SectionHead, StudioLogo, cx } from '../ui'
 import { useNav } from '../nav'
 import Head from './Head'
 import { Credit } from './Today'
 
-// DKO 안에서 돌아가는 공식 게임 (받으면 DKO 바로가기 · 독에 나와요)
-const OFFICIAL = [
-  { k: 'town', t: 'DKO 타운', d: '실시간 광장 · 에임 챌린지', c: ['#7B5CFF', '#3A1E9A'], tag: 'LIVE' },
-  { k: 'stairs', t: '무한의 계단', d: '방향을 바꿔 끝없이 올라가요', c: ['#FF7A9A', '#B0204A'], tag: 'MINIGAME' },
-]
 const FB: Record<string, [string, string]> = { idea: ['제안', '#FFC46B'], bug: ['버그', '#FF8A9A'], love: ['칭찬', '#FF9BC8'] }
 
 export default function Library() {
@@ -32,7 +27,7 @@ export default function Library() {
   const S = myStudios[0]
   return (
     <>
-      <Head title="내 앱" />
+      <Head title="마이페이지" />
       {/* 지갑 */}
       <div className="relative px-5">
         <div aria-hidden className="pointer-events-none absolute inset-x-5 top-0 h-[150px] overflow-hidden rounded-hero bg-[#052659]">
@@ -65,23 +60,6 @@ export default function Library() {
         )}
       </section>
 
-      {/* DKO 공식 게임 */}
-      <section className="mt-10">
-        <SectionHead t="DKO 공식 게임" sub={inDko() ? '받으면 DKO 바로가기 · 독에도 나와요' : 'DKO 안에서 열려요'} />
-        <div className="flex flex-col gap-2.5 px-5">
-          {OFFICIAL.map((m, i) => {
-            const has = stApps.includes('o:' + m.k)
-            return (
-              <div key={m.k} className="rise flex items-center gap-3 rounded-card p-3 ring-1 ring-white/[0.06]" style={{ background: `linear-gradient(120deg, ${m.c[1]}cc, #052659 70%)`, '--d': i * 50 + 'ms' } as CSSProperties}>
-                <span className="grid size-[52px] shrink-0 place-items-center rounded-btn text-white" style={{ background: m.c[0] }}>{m.k === 'town' ? <Box size={26} /> : <ChartColumnIncreasing size={26} />}</span>
-                <span className="min-w-0 flex-1"><em className="block text-[10.5px] font-black not-italic tracking-[0.12em] text-white/60">DKO OFFICIAL · {m.tag}</em><b className="block truncate text-[15.5px] font-extrabold text-white">{m.t}</b><small className="block truncate text-[12.5px] text-white/70">{m.d}</small></span>
-                <button type="button" onClick={() => has ? openMode(m.k) : act.toggleApp('o:' + m.k, true)} className={cx('press h-8 shrink-0 rounded-ctl px-4 text-[13.5px] font-extrabold', has ? 'bg-ice text-deep' : 'bg-white/15 text-white')}>{has ? '열기' : '받기'}</button>
-              </div>
-            )
-          })}
-        </div>
-      </section>
-
       <section className="mt-10">
         <SectionHead t="담은 앱" sub="DKO 전체 앱에도 같이 보여요" />
         {mine.length ? mine.map((w, i) => <AppRow key={w.id} w={w} i={i} onOpen={nav.openApp} onRun={nav.run} />) : <Empty t="아직 담은 앱이 없어요" sub="앱 화면의 [⋯] → [내 앱에 추가]로 담아 두면 여기와 DKO에서 바로 열려요." />}
@@ -96,7 +74,7 @@ export default function Library() {
         </div>
         <div className="mt-4 grid grid-cols-2 gap-3">
           {inDko()
-            ? <GlassButton size="lg" className="col-span-2 rounded-btn" icon={<ChevronLeft />} iconPosition="start" onClick={toDko}>DKO로 돌아가기</GlassButton>
+            ? <GlassButton material="tinted" size="lg" className="col-span-2 rounded-btn bg-azure !text-white" icon={<ChevronLeft />} iconPosition="start" onClick={toDko}>DKO로 돌아가기</GlassButton>
             : <>
               <GlassButton size="lg" className="rounded-btn" icon={<ExternalLink />} iconPosition="start" onClick={() => window.open(DKO_URL, '_blank')}>DKO 열기</GlassButton>
               <GlassButton size="lg" className="rounded-btn" icon={<LogOut />} iconPosition="start" onClick={() => logout()}>로그아웃</GlassButton>

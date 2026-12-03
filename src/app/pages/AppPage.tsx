@@ -6,7 +6,7 @@ import { GlassDialog, GlassDialogClose, GlassDialogContent, GlassDialogDescripti
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { act, toast, useStore } from '@/lib/store'
 import { ago, avg, bytes, catL, fnum, nLikes, nStars, owns, price, roadPub, type Comment, type Work } from '@/lib/core'
-import { AppIcon, AppRow, Dot, Empty, SectionHead, Stars, StudioLogo, cx } from '../ui'
+import { AppIcon, AppRow, Dot, Empty, SectionHead, Stars, StudioLogo, cx, SELECT_AZURE } from '../ui'
 import { RoadCard } from '../Road'
 import { useNav } from '../nav'
 import PageHead from './PageHead'
@@ -135,7 +135,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
           <div className="flex items-center justify-between gap-3"><span className="text-[14px] font-semibold text-white">{myStar ? '내 별점' : '눌러서 평가하기'}</span><StarRate value={myStar} onRate={n => { act.star(w, n); if (!reviews.some(r => r.uid === uid)) setAsked(Date.now()) }} size={26} /></div>
           {asked > 0 && <button type="button" key={asked} onClick={() => { setAsked(0); setRv('review') }} className="ask-in press mt-2.5 flex w-full items-center justify-between rounded-btn bg-ice/10 px-3.5 py-2.5 text-[13.5px] font-bold text-ice">고마워요! 한 줄 리뷰도 남길까요?<ChevronRight size={16} /></button>}
         </div>
-        {reviews.length > 1 && <div className="mt-5 flex items-center justify-between"><span className="text-[14px] font-bold text-mist">리뷰 {reviews.length}</span><GlassSelect label="" value={rvSort} onValueChange={setRvSort} options={[{ value: 'new', label: '최신순' }, { value: 'hi', label: '별점 높은 순' }, { value: 'lo', label: '별점 낮은 순' }]} className="!w-[10rem]" /></div>}
+        {reviews.length > 1 && <div className="mt-5 flex items-center justify-between"><span className="text-[14px] font-bold text-mist">리뷰 {reviews.length}</span><GlassSelect label="" value={rvSort} onValueChange={setRvSort} options={[{ value: 'new', label: '최신순' }, { value: 'hi', label: '별점 높은 순' }, { value: 'lo', label: '별점 낮은 순' }]} className={SELECT_AZURE + ' !w-[10rem]'} /></div>}
         <div className="mt-3 flex flex-col gap-3">
           {reviews.length ? reviews.slice(0, 6).map((x, i) => <Leaving key={x.id} gone={!!gone[x.id]}><Review x={x} nick={(members[x.uid] || {}).nick || '크루원'} star={(w.stars || {})[x.uid]} mine={x.uid === uid} i={i} fresh={x.at > born.current} onRemove={() => remove(x.id)} /></Leaving>) : <p className="py-4 text-center text-[14px] text-mist">아직 리뷰가 없어요. 첫 리뷰를 남겨 주세요.</p>}
         </div>
@@ -144,7 +144,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
       {/* 피드백 */}
       <section className="mt-10 px-5">
         <div className="mb-3 flex items-end justify-between"><h2 className="text-[21px] font-extrabold text-white">피드백 <small className="text-[14px] font-bold text-mist">{nFbOpen}개 열림</small></h2><button type="button" onClick={() => setRv('fb')} className="press rounded-ctl bg-ice/10 px-3 py-1.5 text-[14px] font-bold text-ice">남기기</button></div>
-        {cms.some(x => x.w === w.id && x.fb) && <div className="mb-3 flex justify-end"><GlassSelect label="" value={fbView} onValueChange={setFbView} options={[{ value: 'top', label: '공감 많은 순' }, { value: 'new', label: '최신순' }, { value: 'bug', label: '버그만' }, { value: 'idea', label: '제안만' }, { value: 'love', label: '칭찬만' }]} className="!w-[10rem]" /></div>}
+        {cms.some(x => x.w === w.id && x.fb) && <div className="mb-3 flex justify-end"><GlassSelect label="" value={fbView} onValueChange={setFbView} options={[{ value: 'top', label: '공감 많은 순' }, { value: 'new', label: '최신순' }, { value: 'bug', label: '버그만' }, { value: 'idea', label: '제안만' }, { value: 'love', label: '칭찬만' }]} className={SELECT_AZURE + ' !w-[10rem]'} /></div>}
         <div className="flex flex-col gap-2">
           {fbs.length ? fbs.slice(0, 5).map((x, i) => {
             const up = !!(x.ups || {})[uid || '']; const T = FB[x.fb || 'idea'] || FB.idea

@@ -40,12 +40,12 @@ export function SqMenu({ label, icon, children, width = 236, align = 'end' }: { 
   return (
     <>
       <span ref={btn} className="inline-flex">
-        <GlassButton size="md" aria-label={label} aria-haspopup="menu" aria-expanded={open} className={cx('!w-10 !px-0 rounded-btn transition-opacity duration-150', open && !shut && 'opacity-0')} icon={icon} iconPosition="start" onClick={() => open ? close() : show()} pull={false}>{''}</GlassButton>
+        <GlassButton material="tinted" size="md" aria-label={label} aria-haspopup="menu" aria-expanded={open} className={cx('!w-10 !px-0 rounded-btn bg-navy !text-ice transition-opacity duration-150', open && !shut && 'opacity-0')} icon={icon} iconPosition="start" onClick={() => open ? close() : show()} pull={false}>{''}</GlassButton>
       </span>
       {open && at && createPortal(
         <div className="fixed inset-0 z-[95]" onPointerDown={e => { if (e.target === e.currentTarget) close() }}>
           <div ref={panel} role="menu" aria-label={label}
-            className={cx('sqm absolute overflow-hidden rounded-card bg-[#0B2E63]/85 p-1.5 text-white shadow-[0_24px_60px_-16px_rgba(0,0,0,.75)] ring-1 ring-ice/15 backdrop-blur-2xl backdrop-saturate-150', shut && 'out')}
+            className={cx('sqm absolute overflow-hidden rounded-card p-1.5 text-white shadow-[0_24px_60px_-16px_rgba(0,0,0,.75)] ring-1 ring-ice/15 backdrop-blur-2xl backdrop-saturate-150', shut && 'out')}
             style={{ top: at.top, left: at.left, width, ['--ox' as string]: ox + 'px', ['--bw' as string]: at.bw + 'px', ['--bh' as string]: at.bh + 'px' }}>
             <Close.Provider value={close}>{children}</Close.Provider>
           </div>

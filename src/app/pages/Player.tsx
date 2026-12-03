@@ -36,10 +36,10 @@ export default function Player({ w, onClose }: { w: Work; onClose: () => void })
   return (
     <div className={cx('player fixed inset-0 z-[70] flex flex-col bg-abyss', out && 'out', fs && 'fs')} role="dialog" aria-label={w.title + ' 실행'}>
       <header className="pl-head relative z-10 flex items-center gap-2.5 bg-abyss px-3 pb-2 pt-[calc(var(--sat)+8px)]">
-        <GlassButton size="md" aria-label="닫기" className="!w-10 !px-0 rounded-btn" icon={<ChevronLeft />} iconPosition="start" onClick={close} pull={false}>{''}</GlassButton>
+        <GlassButton material="tinted" size="md" aria-label="닫기" className="!w-10 !px-0 rounded-btn bg-navy !text-ice" icon={<ChevronLeft />} iconPosition="start" onClick={close} pull={false}>{''}</GlassButton>
         <AppIcon w={w} size={34} />
         <span className="min-w-0 flex-1 leading-tight"><b className="block truncate text-[15px] font-extrabold text-white">{w.title}</b><small className="block truncate text-[11.5px] font-semibold text-mist">{(S && S.name) || 'THRE3RIC STORE'} · {web ? new URL(w.url!).host : '실행 중'}</small></span>
-        {web && <GlassButton size="md" aria-label="사이트로 가기" className="!w-10 !px-0 rounded-btn" icon={<ExternalLink />} iconPosition="start" onClick={site} pull={false}>{''}</GlassButton>}
+        {web && <GlassButton material="tinted" size="md" aria-label="사이트로 가기" className="!w-10 !px-0 rounded-btn bg-navy !text-ice" icon={<ExternalLink />} iconPosition="start" onClick={site} pull={false}>{''}</GlassButton>}
         <SqMenu label="앱 메뉴" icon={<Ellipsis />}>
           <SqItem i={0} onSelect={() => setFs(true)}><Maximize2 />전체 화면</SqItem>
           <SqItem i={1} onSelect={() => setK(x => x + 1)}><RotateCcw />처음부터 다시</SqItem>

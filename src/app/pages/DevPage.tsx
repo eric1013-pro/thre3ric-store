@@ -4,7 +4,7 @@ import { BadgeCheck, Presentation, Radio, Share2 } from 'lucide-react'
 import { GlassButton, GlassTabs } from '@/components/liquid-glass'
 import { act, toast, useStore } from '@/lib/store'
 import { liveOn, rank, roadProg, roadPub } from '@/lib/core'
-import { AppRow, Empty, StudioLogo } from '../ui'
+import { AppRow, Empty, StudioLogo, SELECT_AZURE } from '../ui'
 import { RoadCard } from '../Road'
 import { useNav } from '../nav'
 import PageHead from './PageHead'
@@ -29,7 +29,7 @@ export default function DevPage({ id, road }: { id: string; road?: boolean }) {
   const shareUrl = location.origin + location.pathname.replace(/[^/]*$/, '') + '#/studio/' + S.id
   return (
     <div ref={sc} className="h-full overflow-y-auto overscroll-contain">
-      <PageHead scroller={sc} title={S.name} at={150} right={<GlassButton size="md" aria-label="공유" className="!w-10 !px-0 rounded-btn" icon={<Share2 />} iconPosition="start" onClick={async () => { try { if (navigator.share) await navigator.share({ title: S.name, url: shareUrl }); else { await navigator.clipboard.writeText(shareUrl); toast('링크를 복사했어요', 'ok') } } catch { } }}>{''}</GlassButton>} />
+      <PageHead scroller={sc} title={S.name} at={150} right={<GlassButton material="tinted" size="md" aria-label="공유" className="!w-10 !px-0 rounded-btn bg-navy !text-ice" icon={<Share2 />} iconPosition="start" onClick={async () => { try { if (navigator.share) await navigator.share({ title: S.name, url: shareUrl }); else { await navigator.clipboard.writeText(shareUrl); toast('링크를 복사했어요', 'ok') } } catch { } }}>{''}</GlassButton>} />
       <div className="relative overflow-hidden pb-7 pt-[calc(var(--sat)+70px)]" style={{ background: C[1] }}>
         <span aria-hidden className="absolute -left-20 -top-24 size-[300px] rounded-full" style={{ background: C[0], opacity: 0.8 }} />
         <span aria-hidden className="absolute right-[-60px] top-[60px] h-20 w-[260px] rounded-full bg-[#C1E8FF]/70" />
@@ -58,7 +58,7 @@ export default function DevPage({ id, road }: { id: string; road?: boolean }) {
       )}
 
       <section className="mt-10">
-        <div className="mb-2 flex items-center justify-between gap-3 px-5"><h2 className="text-[22px] font-extrabold text-white">작품 <small className="ml-1 text-[14px] font-bold text-mist">{W.length}</small></h2>{W.length > 1 && <GlassSelect label="" value={so} onValueChange={setSo} options={SORTS} className="!w-[9.5rem]" />}</div>
+        <div className="mb-2 flex items-center justify-between gap-3 px-5"><h2 className="text-[22px] font-extrabold text-white">작품 <small className="ml-1 text-[14px] font-bold text-mist">{W.length}</small></h2>{W.length > 1 && <GlassSelect label="" value={so} onValueChange={setSo} options={SORTS} className={SELECT_AZURE + ' !w-[9.5rem]'} />}</div>
         {W.length ? sortBy(W, so).map((w, i) => <AppRow key={w.id} w={w} i={i} onOpen={nav.openApp} onRun={nav.run} />) : <Empty t="아직 올린 작품이 없어요" />}
       </section>
       <div className="h-[calc(var(--sab)+120px)]" />

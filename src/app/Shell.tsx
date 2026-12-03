@@ -17,7 +17,7 @@ import Present from './pages/Present'
 import { useEdgeSwipe } from './swipe'
 import { dragDko, inDko, listenDko, reportHash, toDko } from '@/lib/bridge'
 
-const TABS: [Tab, string][] = [['today', '발견'], ['apps', '앱'], ['games', '게임'], ['search', '검색'], ['me', '내 앱']]
+const TABS: [Tab, string][] = [['today', '발견'], ['apps', '앱'], ['games', '게임'], ['search', '검색'], ['me', '마이페이지']]
 
 function parseHash(): Page[] {
   const m = location.hash.match(/#\/(app|studio)\/([\w-]+)/)

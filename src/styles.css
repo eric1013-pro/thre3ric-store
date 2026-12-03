@@ -11,6 +11,8 @@
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", sans-serif;
   /* THRE3RIC STORE 팔레트 (사진 1) */
   --color-abyss: #021024;
+  --color-azure: #3A5BD9;
+  --color-navy: #0E2350;
   --color-deep: #052659;
   --color-steel: #5483B3;
   --color-mist: #7DA0CA;
@@ -134,7 +136,9 @@ html.playing .tabbar { transform: translateY(140%); opacity: 0; }
 /* 분류 칩 */
 .chip { transition: background-color .28s cubic-bezier(.32,.72,0,1), color .28s, box-shadow .28s, transform .18s; -webkit-tap-highlight-color: transparent; }
 .chip:active { transform: scale(.95); }
-.chip.on { box-shadow: 0 8px 22px -8px rgba(193,232,255,.55); }
+.chip { background-clip: padding-box; }
+.chip.on { background: transparent; }
+.chip-pill { box-shadow: 0 8px 22px -8px rgba(193,232,255,.6); will-change: transform, width; }
 .chip.on .chip-ic { animation: chipIc .5s cubic-bezier(.3,1.5,.5,1); }
 @keyframes chipIc { 0% { transform: scale(.7) rotate(-12deg); } 100% { transform: none; } }
 .cat-in { animation: catIn .42s cubic-bezier(.16,1,.3,1); }
@@ -173,35 +177,42 @@ html, body { overflow-x: hidden; overscroll-behavior: none; }
 /* DKO 안에서 열렸을 때: 뒤에 DKO가 비치도록 배경 투명 */
 html.in-dko { background: transparent !important; }
 
-/* 스쿼클 메뉴: 버튼 모양(14px)에서 패널(22px)로 자라나요 — 위로는 안 넘쳐요 */
-.sqm { transform-origin: calc(var(--ox) + var(--bw) / 2) calc(var(--bh) / 2); animation: sqmIn .42s cubic-bezier(.2,1.12,.32,1) both; }
+/* 스쿼클 메뉴: 버튼(남색 14px)이 그대로 늘어나 메뉴(22px)가 돼요 — 스프링으로 살짝 넘쳤다 자리 잡고, 위로는 안 넘쳐요 */
+:root { --spring: linear(0, .012 1.1%, .049 2.3%, .197 5%, .405 8%, .617 11.3%, .788 14.6%, .905 17.8%, .981 21%, 1.026 24.4%, 1.046 27.6%, 1.05 30.6%, 1.043 34.4%, 1.026 39.4%, 1.008 45.6%, .998 53%, .996 61.4%, 1 80%, 1); }
+@supports not (animation-timing-function: linear(0, 1)) { :root { --spring: cubic-bezier(.2,1.2,.3,1); } }
+.sqm { background-color: rgba(14,35,80,.95); transform-origin: calc(var(--ox) + var(--bw) / 2) calc(var(--bh) / 2); animation: sqmIn .56s var(--spring) both; }
 @keyframes sqmIn {
-  from { clip-path: inset(0 calc(100% - var(--ox) - var(--bw)) calc(100% - var(--bh)) var(--ox) round 14px); background-color: rgba(125,160,202,.35); }
+  from { clip-path: inset(0 calc(100% - var(--ox) - var(--bw)) calc(100% - var(--bh)) var(--ox) round 14px); }
   to { clip-path: inset(0 0 0 0 round 22px); }
 }
-.sqm.out { animation: sqmOut .23s cubic-bezier(.4,0,.7,.2) both; }
+.sqm.out { animation: sqmOut .26s cubic-bezier(.5,0,.75,.2) both; }
 @keyframes sqmOut {
-  from { clip-path: inset(0 0 0 0 round 22px); opacity: 1; }
-  to { clip-path: inset(0 calc(100% - var(--ox) - var(--bw)) calc(100% - var(--bh)) var(--ox) round 14px); opacity: .4; }
+  from { clip-path: inset(0 0 0 0 round 22px); }
+  to { clip-path: inset(0 calc(100% - var(--ox) - var(--bw)) calc(100% - var(--bh)) var(--ox) round 14px); }
 }
-.sqm-i { animation: sqmItem .36s cubic-bezier(.16,1,.3,1) backwards; animation-delay: calc(70ms + var(--i, 0) * 28ms); }
-@keyframes sqmItem { from { opacity: 0; transform: translateY(-6px); filter: blur(3px); } }
-.sqm.out .sqm-i { transition: opacity .12s; opacity: 0; }
+.sqm-i { animation: sqmItem .38s cubic-bezier(.16,1,.3,1) backwards; animation-delay: calc(110ms + var(--i, 0) * 26ms); }
+@keyframes sqmItem { from { opacity: 0; transform: translateY(-8px) scale(.98); filter: blur(4px); } }
+.sqm.out .sqm-i { transition: opacity .1s; opacity: 0; }
+/* 열기 버튼: 떠 있게 (안으로 들어가 보이지 않게) */
+.act-main { box-shadow: 0 12px 28px -12px rgba(58,91,217,.95), 0 0 0 1px rgba(160,190,255,.28) inset; }
 
 /* 탭 바 아이콘: 켜질 때 한 번씩 */
 .ti { overflow: visible; }
 .ti.on { animation: tiPop .5s cubic-bezier(.3,1.5,.5,1); }
 @keyframes tiPop { 0% { transform: scale(.78); } 55% { transform: scale(1.12); } 100% { transform: none; } }
 .ti path { transition: fill-opacity .25s ease; }
-.ti-today.on .ti-star { transform-box: fill-box; transform-origin: center; animation: tiSpin .7s cubic-bezier(.3,1.4,.5,1); }
-@keyframes tiSpin { from { transform: rotate(-90deg) scale(.4); } }
+.ti-today .ti-needle { transform-origin: 12px 12px; transition: transform .5s cubic-bezier(.3,1.5,.5,1); }
+.ti-today.on .ti-needle { animation: tiNeedle .8s cubic-bezier(.3,1.35,.45,1); }
+@keyframes tiNeedle { from { transform: rotate(-200deg); } }
 .ti-apps .ti-turn { transform-box: fill-box; transform-origin: center; transition: transform .45s cubic-bezier(.3,1.5,.5,1); }
-.ti-apps.on .ti-turn { transform: rotate(45deg) scale(.86); }
+.ti-apps.on .ti-turn { transform: rotate(45deg) scale(.84); }
 .ti-games.on .ti-btn { transform-box: fill-box; transform-origin: center; animation: tiTap .5s .08s cubic-bezier(.3,1.5,.5,1); }
 .ti-games.on .ti-btn2 { transform-box: fill-box; transform-origin: center; animation: tiTap .5s .2s cubic-bezier(.3,1.5,.5,1); }
 @keyframes tiTap { 40% { transform: scale(.4); } }
 .ti-search.on .ti-lens { transform-origin: 12px 12px; animation: tiLook .6s cubic-bezier(.3,1.4,.5,1); }
-@keyframes tiLook { 30% { transform: rotate(-14deg) translate(-1px, -1px); } }
+@keyframes tiLook { 30% { transform: rotate(-16deg) translate(-1px, -1px) scale(1.06); } }
+.ti-me.on, .ti-mypage.on .ti-me { transform-origin: 12px 20px; animation: tiNod .6s cubic-bezier(.3,1.4,.5,1); }
+@keyframes tiNod { 30% { transform: rotate(-8deg) scale(1.06); } 60% { transform: rotate(5deg); } }
 
 /* 별점 */
 .st-pop { animation: stPop .5s cubic-bezier(.3,1.6,.5,1) backwards; animation-delay: calc((var(--n) - 1) * 55ms); }

@@ -40,7 +40,7 @@ export default function Present({ S0, onClose }: { S0: Studio; onClose: () => vo
       <span aria-hidden className="pres-blob2 absolute -right-20 bottom-24 h-28 w-[340px] rounded-full bg-[#C1E8FF]/60" />
       <span aria-hidden className="absolute -left-10 bottom-52 h-20 w-[260px] rounded-full bg-[#021024]/50" />
       <header className="relative z-10 flex items-center gap-3 px-4 pt-[calc(var(--sat)+10px)]">
-        <GlassButton size="md" aria-label="닫기" className="!w-10 !px-0 rounded-btn" icon={<X />} iconPosition="start" onClick={close} pull={false}>{''}</GlassButton>
+        <GlassButton material="tinted" size="md" aria-label="닫기" className="!w-10 !px-0 rounded-btn bg-navy !text-ice" icon={<X />} iconPosition="start" onClick={close} pull={false}>{''}</GlassButton>
         <span className="min-w-0 flex-1"><b className="block truncate text-[16px] font-extrabold text-white">{S.name}</b><span className="text-[12px] text-white/70">{live ? '라이브 발표 중' : '로드맵 발표'}</span></span>
         {live && <span className="live-dot flex h-7 items-center gap-1.5 rounded-tag bg-[#FF3B5C] px-2.5 text-[12px] font-black tracking-wider text-white"><i className="size-1.5 rounded-[2px] bg-white" />LIVE</span>}
       </header>
