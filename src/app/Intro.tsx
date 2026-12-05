@@ -21,14 +21,13 @@ export default function Intro({ onDone }: { onDone: () => void }) {
     const id = 'ix' + side
     return (
       <div className={'ix-half ' + side}>
-        <svg viewBox="-16 -16 228 132" className="overflow-visible">
+        <svg viewBox="-16 -16 228 132" className="overflow-visible" style={{ filter: `drop-shadow(0 0 5px ${A.glow}) drop-shadow(0 0 14px ${A.glow}99)` }}>
           <defs>
             <linearGradient id={id + 'f'} x1="0" y1="0" x2="0" y2="100" gradientUnits="userSpaceOnUse"><stop offset="0" stopColor={A.hi} /><stop offset=".45" stopColor={A.mid} /><stop offset=".75" stopColor={A.lo} /><stop offset="1" stopColor={A.deep} /></linearGradient>
             <linearGradient id={id + 's'} x1="0" y1="0" x2="1" y2="0"><stop offset="0" stopColor="#fff" stopOpacity="0" /><stop offset=".5" stopColor="#fff" stopOpacity=".9" /><stop offset="1" stopColor="#fff" stopOpacity="0" /></linearGradient>
-            <filter id={id + 'g'} x="-40%" y="-60%" width="180%" height="220%"><feGaussianBlur stdDeviation="7" result="b" /><feFlood floodColor={A.glow} floodOpacity=".8" /><feComposite in2="b" operator="in" result="gl" /><feMerge><feMergeNode in="gl" /><feMergeNode in="SourceGraphic" /></feMerge></filter>
             <clipPath id={id + 'c'}>{P.map((d, k) => <path key={k} d={d} />)}</clipPath>
           </defs>
-          <g filter={`url(#${id}g)`}>{P.map((d, k) => <path key={k} d={d} fill={`url(#${id}f)`} className="ix-p" style={{ ['--k' as string]: side === 'l' ? K[k] : [1, 2, 3, 0][k] }} />)}</g>
+          <g>{P.map((d, k) => <path key={k} d={d} fill={`url(#${id}f)`} className="ix-p" style={{ ['--k' as string]: side === 'l' ? K[k] : [1, 2, 3, 0][k] }} />)}</g>
           <g clipPath={`url(#${id}c)`}><g transform="skewX(-18)"><rect className="ix-shine" x="-40" y="-20" width="40" height="140" fill={`url(#${id}s)`} /></g></g>
         </svg>
       </div>

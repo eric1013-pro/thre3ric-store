@@ -46,12 +46,10 @@ export default function Root() {
   const [stab, setSTabS] = useState<SpaceTab>(() => (sessionStorage.getItem('e3-stab') as SpaceTab) || 'home')
   const [sStack, setSStack] = useState<Page[]>(() => getState().world === 'store' ? parseStore() : [])
   const [pStack, setPStack] = useState<Page[]>(() => sp0.current.page ? [sp0.current.page] : [])
-  const [seen, setSeen] = useState<Record<World, boolean>>(() => ({ store: true, space: getState().world === 'space' }))
   const [player, setPlayer] = useState<(Work & { _code?: string }) | null>(null)
   const scrollers = useRef<Record<string, HTMLElement | null>>({})
   const storeEl = useRef<HTMLDivElement>(null), spaceEl = useRef<HTMLDivElement>(null)
   useEffect(() => { listenDko(); if (sp0.current.sid) setSid(sp0.current.sid) }, [])
-  useEffect(() => { if (world === 'space' && !seen.space) setSeen(s => ({ ...s, space: true })) }, [world])
   useEffect(() => { try { sessionStorage.setItem('e3-tab', tab); sessionStorage.setItem('e3-stab', stab) } catch { } }, [tab, stab])
 
   const stack = world === 'store' ? sStack : pStack
@@ -114,7 +112,7 @@ export default function Root() {
           ))}
           <Stack pages={sStack} onBack={() => setSStack(s => s.slice(0, -1))} world="store" />
         </div>
-        {seen.space && <div ref={spaceEl} data-w="space" className={cx('world z-[2]', world !== 'space' && 'off-r')} aria-hidden={world !== 'space'}>
+        <div ref={spaceEl} data-w="space" className={cx('world z-[2]', world !== 'space' && 'off-r')} aria-hidden={world !== 'space'}>
           {SPACE_TABS.map(k => (
             <section key={k} ref={el => { scrollers.current['p-' + k] = el }} className={cx('tab-scroll space-sky absolute inset-0 overflow-y-auto overscroll-contain', k === stab && 'on')} hidden={k !== stab}>
               {k === 'home' ? <SpaceHome /> : k === 'works' ? <Works /> : k === 'road' ? <Roadmap /> : <Team />}
@@ -122,7 +120,7 @@ export default function Root() {
             </section>
           ))}
           <Stack pages={pStack} onBack={() => setPStack(s => s.slice(0, -1))} world="space" />
-        </div>}
+        </div>
         <TabBar world={world} tab={tab} stab={stab} />
         {player && <div data-w={world} className="contents"><Player w={player} onClose={() => setPlayer(null)} /></div>}
         <div data-w={world} className="contents"><Toasts /></div>

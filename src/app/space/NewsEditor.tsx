@@ -31,7 +31,7 @@ export default function NewsEditor() {
         <p className="-mt-3 text-[14px] leading-relaxed text-tx2">{S.name}의 새 소식 · STORE 발견과 스튜디오 페이지에 바로 나와요</p>
         {/* 사진 */}
         {img ? (
-          <div className="swap-in relative overflow-hidden rounded-card ring-1 ring-line" style={{ aspectRatio: img.w / img.h + '' }}>
+          <div className="swap-in relative max-h-[62vh] overflow-hidden rounded-card ring-1 ring-line" style={{ aspectRatio: img.w / img.h + '' }}>
             <img src={img.url} alt="" className="size-full object-cover" />
             <div className="absolute inset-x-2 bottom-2 flex gap-2">
               <button type="button" onClick={reedit} className="btn sm btn-glass"><Ic n="wand" s={15} />다시 편집</button>
