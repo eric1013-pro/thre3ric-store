@@ -7,6 +7,7 @@ import { Ic } from '../icons'
 import { GlassLens } from '@/components/liquid-glass'
 import { useNav } from '../nav'
 import Head from '../shared/Head'
+import { FilterChips, FilterMenu, applyF, loadF, saveF, useFilterData, type F } from '../shared/Filter'
 
 type Chip = { value: string; label: string; icon: string; c: string }
 const APP_CATS: Chip[] = [{ value: 'all', label: '전체', icon: 'grid', c: '#B9DEFF' }, { value: 'tool', label: '도구', icon: 'wrench', c: '#5BAFF9' }, { value: 'art', label: '아트', icon: 'palette', c: '#FF8FC0' }, { value: 'web', label: '웹사이트', icon: 'globe', c: '#4FD6C8' }, { value: 'lab', label: '실험', icon: 'flask', c: '#8BE36B' }]
@@ -61,6 +62,9 @@ export default function Browse({ kind }: { kind: 'app' | 'game' }) {
   const nav = useNav()
   const [cat, setCat] = useState('all')
   const [so, setSo] = useState<string>(() => localStorage.getItem('t3-sort') || 'rec')
+  const [f, setF0] = useState<F>(() => loadF(kind))
+  const setF = (x: F) => { setF0(x); saveF(kind, x) }
+  const { studios, uid } = useFilterData()
   const base = works.filter(w => (kind === 'game' ? isGame(w) : !isGame(w)))
   const fixed = kind === 'game' ? GAME_CATS : APP_CATS
   const chips = [...fixed, ...tagChips(base, fixed.map(x => x.label))]
@@ -69,7 +73,7 @@ export default function Browse({ kind }: { kind: 'app' | 'game' }) {
   else if (kind === 'app' && cat !== 'all') L = base.filter(w => w.cat === cat)
   if (kind === 'game') { if (cat === 'pick') L = base.filter(w => w.pick); if (cat === 'free') L = base.filter(w => !w.price); if (cat === 'new') L = [...base].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)) }
   const R = rank(L), feat = R[0]
-  const all = sortBy(L, cat === 'new' ? 'new' : so)
+  const all = sortBy(applyF(L, f, studios, uid), cat === 'new' ? 'new' : so)
   const name = kind === 'game' ? '게임' : '앱'
   return (
     <>
@@ -83,9 +87,11 @@ export default function Browse({ kind }: { kind: 'app' | 'game' }) {
             <section className="mt-9">
               <div className="mb-2 flex items-center justify-between gap-3 px-5">
                 <h2 className="text-[22px] font-extrabold tracking-[-0.025em] text-tx">모든 {name} <small className="ml-1 text-[14px] font-bold text-tx3">{all.length}</small></h2>
-                <Select label="정렬" value={so} onChange={v => { setSo(v); try { localStorage.setItem('t3-sort', v) } catch { } }} options={SORTS} />
+                <FilterMenu f={f} setF={setF} so={so} setSo={v => { setSo(v); try { localStorage.setItem('t3-sort', v) } catch { } }} />
               </div>
-              {all.map((w, i) => <AppRow key={w.id} w={w} i={i} onOpen={nav.openApp} onRun={nav.run} />)}
+              <div className="px-5"><FilterChips f={f} setF={setF} /></div>
+              <div key={JSON.stringify(f) + so}>{all.map((w, i) => <AppRow key={w.id} w={w} i={i} onOpen={nav.openApp} onRun={nav.run} />)}</div>
+              {!all.length && <Empty icon="search" t="조건에 맞는 작품이 없어요" sub="필터를 하나씩 꺼 보세요." />}
             </section>
           </>
         )}

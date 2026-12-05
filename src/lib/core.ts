@@ -8,6 +8,8 @@ export type Work = {
   off?: boolean; repo?: string; subs?: Sub[]
   /** 가격(트릭 코인) · 오리지널(기획부터 공개까지 공들인 작품) · 게임 안 결제 합계 */
   pt?: number; orig?: boolean; og?: { since?: string; note?: string } | null; tcRev?: number
+  /** 오리지널 심사: 신청(wait) → 운영진 승인(ok) · 반려(no). 승인돼야 금빛 띠가 붙어요 */
+  ogSt?: 'wait' | 'ok' | 'no' | null; ogWhy?: string; ogBy?: string; ogAt?: number
   [k: string]: any
 }
 export type Sub = { id: string; t: string; d?: string; path: string; ic?: string; old?: boolean }
@@ -25,7 +27,7 @@ export type Studio = {
 }
 /** workcm 한 줄: 리뷰 · 피드백 · 답글 · (w가 'news:스튜디오') 소식 · (w가 'team:스튜디오') 팀 채팅 */
 export type Comment = { id: string; w: string; uid: string; t: string; at: number; re?: string; fb?: string; st?: string; ups?: Record<string, any>; img?: string | null; iw?: number; ih?: number; ti?: string; idea?: boolean; lk?: string | null; bt?: Phase | null; rd?: string; [k: string]: any }
-export type Member = { id: string; uid?: string; nick?: string; coins?: number; tc?: number; tcLog?: TcLog[]; owned?: Record<string, boolean>; stApps?: string[]; auth?: string; banned?: boolean; banUntil?: number; e3pic?: string | null; [k: string]: any }
+export type Member = { id: string; uid?: string; nick?: string; coins?: number; tc?: number; tcLog?: TcLog[]; rw?: { pts: number; all: number }; rwLog?: TcLog[]; rwDay?: { d: number; n: number; by: Record<string, number> }; owned?: Record<string, boolean>; stApps?: string[]; auth?: string; banned?: boolean; banUntil?: number; e3pic?: string | null; [k: string]: any }
 
 export const ST_CAT: [string, string][] = [['all', '전체'], ['game', '게임'], ['tool', '도구'], ['art', '아트'], ['web', '웹사이트'], ['lab', '실험']]
 export const catL = (k?: string) => (ST_CAT.find(x => x[0] === k) || ST_CAT[1])[1]
@@ -50,9 +52,22 @@ const hash = (t: string) => { let h = 2166136261; for (let i = 0; i < t.length; 
 /** 가격은 THRE3RIC 트릭 코인(TC). 예전 작품(D-ot 가격만 있는 것)은 10 D-ot = 1 TC로 읽어요 */
 export const TC_RATE = 10
 export const price = (w?: Work) => !w ? 0 : w.pt != null ? Math.max(0, +w.pt || 0) : Math.ceil(Math.max(0, +(w.price || 0)) / TC_RATE)
+/** 승인된 오리지널만 띠 · 제작 이야기 · 오리지널 줄에 나와요 */
+export const isOrig = (w?: Partial<Work> | null) => !!w && !!w.orig && w.ogSt === 'ok'
+export const ogWait = (w?: Partial<Work> | null) => !!w && !!w.orig && w.ogSt === 'wait'
 export const tcOf = (m?: Member | null) => Math.max(0, Math.floor(+((m && m.tc) || 0)))
 export const TC_PACKS = [{ tc: 10, dot: 100 }, { tc: 50, dot: 500 }, { tc: 110, dot: 1000, bonus: 10 }, { tc: 240, dot: 2000, bonus: 40 }]
 export type TcLog = { at: number; n: number; t: string; w?: string }
+/* ══════════ THRE3RIC 공통 경제 ══════════
+   한 회원 문서(members/{uid}) 안에 같이 들어가요 → DKO 규칙 그대로, 새 컬렉션 없이 THRE3RIC의 모든 작품이 같은 지갑을 써요.
+   tc     : THRE3RIC 트릭 코인 (충전 · 구매 · 게임 안 결제)        tcLog : 최근 30건
+   rw     : THRE3RIC 리워드 { pts 지금 쓸 수 있는 · all 지금까지 모은 } — 적립만 돼요(쓰는 곳은 곧)
+   rwLog  : 최근 30건          rwDay : { d 오늘(한국 날짜) · n 오늘 받은 합 · by 작품별 오늘 받은 양 }
+   한도: 작품 하나에서 하루 30, 모든 작품 합쳐 하루 100. 자기 스튜디오 작품에서는 적립되지 않아요. */
+export const RW_WORK_DAY = 30, RW_DAY = 100
+export const RW_TIERS: { k: string; l: string; at: number; c: string }[] = [{ k: 'b', l: '브론즈', at: 0, c: '#D9A27A' }, { k: 's', l: '실버', at: 300, c: '#C9D6E6' }, { k: 'g', l: '골드', at: 1000, c: '#F5C04A' }, { k: 'p', l: '플래티넘', at: 3000, c: '#8FE3D6' }, { k: 'd', l: '다이아', at: 8000, c: '#9ED3FF' }]
+export const rwOf = (m?: Member | null) => ({ pts: Math.max(0, Math.floor(+((m && m.rw && m.rw.pts) || 0))), all: Math.max(0, Math.floor(+((m && m.rw && m.rw.all) || 0))) })
+export const tierOf = (all: number) => { let i = 0; RW_TIERS.forEach((t, j) => { if (all >= t.at) i = j }); const cur = RW_TIERS[i], next = RW_TIERS[i + 1]; return { cur, next, k: next ? (all - cur.at) / (next.at - cur.at) : 1 } }
 export const canEdit = (uid: string | null, isAdmin: boolean, S?: Studio) => !!S && (S.by === uid || (S.members || []).includes(uid || '') || isAdmin)
 export const owns = (me: Member | null, uid: string | null, isAdmin: boolean, w: Work, S?: Studio) => {
   if (!price(w)) return true; if (!me) return false; if (w.by === uid || isAdmin) return true; if (S && canEdit(uid, isAdmin, S)) return true

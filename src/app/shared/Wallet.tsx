@@ -2,9 +2,9 @@
 // TC는 THRE3RIC의 모든 작품에서 같이 쓰는 코인이에요. 앱을 사거나, 게임 안에서 아이템을 살 때 써요.
 import { useState, type CSSProperties } from 'react'
 import { act, getState, useStore } from '@/lib/store'
-import { TC_PACKS, TC_RATE, ago, tcOf, type Work } from '@/lib/core'
+import { RW_DAY, RW_WORK_DAY, TC_PACKS, TC_RATE, ago, day, rwOf, tcOf, tierOf, type Work } from '@/lib/core'
 import { openShop } from '@/lib/bridge'
-import { Btn, Coin, Dot, SheetHead, SlideConfirm, cx, vib } from '../kit'
+import { Btn, Coin, Dot, Seg, SheetHead, SlideConfirm, cx, vib } from '../kit'
 import { Ic } from '../icons'
 import { Morph, useMorph, useMorphClose } from '../morph'
 import { Count } from '../space/Stats'
@@ -22,6 +22,41 @@ export function TcChip() {
 }
 
 export function Wallet({ need, onDone }: { need?: number; onDone?: () => void }) {
+  const [tab, setTab] = useState<'tc' | 'rw'>('tc')
+  if (need) return <Coins need={need} onDone={onDone} />
+  return (
+    <div className="p-1">
+      <Seg size="sm" value={tab} onChange={setTab} options={[{ value: 'tc', label: <><Coin size={14} />트릭 코인</> }, { value: 'rw', label: <><Ic n="sparkle" s={13} />리워드</> }]} />
+      <div key={tab} className="swap-in mt-2">{tab === 'tc' ? <Coins /> : <Reward />}</div>
+    </div>
+  )
+}
+
+/** THRE3RIC 리워드: 작품을 하며 쌓이는 포인트 · 등급 (쓰는 곳은 곧 열려요) */
+function Reward() {
+  const me = useStore(s => s.me)
+  const close = useMorphClose()
+  const r = rwOf(me), T = tierOf(r.all)
+  const d = me && me.rwDay && me.rwDay.d === day() ? me.rwDay.n : 0
+  const log = (me && me.rwLog) || []
+  return (
+    <div>
+      <div className="relative overflow-hidden rounded-[18px] p-4" style={{ background: `linear-gradient(140deg, color-mix(in oklab, ${T.cur.c} 55%, #0A1F44), #0A1F44 70%)`, boxShadow: `inset 0 0 0 1px ${T.cur.c}55` }}>
+        <span className="flex items-center justify-between text-[12px] font-extrabold tracking-[0.08em] text-white/80">THRE3RIC REWARD<span className="rounded-[7px] px-1.5 py-0.5 text-[11px] font-black text-[#14161C]" style={{ background: T.cur.c }}>{T.cur.l}</span></span>
+        <b className="mt-1 flex items-baseline gap-1.5 text-[34px] font-black leading-none tracking-[-0.03em] text-white"><Count n={r.pts} /><small className="text-[14px] font-extrabold text-white/70">P</small></b>
+        <div className="mt-3 h-[6px] overflow-hidden rounded-[3px] bg-white/15"><i className="bar block h-full rounded-[3px]" style={{ width: Math.round(T.k * 100) + '%', background: T.cur.c }} /></div>
+        <small className="mt-1.5 flex justify-between text-[11.5px] font-semibold text-white/70"><span>지금까지 {r.all.toLocaleString()}P</span><span>{T.next ? T.next.l + '까지 ' + (T.next.at - r.all).toLocaleString() + 'P' : '최고 등급'}</span></small>
+      </div>
+      <div className="mt-2 flex items-center justify-between rounded-[14px] bg-fill px-3.5 py-2.5 text-[12.5px] font-bold text-tx2"><span>오늘 모은 리워드</span><span className="tabular-nums text-tx">{d} / {RW_DAY}</span></div>
+      <p className="mt-2 px-1 text-[12px] leading-relaxed text-tx3">THRE3RIC 작품을 하면 쌓여요. 하루 첫 실행 +2, 작품이 주는 업적 보상은 작품 하나에서 하루 {RW_WORK_DAY}까지. 쓰는 곳(교환 · 꾸미기)은 곧 열려요.</p>
+      {log.length > 0 && <div className="mt-2 max-h-[150px] overflow-y-auto rounded-[14px] bg-fill">{log.slice(0, 12).map((x, i) => (
+        <div key={i} className="flex items-center gap-2.5 border-b border-line px-3 py-2 last:border-0"><span className="grid size-7 shrink-0 place-items-center rounded-[8px] bg-[#F5C04A]/15 text-[#F5C04A]"><Ic n="sparkle" s={14} /></span><span className="min-w-0 flex-1"><b className="block truncate text-[13px] font-bold text-tx">{x.t}</b><small className="text-[11px] text-tx3">{ago(x.at)}</small></span><b className="text-[13.5px] font-black tabular-nums text-ok">+{x.n}</b></div>))}</div>}
+      <Btn v="fill" size="md" className="mt-3 w-full" onClick={close}>닫기</Btn>
+    </div>
+  )
+}
+
+function Coins({ need, onDone }: { need?: number; onDone?: () => void }) {
   const me = useStore(s => s.me)
   const close = useMorphClose()
   const tc = tcOf(me), dot = (me && me.coins) || 0
@@ -32,7 +67,7 @@ export function Wallet({ need, onDone }: { need?: number; onDone?: () => void })
     if (ok) { setPop(Date.now()); vib([6, 30, 10]); if (onDone && need != null && tcOf(getState().me) >= need) onDone() }
   }
   return (
-    <div className="p-1">
+    <div>
       {!need && <div className="tc-hero relative overflow-hidden rounded-[18px] p-4">
         <span className="relative flex items-center gap-1.5 text-[12px] font-extrabold tracking-[0.08em] text-white/80">THRE3RIC TRICK COIN</span>
         <b key={pop} className={cx('relative mt-1 flex items-center gap-2 text-[34px] font-black leading-none tracking-[-0.03em] text-white', pop && 'tc-bump')}><Coin size={30} /><Count n={tc} /></b>

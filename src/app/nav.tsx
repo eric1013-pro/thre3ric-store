@@ -16,6 +16,7 @@ export type Page =
   | { k: 'news' }
   | { k: 'studio'; fresh?: boolean }
   | { k: 'help'; topic?: string }
+  | { k: 'review' }
 export type Nav = {
   tab: StoreTab; stab: SpaceTab
   setTab: (t: StoreTab) => void

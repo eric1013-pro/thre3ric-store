@@ -7,7 +7,7 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { act, bytesOf, space, ST_MAX, toast, useStore, type Draft } from '@/lib/store'
 import { ST_CAT, bytes, catL, price, type Work } from '@/lib/core'
 import { GLY_KEYS } from '@/lib/sandbox'
-import { AppIcon, Btn, Coin, FIELD, Gly, SheetHead, SlideConfirm, StudioLogo, Switch, cx, pickFile, vib } from '../kit'
+import { AppIcon, Btn, Coin, OgChip, FIELD, Gly, SheetHead, SlideConfirm, StudioLogo, Switch, cx, pickFile, vib } from '../kit'
 import { Ic } from '../icons'
 import { Morph, useMorph, useMorphClose } from '../morph'
 import { editPhoto } from '../PhotoEditor'
@@ -90,7 +90,7 @@ export default function Editor({ id, step: step0 }: { id?: string; step?: number
       <div key={step} className="swap-in px-5 pt-4">
         {step === 0 && <StepSource d={d} up={up} old={old} size={size} onPreview={preview} />}
         {step === 1 && <StepLook d={d} up={up} />}
-        {step === 2 && <StepInfo d={d} up={up} />}
+        {step === 2 && <StepInfo d={d} up={up} old={old} />}
         {step === 3 && (
           <div className="flex flex-col gap-4">
             <Card t="공개 전에 확인해요">
@@ -294,7 +294,7 @@ function StepLook({ d, up }: { d: Draft; up: (p: Partial<Draft>) => void }) {
 }
 
 /* ── ③ 소개 ── */
-function StepInfo({ d, up }: { d: Draft; up: (p: Partial<Draft>) => void }) {
+function StepInfo({ d, up, old }: { d: Draft; up: (p: Partial<Draft>) => void; old?: Work }) {
   const [tag, setTag] = useState('')
   const addTag = () => { const t = tag.replace(/^#/, '').trim().slice(0, 12); if (t && !d.tags.includes(t) && d.tags.length < 6) up({ tags: [...d.tags, t] }); setTag('') }
   return (
@@ -311,10 +311,11 @@ function StepInfo({ d, up }: { d: Draft; up: (p: Partial<Draft>) => void }) {
         <label className="mt-3 flex items-center gap-2 text-[13px] font-semibold text-tx2">직접 적기<input type="number" inputMode="numeric" min={0} max={500} value={d.price || ''} onChange={e => up({ price: Math.max(0, Math.min(500, Math.round(+e.target.value || 0))) })} placeholder="0" className={FIELD + ' h-10 !w-28 px-3 text-[15px] font-bold'} />TC</label>
         <p className="mt-2 text-[12px] leading-relaxed text-tx3">게임 안에서 아이템을 팔 때도 같은 코인을 써요: <code className="rounded-[5px] bg-fill px-1 text-[11.5px] text-tx2">parent.postMessage(&#123; t3pay: &#123; id, n: 5, item: '부스터' &#125; &#125;, '*')</code></p>
       </Card>
-      <Card t="오리지널" sub="기획부터 공개까지 공들여 만든 작품에 붙여요">
-        <Switch label="오리지널 작품이에요 · 아이콘에 금빛 띠가 붙어요" checked={!!d.orig} onChange={v => { up({ orig: v, og: d.og || { since: '', note: '' } }); if (v) vib([6, 24, 8]) }} />
+      <Card t="오리지널" sub="기획부터 공개까지 공들여 만든 작품에 붙여요 · 운영진 심사 뒤에 띠가 붙어요" right={old && old.orig ? <OgChip w={old} /> : undefined}>
+        {old && old.orig && old.ogSt === 'no' && old.ogWhy && <p className="mb-3 rounded-[12px] bg-[#FF8A9A]/12 px-3 py-2 text-[12.5px] leading-relaxed text-[#FF8A9A]"><b>반려 사유</b> · {old.ogWhy}<br /><span className="text-tx2">제작 이야기를 보완해서 저장하면 다시 심사해요.</span></p>}
+        <Switch label="오리지널로 신청해요 · 승인되면 아이콘에 금빛 띠가 붙어요" checked={!!d.orig} onChange={v => { up({ orig: v, og: d.og || { since: '', note: '' } }); if (v) vib([6, 24, 8]) }} />
         {d.orig && <div className="swap-in mt-3 flex flex-col gap-2.5">
-          <div className="flex items-center gap-3"><span className="relative grid place-items-center"><AppIcon w={{ cover: d.cover, orig: true } as Work} size={56} /></span><p className="text-[12.5px] leading-relaxed text-tx2">STORE에서 이렇게 보여요. 앱 화면에는 '제작 이야기' 카드가 나와요.</p></div>
+          <div className="flex items-center gap-3"><span className="relative grid place-items-center"><AppIcon w={{ cover: d.cover, orig: true, ogSt: 'ok' } as Work} size={56} /></span><p className="text-[12.5px] leading-relaxed text-tx2">승인되면 STORE에서 이렇게 보여요. 앱 화면에는 '제작 이야기' 카드가 나와요. 기획 시작과 이야기를 자세히 쓸수록 심사가 빨라요.</p></div>
           <label className="flex items-center gap-2 text-[13px] font-semibold text-tx2">기획 시작<input type="month" value={(d.og && d.og.since) || ''} onChange={e => up({ og: { ...(d.og || {}), since: e.target.value } })} className={FIELD + ' h-10 !w-40 px-3 text-[14.5px]'} /></label>
           <textarea value={(d.og && d.og.note) || ''} onChange={e => up({ og: { ...(d.og || {}), note: e.target.value.slice(0, 400) } })} rows={3} placeholder="어떻게 시작했고, 무엇을 공들였나요? (제작 이야기)" className={FIELD + ' resize-none p-3.5 text-[14.5px] leading-relaxed'} />
         </div>}

@@ -27,7 +27,8 @@ const TOPICS: { value: string; label: ReactNode; title: string; items: QA[] }[] 
     { id: 'm1', ic: 'file', q: '어떤 작품을 올릴 수 있어요?', a: <>HTML 파일 하나로 된 게임 · 앱, 붙여 넣은 코드, 또는 https:// 사이트 주소예요. 따로 있는 파일(./game.js 같은)을 부르면 올리기 전에 알려 줘요.</> },
     { id: 'm2', ic: 'palette', q: '표지 색은 어떻게 정해요?', a: <>아이콘 사진이나 스크린샷을 올리면 대표 색 두 개를 뽑아 먼저 입혀 줘요. 마음에 안 들면 다른 쌍을 누르거나 직접 골라요.</> },
     { id: 'm3', ic: 'ribbon', q: '오리지널은 언제 붙여요?', a: <><OrigTag className="mb-2" /><br />기획부터 공개까지 오래 공들인 작품에 붙여요. 아이콘 모서리에 금빛 띠가 생기고, 앱 화면에 기획 시작 → 공개까지의 '제작 이야기'가 나와요.</> },
-    { id: 'm4', ic: 'code', q: '게임에서 트릭 코인을 받으려면요?', a: <>게임 코드에서 <code className="rounded-[5px] bg-fill px-1 text-[12.5px]">parent.postMessage(&#123; t3pay: &#123; id, n: 5, item: '부스터' &#125; &#125;, '*')</code>를 보내면 돼요. 결과는 <code className="rounded-[5px] bg-fill px-1 text-[12.5px]">t3payDone</code>으로 돌아와요.</> },
+    { id: 'm4', ic: 'code', q: '내 게임에서 코인 · 리워드를 쓰려면요?', a: <>작품 HTML에 THRE3RIC SDK 한 줄을 넣어요.<pre className="mt-2 overflow-x-auto rounded-[10px] bg-fill p-2.5 text-[11.5px] leading-relaxed text-tx">{'<script src="https://eric1013-pro.github.io/thre3ric-store/t3.js"></script>\n\nawait T3.pay(5, \'부스터 x3\')      // 밀어서 결제\nawait T3.reward(10, \'3분 기록\')   // 리워드 적립\nawait T3.me()                     // 닉네임 · 등급'}</pre>E3 밖에서 연 페이지는 <code className="rounded-[5px] bg-fill px-1 text-[12.5px]">T3.work = '작품 ID'</code>를 적으면 결제 창이 따로 열려요.</> },
+    { id: 'm5', ic: 'sparkle', q: 'THRE3RIC 리워드는 어떻게 쌓여요?', a: <>남의 작품을 하루에 처음 열면 +2, 작품이 주는 업적 보상은 작품 하나에서 하루 30, 모두 합쳐 하루 100까지 쌓여요. 내 스튜디오 작품에서는 쌓이지 않아요. 등급은 브론즈 → 실버 → 골드 → 플래티넘 → 다이아예요.</> },
   ] },
   { value: 'team', label: <><Ic n="users" s={14} />팀</>, title: '팀 · 테스트 · 분석', items: [
     { id: 't1', ic: 'chat', q: '팀 채팅이 잠겨 있어요', a: <>크루를 한 명 이상 초대해 공동 스튜디오가 되면 열려요. [팀] → [멤버]에서 닉네임으로 찾아 초대해요.</> },

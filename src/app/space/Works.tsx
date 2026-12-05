@@ -1,8 +1,8 @@
 // SPACE 작품: 올린 작품(미리 실행 · 고치기 · 업데이트) / 소식(사진 · 글 올리기)
 import { useState, type CSSProperties } from 'react'
 import { act, useStore } from '@/lib/store'
-import { ago, avg, bytes, catL, fnum, nLikes, nPlayers } from '@/lib/core'
-import { AppIcon, Leaving, Seg, Select, cx } from '../kit'
+import { ago, avg, bytes, catL, fnum, nLikes, nPlayers, price } from '@/lib/core'
+import { AppIcon, Leaving, OgChip, Seg, Select, cx } from '../kit'
 import { Ic } from '../icons'
 import { NewsCard, newsOf } from '../shared/News'
 import { useNav } from '../nav'
@@ -42,8 +42,8 @@ export default function Works() {
                 <button type="button" onClick={() => nav.edit(w.id)} className="press-soft flex w-full items-center gap-3 text-left">
                   <AppIcon w={w} size={56} />
                   <span className="min-w-0 flex-1">
-                    <span className="flex items-center gap-1.5"><b className="truncate text-[16px] font-extrabold text-tx">{w.title}</b><em className="shrink-0 rounded-tag bg-accsoft px-1.5 py-0.5 text-[10.5px] font-black not-italic text-acctx">v{w.ver || 1}</em></span>
-                    <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-tx2"><Ic n={w.kind === 'link' ? 'link' : 'code'} s={12} />{catL(w.cat)}{w.kind === 'code' && w.size ? ' · ' + bytes(w.size) : ''}{w.price ? ' · ' + w.price + ' D-ot' : ' · 무료'} · {ago(w.updatedAt || w.createdAt)}</span>
+                    <span className="flex items-center gap-1.5"><b className="truncate text-[16px] font-extrabold text-tx">{w.title}</b><em className="shrink-0 rounded-tag bg-accsoft px-1.5 py-0.5 text-[10.5px] font-black not-italic text-acctx">v{w.ver || 1}</em>{w.orig && <OgChip w={w} />}</span>
+                    <span className="mt-0.5 flex items-center gap-1.5 text-[12px] text-tx2"><Ic n={w.kind === 'link' ? 'link' : 'code'} s={12} />{catL(w.cat)}{w.kind === 'code' && w.size ? ' · ' + bytes(w.size) : ''}{price(w) ? ' · ' + price(w) + ' TC' : ' · 무료'} · {ago(w.updatedAt || w.createdAt)}</span>
                     <span className="mt-1.5 flex items-center gap-3 text-[12px] font-semibold text-tx2"><span className="flex items-center gap-1"><Ic n="play" s={11} />{fnum(+(w.plays || 0))}</span><span className="flex items-center gap-1"><Ic n="users" s={12} />{nPlayers(w)}</span><span className="flex items-center gap-1"><Ic n="heart" s={11} />{nLikes(w)}</span><span className="flex items-center gap-1"><Ic n="star" s={11} />{avg(w) ? avg(w).toFixed(1) : '–'}</span><span className="flex items-center gap-1"><Ic n="chat" s={11} />{nc(w.id)}</span></span>
                   </span>
                 </button>

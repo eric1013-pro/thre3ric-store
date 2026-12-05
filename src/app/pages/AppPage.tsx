@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { act, toast, useStore } from '@/lib/store'
 import { APP_URL } from '@/lib/bridge'
-import { ago, avg, bytes, catL, fnum, nLikes, nPlayers, nStars, owns, price, roadOf, roadPub, subUrl, tcOf, PHASE, type Comment, type Phase, type Studio, type Sub, type Work } from '@/lib/core'
+import { ago, avg, isOrig, bytes, catL, fnum, nLikes, nPlayers, nStars, owns, price, roadOf, roadPub, subUrl, tcOf, PHASE, type Comment, type Phase, type Studio, type Sub, type Work } from '@/lib/core'
 import { AppIcon, AppRow, Avatar, Btn, Coin, Empty, IBtn, OrigTag, FIELD, Img, Leaving, SectionHead, Select, SheetHead, SlideConfirm, StarRate, Stars, UpVote, cx, nickOf, vib } from '../kit'
 import { Ic } from '../icons'
 import { Morph, MenuButton, MenuItem, MenuSep, useMorph, useMorphClose, type MorphCtl } from '../morph'
@@ -75,7 +75,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
         <div className="relative flex items-end gap-4 px-5">
           <span ref={iconRef} className="inline-grid rounded-[28px]"><AppIcon w={w} size={118} className="app-pop shadow-[0_20px_40px_-14px_rgba(0,0,0,.6)]" /></span>
           <div className="min-w-0 flex-1 pb-1">
-            {w.orig && <OrigTag className="mb-1.5 rise" />}
+            {isOrig(w) && <OrigTag className="mb-1.5 rise" />}
             <h1 className="text-[24px] font-black leading-tight tracking-[-0.025em] text-white">{w.title}</h1>
             <button type="button" onClick={() => S && nav.openDev(S)} className="press mt-1 flex max-w-full items-center gap-1 truncate text-[14px] font-bold text-white/85">{S ? S.name : '스튜디오'}{S && S.verified && <Ic n="badge" s={14} fill className="shrink-0 text-[#B9DEFF]" />}</button>
             <p className="mt-0.5 truncate text-[12.5px] text-white/60">{catL(w.cat)}{w.tags && w.tags.length ? ' · ' + w.tags.slice(0, 3).map(t => '#' + t).join(' ') : ''}</p>
@@ -146,7 +146,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
         </section>
       )}
 
-      {w.orig && <OrigStory w={w} S={S} />}
+      {isOrig(w) && <OrigStory w={w} S={S} />}
 
       {road.length > 0 && S && (
         <section className="mt-9">

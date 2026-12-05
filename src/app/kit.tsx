@@ -1,7 +1,7 @@
 // E3 공용 부품 — STORE · SPACE가 똑같이 써요 (색은 세계 · 테마 변수에서)
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { GLY } from '@/lib/sandbox'
-import { avg, nStars, price, owns, fnum, type Member, type Studio, type Work } from '@/lib/core'
+import { avg, isOrig, nStars, price, owns, fnum, type Member, type Studio, type Work } from '@/lib/core'
 import { getImg, useStore } from '@/lib/store'
 import { Ic } from './icons'
 import { Mascot } from './Mascot'
@@ -68,7 +68,7 @@ export function AppIcon({ w, size = 60, className = '' }: { w?: Partial<Work>; s
         ? <Img src={w.cover.img} className="relative size-full object-cover" onError={() => setBad(w.cover!.img!)} />
         : <span className="relative grid place-items-center text-white" style={{ fontSize: size * 0.5, filter: 'drop-shadow(0 2px 6px rgba(0,0,0,.3))' }}><Gly e={w && w.cover && w.cover.e} /></span>}
       <span className="pointer-events-none absolute inset-0" style={{ borderRadius: r, background: 'linear-gradient(180deg,rgba(255,255,255,.22),transparent 40%)' }} />
-      {w && w.orig && size >= 26 && <OrigSash size={size} />}
+      {isOrig(w) && size >= 26 && <OrigSash size={size} />}
     </span>
   )
 }
@@ -82,6 +82,14 @@ function OrigSash({ size }: { size: number }) {
       {txt && <b className="relative font-black tracking-[0.14em] text-[#3A2400]" style={{ fontSize: Math.max(5.5, size * 0.088), lineHeight: 1 }}>ORIGINAL</b>}
     </span>
   )
+}
+/** 오리지널 심사 상태 칩: 심사 중 · 오리지널 · 반려 */
+export function OgChip({ w, className = '' }: { w: Partial<Work>; className?: string }) {
+  if (!w.orig) return null
+  const st = w.ogSt || 'wait'
+  if (st === 'ok') return <OrigTag className={cx('!h-5 !text-[10px]', className)} />
+  const [l, c, ic] = st === 'no' ? ['오리지널 반려', '#FF8A9A', 'x'] : ['오리지널 심사 중', '#F5C04A', 'clock']
+  return <span className={cx('inline-flex h-5 shrink-0 items-center gap-1 rounded-tag px-1.5 text-[10px] font-black', className)} style={{ color: c, background: c + '22', boxShadow: `inset 0 0 0 1px ${c}44` }}><Ic n={ic} s={11} w={2.4} />{l}</span>
 }
 export function OrigTag({ className = '' }: { className?: string }) {
   return <span className={cx('orig-tag inline-flex h-[22px] items-center gap-1 rounded-tag px-1.5 text-[11px] font-black tracking-[0.04em] text-[#3A2400]', className)}><Ic n="ribbon" s={12} fill w={2.2} />ORIGINAL</span>

@@ -6,6 +6,8 @@ import { AppRow, SectionHead, StudioLogo, cx } from '../kit'
 import { Ic } from '../icons'
 import { useNav } from '../nav'
 import Head from '../shared/Head'
+import { FilterChips, FilterMenu, applyF, loadF, saveF, useFilterData, type F } from '../shared/Filter'
+import { sortBy } from './Browse'
 
 type Recent = { l: string; v: string; layer: string }
 const getRq = (): Recent[] => { try { return JSON.parse(localStorage.getItem('t3-rq') || '[]') } catch { return [] } }
@@ -17,6 +19,9 @@ export default function Search() {
   const nav = useNav()
   const [q, setQ] = useState(''), [focus, setFocus] = useState(false)
   const [rq, setRq] = useState<Recent[]>(getRq)
+  const [f, setF0] = useState<F>(() => loadF('search')), [so, setSo] = useState('rec')
+  const setF = (x: F) => { setF0(x); saveF('search', x) }
+  const fd = useFilterData()
   const inp = useRef<HTMLInputElement>(null)
   const remember = (r: Recent) => { const L = [r, ...getRq().filter(x => !(x.v === r.v && x.layer === r.layer))].slice(0, 8); try { localStorage.setItem('t3-rq', JSON.stringify(L)) } catch { } setRq(L) }
   const tags = Object.entries(works.flatMap(w => w.tags || []).reduce((m: Record<string, number>, t) => ((m[t] = (m[t] || 0) + 1), m), {})).sort((a, b) => b[1] - a[1]).map(x => x[0])
@@ -24,9 +29,9 @@ export default function Search() {
   const res = useMemo(() => {
     const k = norm(q); if (!k) return null
     const hit = (s?: string) => !!s && norm(s).includes(k)
-    const W = rank(works.filter(w => hit(w.title) || hit(w.desc) || (w.tags || []).some(hit)))
+    const W = sortBy(applyF(works.filter(w => hit(w.title) || hit(w.desc) || (w.tags || []).some(hit)), f, fd.studios, fd.uid), so)
     return { apps: W.filter(w => !isGame(w)), games: W.filter(isGame), studios: studios.filter(S => hit(S.name) || hit(S.bio)), tags: tags.filter(hit) }
-  }, [q, works, studios])
+  }, [q, works, studios, f, so])
   const open = (layer: string, v: string) => {
     if (layer === 'app') { const w = works.find(x => x.id === v); if (w) { remember({ l: w.title, v, layer }); nav.openApp(w) } }
     else if (layer === 'studio') { const S = studios.find(x => x.id === v); if (S) { remember({ l: S.name, v, layer }); nav.openDev(S) } }
@@ -50,7 +55,8 @@ export default function Search() {
       </div>
       {res ? (
         <div key="r" className="swap-in">
-          <p className="px-5 pb-1 text-[13px] font-bold text-tx2">결과 {n}개</p>
+          <div className="flex items-center justify-between gap-3 px-5 pb-2"><p className="text-[13px] font-bold text-tx2">결과 {n}개</p><FilterMenu f={f} setF={setF} so={so} setSo={setSo} /></div>
+          <div className="px-5"><FilterChips f={f} setF={setF} /></div>
           {!n && <div className="px-5 py-14 text-center"><Ic n="search" s={36} className="mx-auto text-tx3" /><b className="mt-3 block text-[17px] text-tx">"{q}"에 맞는 작품이 없어요</b><p className="mt-1 text-[14px] text-tx2">다른 말이나 태그로 찾아보세요.</p></div>}
           {res.studios.length > 0 && <Group t="스튜디오">{res.studios.map(S => (
             <button key={S.id} type="button" onClick={() => open('studio', S.id)} className="press-soft flex w-full items-center gap-3 px-5 py-2 text-left"><StudioLogo S={S} size={46} /><span className="min-w-0 flex-1"><b className="block truncate text-[15.5px] font-bold text-tx">{S.name}</b><small className="block truncate text-[12.5px] text-tx2">{S.bio || '작품 ' + works.filter(w => w.studio === S.id).length + '개'}</small></span><Ic n="chevR" s={18} className="text-tx3" /></button>))}</Group>}

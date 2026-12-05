@@ -1,7 +1,7 @@
 // 발견: 오늘의 앱 · 오늘의 스튜디오(알고리즘) · 곧 나와요 · 스튜디오 소식 · 크루 픽 · 새로 나온 · 인기 차트 · 더 많은 스튜디오 · 새 버전
 import { type CSSProperties } from 'react'
 import { act, useStore } from '@/lib/store'
-import { ago, catL, day, pick, rank, recruiting, roadPub, studioScore, type Studio, type Work } from '@/lib/core'
+import { ago, isOrig, catL, day, pick, rank, recruiting, roadPub, studioScore, type Studio, type Work } from '@/lib/core'
 import { E3Mark } from '@/brand/Wordmark'
 import { AppIcon, AppRow, Btn, Empty, GetPill, Gly, SectionHead, StudioLogo, cx, vib } from '../kit'
 import { Ic } from '../icons'
@@ -20,7 +20,7 @@ export default function Discover() {
   const R = rank(crew)
   const hero = pick(R.slice(0, 6), 1, day())[0]
   const picks = crew.filter(w => w.pick)
-  const origs = rank(crew.filter(w => w.orig))
+  const origs = rank(crew.filter(isOrig))
   const off = works.filter(w => w.off)
   const tests = studios.flatMap(S => roadPub(S).filter(recruiting).map(x => ({ S, x }))).sort((a, b) => (b.x.tb ? 1 : 0) - (a.x.tb ? 1 : 0) || (b.x.up || b.x.at || 0) - (a.x.up || a.x.at || 0)).slice(0, 8)
   const fresh = [...crew].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 8)

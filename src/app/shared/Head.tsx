@@ -5,6 +5,7 @@ import { DKO_URL, inDko, openShop, toDko } from '@/lib/bridge'
 import { Avatar, Btn, Coin, Dot, Seg, cx } from '../kit'
 import { tcOf } from '@/lib/core'
 import { TcChip } from './Wallet'
+import { Bell } from './Notify'
 import { Morph, MenuHead, MenuItem, MenuSep, useMorph } from '../morph'
 import { Ic } from '../icons'
 import { useNav } from '../nav'
@@ -18,7 +19,7 @@ export default function Head({ title, sub, right, className = '' }: { title: Rea
         {sub && <p className="mb-0.5 truncate text-[12.5px] font-bold uppercase tracking-[0.06em] text-tx2">{sub}</p>}
         <h1 className="truncate text-[34px] font-black leading-[1.12] tracking-[-0.035em] text-tx">{title}</h1>
       </div>
-      <div className="flex shrink-0 items-center gap-2 pb-1">{right}{world === 'store' && !right && <TcChip />}<Account /></div>
+      <div className="flex shrink-0 items-center gap-2 pb-1">{right}{world === 'store' && !right && <TcChip />}<Bell /><Account /></div>
     </header>
   )
 }
@@ -26,7 +27,8 @@ export default function Head({ title, sub, right, className = '' }: { title: Rea
 const THEMES: { value: Theme; label: ReactNode }[] = [{ value: 'dark', label: <><Ic n="moon" s={14} />다크</> }, { value: 'light', label: <><Ic n="sun" s={14} />라이트</> }, { value: 'system', label: <><Ic n="auto" s={14} />자동</> }]
 
 export function Account() {
-  const me = useStore(s => s.me), mode = useStore(s => s.mode), world = useStore(s => s.world), theme = useStore(s => s.theme)
+  const me = useStore(s => s.me), mode = useStore(s => s.mode), world = useStore(s => s.world), theme = useStore(s => s.theme), isAdmin = useStore(s => s.isAdmin), works = useStore(s => s.works)
+  const nOg = isAdmin ? works.filter(w => w.orig && w.ogSt === 'wait').length : 0
   const nav = useNav()
   const m = useMorph()
   const nick = (me && me.nick) || '크루'
@@ -48,6 +50,7 @@ export function Account() {
         <MenuItem i={2} icon="camera" onSelect={() => { nav.goSpace('home'); setTimeout(() => window.dispatchEvent(new Event('e3-pic')), 520) }}>프로필 사진 바꾸기</MenuItem>
         <MenuItem i={3} icon="coin" onSelect={openShop}>D-ot 충전</MenuItem>
         <MenuItem i={3} icon="info" onSelect={() => nav.push({ k: 'help' })}>도움말</MenuItem>
+        {isAdmin && <MenuItem i={3} icon="ribbon" right={nOg ? <span className="rounded-[6px] bg-[#F5C04A] px-1.5 text-[11px] font-black text-[#3A2400]">{nOg}</span> : undefined} onSelect={() => nav.push({ k: 'review' })}>오리지널 심사</MenuItem>}
         <MenuSep />
         {inDko()
           ? <MenuItem i={4} icon="chevL" onSelect={toDko}>DKO로 돌아가기</MenuItem>

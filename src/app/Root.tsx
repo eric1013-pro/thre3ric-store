@@ -17,6 +17,8 @@ import AppPage from './pages/AppPage'
 import StudioPage from './pages/StudioPage'
 import ListPage from './pages/ListPage'
 import Help from './pages/Help'
+import Review from './pages/Review'
+import PayWindow from './pages/PayWindow'
 import Player from './pages/Player'
 import SpaceHome from './space/Home'
 import Works from './space/Works'
@@ -43,7 +45,13 @@ function parseSpace(): { sid?: string; page?: Page } {
   return {}
 }
 
+/** E3 밖 작품의 결제 창(#/t3pay)은 앱 대신 결제 화면만 띄워요 */
 export default function Root() {
+  const [pay] = useState(() => location.hash.startsWith('#/t3pay'))
+  return pay ? <><PayWindow /><div data-w="store" className="contents"><Toasts /></div></> : <Main />
+}
+
+function Main() {
   const world = useStore(s => s.world)
   const sp0 = useRef(parseSpace())
   const [tab, setTabS] = useState<StoreTab>(() => (sessionStorage.getItem('e3-tab') as StoreTab) || 'today')
@@ -140,7 +148,7 @@ function Stack({ pages, onBack, world }: { pages: Page[]; onBack: () => void; wo
   return <>{pages.map((p, i) => (
     <PageFrame key={i + p.k + ((p as any).id || '')} depth={pages.length - 1 - i} onBack={onBack} world={world} fr={(p as any).fr}>
       {p.k === 'app' ? <AppPage id={p.id} buy={p.buy} /> : p.k === 'dev' ? <StudioPage id={p.id} sec={p.sec} /> : p.k === 'list' ? <ListPage title={p.title} ids={p.ids} rank={p.rank} />
-        : p.k === 'edit' ? <Editor id={p.id} step={p.step} /> : p.k === 'news' ? <NewsEditor /> : p.k === 'help' ? <Help topic={p.topic} /> : <StudioEdit fresh={p.fresh} />}
+        : p.k === 'edit' ? <Editor id={p.id} step={p.step} /> : p.k === 'news' ? <NewsEditor /> : p.k === 'help' ? <Help topic={p.topic} /> : p.k === 'review' ? <Review /> : <StudioEdit fresh={p.fresh} />}
     </PageFrame>
   ))}</>
 }

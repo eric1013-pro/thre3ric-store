@@ -5,7 +5,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Backend } from './backend'
 import { createFirebase, createDemo } from './backend'
-import { day, price, tcOf, OFF_STUDIO, OFF_WORKS, type TcLog, type Comment, type Member, type Road, type Studio, type Work } from './core'
+import { day, price, tcOf, rwOf, RW_DAY, RW_WORK_DAY, OFF_STUDIO, OFF_WORKS, type TcLog, type Comment, type Member, type Road, type Studio, type Work } from './core'
 import { demoSeed, DEMO_ME } from './demo'
 
 export type World = 'store' | 'space'
@@ -107,6 +107,8 @@ export const act = {
     if ((cur.pd || {})[S.uid!] === d) return
     try { if (localStorage.getItem(k) === String(d)) return; localStorage.setItem(k, String(d)) } catch { }
     await B!.bump('works', w.id, { plays: 1, ['ph.d' + d]: 1, ['pc.' + S.uid]: 1 }, { ['pd.' + S.uid]: d }).catch(() => {})
+    // 하루 첫 실행: 리워드 2 (남의 작품만)
+    act.reward(w, 2, '오늘 첫 실행').then(g => { if (g) toast('+' + g + ' THRE3RIC 리워드 · ' + w.title, 'ok') }).catch(() => {})
   },
   async code(id: string): Promise<string> { try { const d = await B!.get('workcode', id); if (!d) return ''; const n = +d.n || 1; if (n <= 1) return d.code || ''; const P = await Promise.all(Array.from({ length: n - 1 }, (_, i) => B!.get('workcode', id + '_p' + (i + 1)).catch(() => null))); return (d.code || '') + P.map(x => (x && x.code) || '').join('') } catch { return '' } },
   async comment(w: Work | { id: string }, t: string, x: { re?: string; fb?: string; bt?: string | null; rd?: string } = {}) { t = String(t || '').trim().slice(0, 300); if (!t) return false; try { await B!.add('workcm', { w: w.id, uid: S.uid, t, at: now(), ...(x.re ? { re: x.re } : {}), ...(x.fb ? { fb: x.fb, st: 'open', ups: {} } : {}), ...(x.bt ? { bt: x.bt, rd: x.rd || null } : {}) }); return true } catch { toast('올리지 못했어요.', 'err'); return false } },
@@ -127,6 +129,21 @@ export const act = {
   async charge(pk: { tc: number; dot: number; bonus?: number }) {
     const ok = await meMut(m => { if ((m.coins || 0) < pk.dot) return null; return { coins: (m.coins || 0) - pk.dot, tc: tcOf(m) + pk.tc, tcLog: logAdd(m, { at: now(), n: pk.tc, t: 'D-ot ' + pk.dot.toLocaleString() + '로 충전' }) } })
     if (!ok) toast('D-ot이 모자라요. DKO에서 모으거나 충전해 주세요.', 'err'); return ok
+  },
+  /** THRE3RIC 리워드 적립: 작품이 보낸 요청(업적 · 기록) 또는 하루 첫 실행. 한도 안에서만 쌓여요. 받은 만큼을 돌려줘요 */
+  async reward(w: Work | { id: string; title?: string; studio?: string; by?: string }, n: number, why: string): Promise<number> {
+    if (!S.me || !S.uid) return 0
+    const St = S.studios.find(x => x.id === (w as any).studio)
+    if ((w as any).by === S.uid || (St && (St.by === S.uid || (St.members || []).includes(S.uid)))) return 0
+    const d = day(); let got = 0
+    await meMut(m => {
+      const D = m.rwDay && m.rwDay.d === d ? m.rwDay : { d, n: 0, by: {} as Record<string, number> }
+      const room = Math.min(RW_DAY - D.n, RW_WORK_DAY - (D.by[w.id] || 0))
+      got = Math.max(0, Math.min(room, Math.round(+n || 0))); if (!got) return null
+      const r = rwOf(m)
+      return { rw: { pts: r.pts + got, all: r.all + got }, rwDay: { d, n: D.n + got, by: { ...D.by, [w.id]: (D.by[w.id] || 0) + got } }, rwLog: [{ at: now(), n: got, t: ((w as any).title || '작품') + ' · ' + String(why || '적립').slice(0, 30), w: w.id }, ...((m.rwLog || []) as TcLog[])].slice(0, 30) }
+    })
+    return got
   },
   /** 작품 안 결제 (게임이 보낸 요청 · 확인 창에서 밀어서 결제) */
   async pay(w: Work, n: number, item: string) {
@@ -190,6 +207,9 @@ export const space = {
     const old = id ? S.works.find(x => x.id === id) : undefined
     const o: any = { studio: W.studio, title, desc: String(W.desc || '').slice(0, 2000), cat: W.cat || 'game', tags: (W.tags || []).slice(0, 6), kind: W.kind, url, cover: W.cover, remix: W.remix !== false, pt: Math.max(0, Math.min(500, Math.round(+W.price || 0))), price: Math.max(0, Math.min(500, Math.round(+W.price || 0))) * 10, orig: !!W.orig, og: W.orig ? { since: String((W.og && W.og.since) || '').slice(0, 7), note: String((W.og && W.og.note) || '').slice(0, 400) } : null, shots: (W.shots || []).filter(x => typeof x === 'string' && x.startsWith('data:image/') && x.length < 260000).slice(0, 4), updatedAt: now() }
     if (W.kind === 'code' && W.code != null) o.size = bytesOf(code); else if (old) o.size = old.size || 0; else o.size = 0
+    // 오리지널 심사: 새로 신청하거나 반려된 뒤 다시 신청하면 '심사 중', 이미 승인된 건 그대로, 끄면 지워요
+    if (!W.orig) Object.assign(o, { ogSt: null, ogWhy: '' })
+    else if (!(old && old.orig && (old.ogSt === 'ok' || old.ogSt === 'wait'))) Object.assign(o, { ogSt: 'wait', ogWhy: '', ogAt: now() })
     try {
       if (id && old) {
         const ver = (+(old.ver || 1)) + (W.note ? 1 : 0)
@@ -235,6 +255,8 @@ export const space = {
     } catch { toast('올리지 못했어요.', 'err'); return false }
   },
   /* 피드백 */
+  /** 오리지널 심사 (운영진): 승인 · 반려(사유) */
+  async ogReview(w: Work, ok: boolean, why = '') { if (!S.isAdmin) { toast('운영진만 심사할 수 있어요.', 'err'); return false } try { await B!.update('works', w.id, { ogSt: ok ? 'ok' : 'no', ogWhy: ok ? '' : String(why).slice(0, 200), ogBy: S.uid, ogAt: now() }); toast(ok ? w.title + ' · 오리지널로 승인했어요' : '반려했어요 · 만든 사람에게 사유가 보여요', 'ok'); return true } catch { toast('저장하지 못했어요.', 'err'); return false } },
   async fbDone(x: Comment, done: boolean) { try { await B!.update('workcm', x.id, { st: done ? 'done' : 'open' }); toast(done ? '반영 완료로 표시했어요' : '다시 열었어요', 'ok') } catch { toast('바꾸지 못했어요.', 'err') } },
   async reply(x: Comment, t: string) { t = String(t || '').trim().slice(0, 300); if (!t) return false; await B!.add('workcm', { w: x.w, uid: S.uid, t, at: now(), re: x.id }); toast('답글을 남겼어요', 'ok'); return true },
   /* 소식 (사진 · 글) */

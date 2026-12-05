@@ -4,7 +4,7 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { act, getState, toast, useStore } from '@/lib/store'
 import { stWrap, lsSave } from '@/lib/sandbox'
-import { PHASE, tcOf, type Phase, type Work } from '@/lib/core'
+import { PHASE, rwOf, tcOf, tierOf, type Phase, type Work } from '@/lib/core'
 import { AppIcon, Btn, IBtn, cx, vib } from '../kit'
 import { PaySheet } from '../shared/Wallet'
 import { Ic } from '../icons'
@@ -32,7 +32,15 @@ export default function Player({ w, onClose, fr }: { w: Work & { _code?: string 
     const f = (e: MessageEvent) => {
       if (!ifr.current || e.source !== ifr.current.contentWindow || !e.data || typeof e.data !== 'object') return
       const d = e.data
-      if (d.t3bal != null) reply({ t3balIs: d.t3bal, bal: tcOf(getState().me) })
+      if (d.t3bal != null) reply({ t3balIs: d.t3bal, bal: tcOf(getState().me), rw: rwOf(getState().me).pts })
+      // 누가 하는지(닉네임 · 등급만, 계정 정보는 안 줘요)
+      if (d.t3me != null) { const m = getState().me; reply({ t3meIs: d.t3me, nick: (m && m.nick) || '크루', tier: tierOf(rwOf(m).all).cur.l, inE3: true }) }
+      // 리워드 적립: 한도 안에서만 쌓이고, 받은 양을 돌려줘요 (미리 실행 · 테스트에서는 안 쌓여요)
+      if (d.t3reward && typeof d.t3reward === 'object') {
+        const id = d.t3reward.id
+        if (draft) { reply({ t3rewardDone: id, ok: false, got: 0, why: 'preview' }); return }
+        act.reward(w, +d.t3reward.n || 0, String(d.t3reward.why || '')).then(got => { reply({ t3rewardDone: id, ok: got > 0, got, pts: rwOf(getState().me).pts, why: got ? '' : 'limit' }); if (got) toast('+' + got + ' THRE3RIC 리워드 · ' + String(d.t3reward.why || w.title).slice(0, 24), 'ok') })
+      }
       if (d.t3pay && typeof d.t3pay === 'object') {
         const n = Math.round(+d.t3pay.n || 0)
         if (draft || n <= 0 || n > 10000) { reply({ t3payDone: d.t3pay.id, ok: false, why: draft ? 'preview' : 'amount' }); return }
