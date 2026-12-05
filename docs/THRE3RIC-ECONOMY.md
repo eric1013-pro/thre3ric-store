@@ -29,7 +29,7 @@ rwDay   : { d, n, by: { [작품ID]: n } }   // 오늘(한국 날짜) 받은 양 
 ## 3. 작품에서 쓰는 법 — THRE3RIC SDK (`t3.js`)
 
 ```html
-<script src="https://eric1013-pro.github.io/thre3ric-store/t3.js"></script>
+<script src="https://eric1013-pro.github.io/thre3ric-space-/t3.js"></script>
 <script>
   const me  = await T3.me()                 // { nick, tier, inE3 }
   const bal = await T3.balance()            // { tc, rw }

@@ -4,7 +4,8 @@
 import { setWorld } from './store'
 
 export const DKO_URL = 'https://overwatche3-6508d.web.app'
-export const APP_URL = 'https://eric1013-pro.github.io/thre3ric-store/'
+/** E3가 올라가 있는 주소: github.io에서 열렸으면 그 저장소 주소, 아니면 지금 운영 중인 thre3ric-space- */
+export const APP_URL = (() => { try { if (location.hostname === 'eric1013-pro.github.io') { const seg = location.pathname.split('/')[1]; if (/^thre3ric-(store|space-?)$/.test(seg)) return location.origin + '/' + seg + '/' } } catch { } return 'https://eric1013-pro.github.io/thre3ric-space-/' })()
 
 let embedded: boolean | null = null
 export function inDko() {

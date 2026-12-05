@@ -26,7 +26,8 @@ export type State = {
   theme: Theme
   sid: string | null
 }
-const startWorld = (): World => { try { return /\/space(\/|$)/.test(location.pathname) || /[?&]space\b/.test(location.search) || location.hash.startsWith('#/space') ? 'space' : 'store' } catch { return 'store' } }
+// 시작 세계: ?store · 앱 링크(#/app/)는 STORE, /space/ 주소 · thre3ric-space- 저장소 · ?space · #/space는 SPACE
+const startWorld = (): World => { try { const p = location.pathname, q = location.search, h = location.hash; if (/[?&]store\b/.test(q) || h.startsWith('#/app/') || h.startsWith('#/t3pay')) return 'store'; return /\/space(\/|$)/.test(p) || /thre3ric-space/.test(p) || /[?&]space\b/.test(q) || h.startsWith('#/space') ? 'space' : 'store' } catch { return 'store' } }
 const ls = (k: string) => { try { return localStorage.getItem(k) } catch { return null } }
 let S: State = { boot: 'loading', mode: null, uid: null, me: null, isAdmin: false, works: [], studios: [], cms: [], members: {}, toast: null, stReady: false, world: startWorld(), theme: (ls('e3-theme') as Theme) || 'dark', sid: ls('e3-sid') }
 const L = new Set<() => void>()

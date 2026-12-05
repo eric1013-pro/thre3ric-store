@@ -14,7 +14,7 @@ import ShareSheet from './ShareSheet'
 import { Wallet } from '../shared/Wallet'
 
 const FB: Record<string, { l: string; c: string; ic: string }> = { idea: { l: '제안', c: '#FFC46B', ic: 'idea' }, bug: { l: '버그', c: '#FF8A9A', ic: 'flag' }, love: { l: '칭찬', c: '#FF9BC8', ic: 'heart' } }
-export const shareUrl = (w: Work) => APP_URL + '#/app/' + w.id
+export const shareUrl = (w: Work) => APP_URL + '?store#/app/' + w.id
 const SPARK = [0, 60, 120, 180, 240, 300]
 
 export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {

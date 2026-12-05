@@ -51,7 +51,7 @@ export function FilterMenu({ f, setF, so, setSo }: { f: F; setF: (f: F) => void;
         <GlassMenuSeparator />
         <GlassMenuGroup>
           <GlassMenuLabel className="!text-[11.5px] !font-extrabold">보기</GlassMenuLabel>
-          {CHECKS.map(([k, l, ic]) => <GlassMenuCheckboxItem key={k} checked={!!f[k]} onCheckedChange={(v: boolean) => set({ [k]: v } as Partial<F>)} className={ROW}><Ic n={ic} s={16} />{l}</GlassMenuCheckboxItem>)}
+          {CHECKS.map(([k, l, ic]) => <GlassMenuCheckboxItem key={k} value={k} checked={!!f[k]} onCheckedChange={(v: boolean) => set({ [k]: v } as Partial<F>)} className={ROW}><Ic n={ic} s={16} />{l}</GlassMenuCheckboxItem>)}
           <GlassMenuSub>
             <GlassMenuSubTrigger className={ROW}><Coin size={16} />가격대<span className="ml-auto text-[12px] font-bold opacity-60">{(PR.find(p => p[0] === (f.pr || 'any')) || PR[0])[1]}</span></GlassMenuSubTrigger>
             <GlassMenuSubContent className="!rounded-[20px] !p-1.5">

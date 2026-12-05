@@ -30,7 +30,7 @@ export default function StudioPage({ id, sec }: { id: string; sec?: 'road' | 'ne
   const team = [S.by, ...(S.members || [])].filter((x, i, a) => x && a.indexOf(x) === i) as string[]
   const news = newsOf(cms, S.id)
   const mine = canEdit(uid, false, S)
-  const url = APP_URL + '#/studio/' + S.id
+  const url = APP_URL + '?store#/studio/' + S.id
   return (
     <div ref={sc} className="pg st-theme h-full overflow-y-auto overscroll-contain" style={studioVars(S.col, theme === 'light' || (theme === 'system' && matchMedia('(prefers-color-scheme: light)').matches)) as any}>
       <PageHead scroller={sc} title={S.name} at={150} right={<IBtn n="share" label="공유" mref={shareM.ref} onClick={() => shareM.open()} />} />

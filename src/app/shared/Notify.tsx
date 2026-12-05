@@ -74,7 +74,8 @@ export function Bell() {
   )
 }
 
-function Center({ L, seen0 }: { L: N[]; seen0: number }) {
+function Center({ L, seen0: s0 }: { L: N[]; seen0: number }) {
+  const [seen0] = useState(s0)
   const nav = useNav()
   const close = useMorphClose()
   const [v, setV] = useState<'all' | 'mine' | 'crew'>('all')
