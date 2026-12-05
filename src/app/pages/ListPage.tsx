@@ -15,7 +15,7 @@ export default function ListPage({ title, ids, rank }: { title: string; ids: str
       <PageHead scroller={sc} title={title} at={50} />
       <h1 className="px-5 pb-3 pt-[calc(var(--sat)+70px)] text-[30px] font-black tracking-[-0.035em] text-tx">{title}</h1>
       {L.length ? L.map((w, i) => <AppRow key={w.id} w={w} i={i} rank={rank ? i + 1 : undefined} onOpen={nav.openApp} onRun={nav.run} />) : <Empty icon="inbox" t="아직 비어 있어요" />}
-      <div className="h-[calc(var(--sab)+60px)]" />
+      <div className="h-[calc(var(--sab)+120px)]" />
     </div>
   )
 }

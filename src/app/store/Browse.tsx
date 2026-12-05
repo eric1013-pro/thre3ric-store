@@ -32,7 +32,7 @@ function Chips({ value, onChange, options }: { value: string; onChange: (v: stri
       if (to.x < sl + 20 || to.x + to.w > sl + vw - 20) r.scrollTo({ left: to.x - vw / 2 + to.w / 2, behavior: 'smooth' })
     }
     last.current = to
-  }, [value, options.length])
+  })
   return (
     <div ref={row} role="tablist" className="no-bar relative -mt-1 flex gap-2 overflow-x-auto overscroll-x-contain px-5 pb-2 pt-1">
       <span ref={pill} aria-hidden className="chip-pill btn-acc pointer-events-none absolute left-0 top-1 h-11 rounded-btn" />

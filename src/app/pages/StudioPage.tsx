@@ -82,7 +82,7 @@ export default function StudioPage({ id, sec }: { id: string; sec?: 'road' | 'ne
         <div className="mb-2 flex items-center justify-between gap-3 px-5"><h2 className="text-[22px] font-extrabold text-tx">작품 <small className="ml-1 text-[14px] font-bold text-tx3">{W.length}</small></h2>{W.length > 1 && <Select label="정렬" value={so} onChange={setSo} options={SORTS} />}</div>
         {W.length ? sortBy(W, so).map((w, i) => <AppRow key={w.id} w={w} i={i} onOpen={nav.openApp} onRun={nav.run} />) : <Empty icon="box" t="아직 올린 작품이 없어요" />}
       </section>
-      <div className="h-[calc(var(--sab)+60px)]" />
+      <div className="h-[calc(var(--sab)+120px)]" />
       <ShareSheet m={shareM} url={url} head={<StudioLogo S={S} size={48} />} it={{ k: 'studio', lab: 'E3 STORE 스튜디오', t: S.name, s: (S.bio || '').slice(0, 80), text: url, link: { studio: S.id } }} />
     </div>
   )

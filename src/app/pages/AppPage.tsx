@@ -183,7 +183,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
       </section>
 
       {same.length > 0 && S && <section className="mt-10"><SectionHead t={S.name + '의 다른 작품'} onMore={() => nav.openDev(S)} />{same.map((x, i) => <AppRow key={x.id} w={x} i={i} onOpen={nav.openApp} onRun={nav.run} />)}</section>}
-      <div className="h-[calc(var(--sab)+60px)]" />
+      <div className="h-[calc(var(--sab)+120px)]" />
 
       <Morph m={buyM} place="center" width={400} label="구매"><Buy w={w} /></Morph>
       <Morph m={writeM} place="center" width={420} label={kind === 'fb' ? '피드백 남기기' : '리뷰 쓰기'}><Write w={w} kind={kind} mine={myReview} /></Morph>

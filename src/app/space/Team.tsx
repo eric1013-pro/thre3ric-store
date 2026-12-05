@@ -37,7 +37,8 @@ function Chat({ S }: { S: Studio }) {
   const roadFrom = new Set(roadOf(S).map(r => r.from).filter(Boolean))
   const [t, setT] = useState(''), [idea, setIdea] = useState(false), [re, setRe] = useState<Comment | null>(null), [open, setOpen] = useState<string | null>(null), [busy, setBusy] = useState(false)
   const end = useRef<HTMLDivElement>(null), born = useRef(Date.now()), first = useRef(true)
-  useLayoutEffect(() => { end.current?.scrollIntoView({ behavior: first.current ? 'auto' : 'smooth', block: 'end' }); first.current = false }, [L.length])
+  const nav = useNav()
+  useLayoutEffect(() => { if (nav.stab !== 'team') return; end.current?.scrollIntoView({ behavior: first.current ? 'auto' : 'smooth', block: 'end' }); first.current = false }, [L.length, nav.stab])
   const send = async () => { if (busy || !t.trim()) return; setBusy(true); const ok = await space.say(S.id, { t, idea, re: re && re.id }); setBusy(false); if (ok) { setT(''); setIdea(false); setRe(null); vib(6) } }
   const photo = async () => { const [f] = await pickFile('image/*'); if (!f) return; const r = await editPhoto(f, { max: 1280, title: '팀에 보낼 사진' }); if (!r) return; setBusy(true); await space.say(S.id, { img: r.url, iw: r.w, ih: r.h, t: t.trim() || '', re: re && re.id }); setBusy(false); setT(''); setRe(null) }
   let lastDay = ''
@@ -62,7 +63,7 @@ function Chat({ S }: { S: Studio }) {
                   {head && !mine && <small className="mb-1 ml-1 text-[11.5px] font-bold text-tx2">{nickOf(members, c.uid, me)}</small>}
                   <button type="button" onClick={() => setOpen(open === c.id ? null : c.id)} className={cx('bub-in text-left', c.at > born.current && '')} style={{ ['--o' as string]: mine ? 'right' : 'left' }}>
                     {c.idea ? (
-                      <span className={cx('block overflow-hidden rounded-[20px] p-3.5 ring-1', mine ? 'bg-accsoft ring-acctx/30' : 'card')}>
+                      <span className={cx('block overflow-hidden rounded-[20px] p-3.5', mine ? 'bg-accsoft ring-1 ring-acctx/30' : 'card')}>
                         <span className="flex items-center gap-1.5 text-[11.5px] font-black text-gold"><Ic n="idea" s={14} fill />아이디어{votes > 0 && <span className="ml-1 rounded-tag bg-gold/15 px-1.5 text-gold">👍 {votes}</span>}</span>
                         <span className="mt-1.5 block whitespace-pre-wrap text-[15px] font-semibold leading-snug text-tx">{c.t}</span>
                         {roadFrom.has(c.id) ? <span className="mt-2.5 flex items-center gap-1 text-[12px] font-bold text-ok"><Ic n="check" s={13} w={2.6} />로드맵에 올라갔어요</span>
