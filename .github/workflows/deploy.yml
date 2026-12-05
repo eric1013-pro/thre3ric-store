@@ -1,8 +1,8 @@
-# THRE3RIC STORE · main에 올라오면 빌드해서 gh-pages 가지로 배포해요 (GitHub Pages가 그 가지를 보여 줘요)
+# E3 · main에 올라오면 빌드해서 gh-pages 가지로 배포해요 (다른 가지는 preview-가지이름 으로 미리보기만) (GitHub Pages가 그 가지를 보여 줘요)
 name: Build & Deploy
 on:
   push:
-    branches: [main]
+    branches: [main, e3-v2]
   workflow_dispatch:
 permissions:
   contents: write
@@ -31,4 +31,5 @@ jobs:
           git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
           git add -A
           git commit -qm "build ${GITHUB_SHA::7}"
-          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" gh-pages
+          T=gh-pages; [ "${GITHUB_REF_NAME}" != "main" ] && T="preview-${GITHUB_REF_NAME}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" HEAD:$T
