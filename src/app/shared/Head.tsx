@@ -47,6 +47,7 @@ export function Account() {
           : <MenuItem i={1} icon="bag" onSelect={() => nav.goStore()}>STORE로</MenuItem>}
         <MenuItem i={2} icon="camera" onSelect={() => { nav.goSpace('home'); setTimeout(() => window.dispatchEvent(new Event('e3-pic')), 520) }}>프로필 사진 바꾸기</MenuItem>
         <MenuItem i={3} icon="coin" onSelect={openShop}>D-ot 충전</MenuItem>
+        <MenuItem i={3} icon="info" onSelect={() => nav.push({ k: 'help' })}>도움말</MenuItem>
         <MenuSep />
         {inDko()
           ? <MenuItem i={4} icon="chevL" onSelect={toDko}>DKO로 돌아가기</MenuItem>

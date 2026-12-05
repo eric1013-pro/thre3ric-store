@@ -89,6 +89,8 @@ export default function SpaceHome() {
           <div><b className="mb-2 block text-[15px] font-bold text-tx">화면 모드</b><p className="-mt-1.5 mb-2.5 text-[12.5px] text-tx2">STORE와 SPACE 배경이 같이 바뀌어요</p>
             <Seg value={theme} onChange={(v: Theme) => setTheme(v)} options={[{ value: 'dark', label: <><Ic n="moon" s={15} />다크</> }, { value: 'light', label: <><Ic n="sun" s={15} />라이트</> }, { value: 'system', label: <><Ic n="auto" s={15} />기기 따라</> }]} /></div>
           <i className="h-px bg-line" />
+          <button type="button" onClick={() => nav.push({ k: 'help' })} className="press-soft -my-1 flex items-center gap-3 rounded-btn py-1 text-left"><span className="grid size-9 place-items-center rounded-[11px] bg-accsoft text-acctx"><Ic n="info" s={18} /></span><span className="flex-1"><b className="block text-[15px] font-bold text-tx">도움말</b><small className="text-[12.5px] text-tx2">STORE · SPACE · 트릭 코인 · 팀</small></span><Ic n="chevR" s={17} className="text-tx3" /></button>
+          <i className="h-px bg-line" />
           <Switch label="열 때마다 인트로 보기" sub="끄면 하루에 처음 열 때만 보여요" checked={intro} onChange={v => { setIntro(v); try { localStorage.setItem('t3-intro', v ? 'always' : 'once') } catch { } }} />
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2.5">

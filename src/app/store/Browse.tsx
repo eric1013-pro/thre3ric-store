@@ -4,6 +4,7 @@ import { useStore } from '@/lib/store'
 import { avg, catL, isGame, nStars, rank, type Work } from '@/lib/core'
 import { AppIcon, AppRow, Empty, GetPill, Gly, Select, SectionHead, cx, vib } from '../kit'
 import { Ic } from '../icons'
+import { GlassLens } from '@/components/liquid-glass'
 import { useNav } from '../nav'
 import Head from '../shared/Head'
 
@@ -18,33 +19,30 @@ const tagChips = (L: Work[], skip: string[]): Chip[] => {
 }
 
 function Chips({ value, onChange, options }: { value: string; onChange: (v: string) => void; options: Chip[] }) {
-  // 고른 칩 뒤로 밝은 알이 미끄러져 가요: 가는 동안 두 칩 사이로 늘어났다가 도착하면 줄어들어요
-  const row = useRef<HTMLDivElement>(null), pill = useRef<HTMLSpanElement>(null), last = useRef<{ x: number; w: number } | null>(null)
+  // 분류: 유리 렌즈(GlassLens)가 고른 칸으로 미끄러지며 지나가는 칩들을 비춰요. 바깥은 옆으로 밀리고, 안쪽 줄이 렌즈의 집이에요.
+  const row = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
-    const r = row.current, p = pill.current; if (!r || !p) return
+    const r = row.current; if (!r) return
     const el = r.querySelector<HTMLElement>('[aria-selected=true]'); if (!el) return
-    const to = { x: el.offsetLeft, w: el.offsetWidth }, from = last.current
-    p.style.width = to.w + 'px'; p.style.transform = `translate3d(${to.x}px,0,0)`
-    if (from && from.x !== to.x && p.animate) {
-      const L = Math.min(from.x, to.x), R = Math.max(from.x + from.w, to.x + to.w)
-      p.animate([{ transform: `translate3d(${from.x}px,0,0)`, width: from.w + 'px' }, { transform: `translate3d(${L + (R - L) * 0.08}px,0,0) scaleY(.9)`, width: (R - L) * 0.84 + 'px', offset: 0.42 }, { transform: `translate3d(${to.x}px,0,0)`, width: to.w + 'px' }], { duration: 460, easing: 'cubic-bezier(.3,1.15,.4,1)' })
-      const sl = r.scrollLeft, vw = r.clientWidth
-      if (to.x < sl + 20 || to.x + to.w > sl + vw - 20) r.scrollTo({ left: to.x - vw / 2 + to.w / 2, behavior: 'smooth' })
-    }
-    last.current = to
-  })
+    const sl = r.scrollLeft, vw = r.clientWidth, x = el.offsetLeft, w = el.offsetWidth
+    if (x < sl + 24 || x + w > sl + vw - 24) r.scrollTo({ left: x - vw / 2 + w / 2, behavior: 'smooth' })
+  }, [value])
   return (
-    <div ref={row} role="tablist" className="no-bar relative -mt-1 flex gap-2 overflow-x-auto overscroll-x-contain px-5 pb-2 pt-1">
-      <span ref={pill} aria-hidden className="chip-pill btn-acc pointer-events-none absolute left-0 top-1 h-11 rounded-btn" />
-      {options.map((o, i) => {
-        const on = o.value === value
-        return (
-          <button key={o.value} type="button" role="tab" aria-selected={on} onClick={() => { if (!on) { onChange(o.value); vib(5) } }}
-            className={cx('rise relative z-[1] flex h-11 shrink-0 items-center gap-2 rounded-btn pl-2 pr-4 text-[14.5px] font-bold transition-colors duration-300', on ? 'text-white' : 'card text-tx')} style={{ '--d': i * 30 + 'ms' } as CSSProperties}>
-            <span className="grid size-[28px] place-items-center rounded-ctl" style={{ background: on ? 'rgba(255,255,255,.2)' : 'var(--c-fill)', color: on ? '#fff' : o.c }}><Ic n={o.icon} s={17} w={2.1} /></span>{o.label}
-          </button>
-        )
-      })}
+    <div ref={row} className="no-bar -mt-1 overflow-x-auto overscroll-x-contain px-5 pb-2 pt-1">
+      <div role="tablist" aria-label="분류" data-glass-host="" className="cat-track relative isolate flex w-max gap-1 rounded-[17px] p-[5px]">
+        <GlassLens value={value} />
+        {options.map((o, i) => {
+          const on = o.value === value
+          return (
+            <button key={o.value} type="button" role="tab" aria-selected={on} onClick={() => { if (!on) { onChange(o.value); vib(5) } }}
+              className={cx('rise relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-[12px] pl-1.5 pr-3.5 text-[14px] font-bold outline-none transition-colors duration-300', on ? 'text-white [[data-glass-traveling]_&]:text-tx' : 'text-tx2')} style={{ '--d': i * 30 + 'ms' } as CSSProperties}>
+              {on && <span data-glass-highlight="" className="absolute inset-0 rounded-[12px] bg-acc transition-opacity duration-150 [[data-glass-moving]_&]:opacity-0" />}
+              <span className="relative z-20 grid size-[28px] place-items-center rounded-[9px] transition-colors duration-300" style={{ background: on ? 'rgba(255,255,255,.2)' : 'var(--c-fill)', color: on ? '#fff' : o.c }}><Ic n={o.icon} s={16} w={2.1} /></span>
+              <span className="relative z-20">{o.label}</span>
+            </button>
+          )
+        })}
+      </div>
     </div>
   )
 }

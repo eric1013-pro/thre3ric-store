@@ -61,23 +61,23 @@ export default function Player({ w, onClose, fr }: { w: Work & { _code?: string 
   const exitFull = () => { setFs(false); if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {}) }
   const reload = () => { setK(x => x + 1); toast('새로고침했어요') }
   return (
-    <div ref={box} className={cx('player fixed inset-0 z-[70] flex flex-col bg-bg', fr && 'from-card', out && 'out', fs && 'fs')} role="dialog" aria-label={w.title + ' 실행'}>
+    <div ref={box} data-glass-scope="" className={cx('player fixed inset-0 z-[70] flex flex-col bg-bg', fr && 'from-card', out && 'out', fs && 'fs')} role="dialog" aria-label={w.title + ' 실행'}>
       <header className="pl-head relative z-10 flex items-center gap-2.5 bg-bg px-3 pb-2 pt-[calc(var(--sat)+8px)]">
         <IBtn n="chevD" label="닫기" onClick={close} />
         <span ref={payM.ref} data-mw="" className="inline-grid rounded-[10px]"><AppIcon w={w} size={34} /></span>
         <span className="min-w-0 flex-1 leading-tight"><b className="block truncate text-[15px] font-extrabold text-tx">{w.title}</b>
           <small className="flex items-center gap-1.5 truncate text-[11.5px] font-semibold text-tx2">{T ? <><i className="rounded-[4px] px-1 py-px text-[10px] font-black not-italic text-[#1A1030]" style={{ background: T.ph ? PHASE[T.ph].c : '#C4A6FF' }}>{T.ph ? PHASE[T.ph].l : '테스트'}</i>테스트 버전{T.v ? ' v' + T.v : ''} · 실행 수에 안 들어가요</> : draft ? '미리 실행 · 아직 공개 전' : ((S && S.name) || 'E3 STORE') + ' · ' + (web ? new URL(w.url!).host : '실행 중')}</small></span>
-        {T && <span ref={fbM.ref} data-mw="" className="inline-flex"><Btn v="acc" size="sm" icon={<Ic n="flag" s={14} />} onClick={() => fbM.open()}>피드백</Btn></span>}
-        {web && !T && <IBtn n="external" label="사이트로 가기" onClick={site} />}
-        <IBtn n="refresh" label="새로고침" onClick={reload} />
-        <MenuButton label="앱 메뉴">
-          <MenuItem i={0} icon="expand" onSelect={full}>전체 화면</MenuItem>
-          <MenuItem i={1} icon="refresh" onSelect={reload}>새로고침</MenuItem>
-          {T && <MenuItem i={2} icon="flag" onSelect={() => fbM.open()}>테스트 피드백 보내기</MenuItem>}
-          {!draft && <><MenuSep />
-            <MenuItem i={2} icon="info" onSelect={() => { close(); setTimeout(() => nav.openApp(w), 400) }}>앱 정보 · 리뷰</MenuItem>
-            <MenuItem i={3} icon="share" onSelect={async () => { const u = shareUrl(w); try { if (navigator.share) await navigator.share({ title: w.title, url: u }); else { await navigator.clipboard.writeText(u); toast('링크를 복사했어요', 'ok') } } catch { } }}>공유하기</MenuItem></>}
-        </MenuButton>
+        <IBtn n="expand" label="전체 화면" onClick={full} />
+        <span ref={fbM.ref} className="inline-flex rounded-[12px]">
+          <MenuButton label="앱 메뉴">
+            {!draft || T ? <MenuItem i={0} icon="flag" onSelect={() => fbM.open()}>{T ? '테스트 피드백 보내기' : '피드백 · 버그 알리기'}</MenuItem> : null}
+            <MenuItem i={1} icon="refresh" onSelect={reload}>새로고침</MenuItem>
+            {web && <MenuItem i={2} icon="external" onSelect={site}>사이트에서 열기</MenuItem>}
+            {!draft && <><MenuSep />
+              <MenuItem i={3} icon="info" onSelect={() => { close(); setTimeout(() => nav.openApp(w), 400) }}>앱 정보 · 리뷰</MenuItem>
+              <MenuItem i={4} icon="share" onSelect={async () => { const u = shareUrl(w); try { if (navigator.share) await navigator.share({ title: w.title, url: u }); else { await navigator.clipboard.writeText(u); toast('링크를 복사했어요', 'ok') } } catch { } }}>공유하기</MenuItem></>}
+          </MenuButton>
+        </span>
       </header>
       <div className="pl-body relative flex-1 overflow-hidden">
         {w.kind === 'code'
@@ -93,7 +93,7 @@ export default function Player({ w, onClose, fr }: { w: Work & { _code?: string 
         </div>}
       </div>
       {req && <Morph m={payM} place="center" width={380} label="트릭 코인 결제"><PaySheet w={w} item={req.item} n={req.n} onResult={ok => { reply({ t3payDone: req.id, ok, bal: tcOf(getState().me) }); if (ok) toast(req.item + ' · ' + req.n + ' TC 결제했어요', 'ok') }} /></Morph>}
-      {T && <Morph m={fbM} place="center" width={400} label="테스트 피드백"><Write w={{ id: T.w || 'test:' + T.sid, studio: T.sid, title: w.title, kind: 'code' } as Work} kind="fb" test={{ bt: T.ph, rd: T.rid, v: T.v }} /></Morph>}
+      {(!draft || T) && <Morph m={fbM} place="anchor" width={360} align="end" label="피드백">{T ? <Write w={{ id: T.w || 'test:' + T.sid, studio: T.sid, title: w.title, kind: 'code' } as Work} kind="fb" test={{ bt: T.ph, rd: T.rid, v: T.v }} /> : <Write w={w.url && w.off ? { ...w, url: undefined } as Work : w} kind="fb" />}</Morph>}
       {fs && <span className="swap-in absolute right-3 top-[calc(var(--sat)+8px)] z-20"><Btn v="navy" size="sm" icon={<Ic n="shrink" s={14} />} onClick={exitFull}>나가기</Btn></span>}
     </div>
   )

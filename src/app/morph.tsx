@@ -135,7 +135,7 @@ export function Morph({ m, place = 'center', width = 380, children, label, dim =
   return createPortal(
     <div data-w={world} className="fixed inset-0 z-[80]" style={{ pointerEvents: phase === 'out' ? 'none' : 'auto' }}>
       <div ref={dimEl} className={'mo-dim' + (dim ? '' : ' clear')} onPointerDown={e => { if (e.target === e.currentTarget) m.close() }} />
-      <div ref={shell} role={place === 'anchor' ? 'menu' : 'dialog'} aria-modal={place !== 'anchor'} aria-label={label} className="mo-shell" style={{ left: -999, top: -999, width: width, height: 10 }}>
+      <div ref={shell} data-glass-scope="" role={place === 'anchor' ? 'menu' : 'dialog'} aria-modal={place !== 'anchor'} aria-label={label} className="mo-shell" style={{ left: -999, top: -999, width: width, height: 10 }}>
         <div ref={inner} className={'mo-in overflow-y-auto overscroll-contain no-bar' + (pad ? (place === 'anchor' ? ' p-1.5' : ' p-5') : '')} style={{ ...anchorSide, ...(place === 'anchor' && g && g.end ? { right: 0, left: 'auto' } : {}) }}>
           <div><CloseCtx.Provider value={m.close}>{children}</CloseCtx.Provider></div>
         </div>

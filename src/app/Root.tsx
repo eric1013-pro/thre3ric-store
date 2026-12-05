@@ -16,6 +16,7 @@ import Search from './store/Search'
 import AppPage from './pages/AppPage'
 import StudioPage from './pages/StudioPage'
 import ListPage from './pages/ListPage'
+import Help from './pages/Help'
 import Player from './pages/Player'
 import SpaceHome from './space/Home'
 import Works from './space/Works'
@@ -108,7 +109,7 @@ export default function Root() {
       <div className="fixed inset-0 overflow-hidden bg-[#020814]">
         <div ref={storeEl} data-w="store" className={cx('world z-[1]', world !== 'store' && 'off-l')} aria-hidden={world !== 'store'}>
           {STORE_TABS.map(k => (
-            <section key={k} ref={el => { scrollers.current['s-' + k] = el }} className={cx('tab-scroll absolute inset-0 overflow-y-auto overscroll-contain', k === tab && 'on', k === 'today' ? 'deep-sky' : 'bg-bg')} hidden={k !== tab}>
+            <section key={k} data-glass-scope="" ref={el => { scrollers.current['s-' + k] = el }} className={cx('tab-scroll absolute inset-0 overflow-y-auto overscroll-contain', k === tab && 'on', k === 'today' ? 'deep-sky' : 'bg-bg')} hidden={k !== tab}>
               {k === 'today' ? <Discover /> : k === 'apps' ? <Browse kind="app" /> : k === 'games' ? <Browse kind="game" /> : <Search />}
               <div className="h-[calc(var(--sab)+120px)]" />
             </section>
@@ -117,7 +118,7 @@ export default function Root() {
         </div>
         <div ref={spaceEl} data-w="space" className={cx('world z-[2]', world !== 'space' && 'off-r')} aria-hidden={world !== 'space'}>
           {SPACE_TABS.map(k => (
-            <section key={k} ref={el => { scrollers.current['p-' + k] = el }} className={cx('tab-scroll space-sky absolute inset-0 overflow-y-auto overscroll-contain', k === stab && 'on')} hidden={k !== stab}>
+            <section key={k} data-glass-scope="" ref={el => { scrollers.current['p-' + k] = el }} className={cx('tab-scroll space-sky absolute inset-0 overflow-y-auto overscroll-contain', k === stab && 'on')} hidden={k !== stab}>
               {k === 'home' ? <SpaceHome /> : k === 'works' ? <Works /> : k === 'road' ? <Roadmap /> : k === 'team' ? <Team /> : <Stats />}
               <div className="h-[calc(var(--sab)+120px)]" />
             </section>
@@ -139,7 +140,7 @@ function Stack({ pages, onBack, world }: { pages: Page[]; onBack: () => void; wo
   return <>{pages.map((p, i) => (
     <PageFrame key={i + p.k + ((p as any).id || '')} depth={pages.length - 1 - i} onBack={onBack} world={world} fr={(p as any).fr}>
       {p.k === 'app' ? <AppPage id={p.id} buy={p.buy} /> : p.k === 'dev' ? <StudioPage id={p.id} sec={p.sec} /> : p.k === 'list' ? <ListPage title={p.title} ids={p.ids} rank={p.rank} />
-        : p.k === 'edit' ? <Editor id={p.id} step={p.step} /> : p.k === 'news' ? <NewsEditor /> : <StudioEdit fresh={p.fresh} />}
+        : p.k === 'edit' ? <Editor id={p.id} step={p.step} /> : p.k === 'news' ? <NewsEditor /> : p.k === 'help' ? <Help topic={p.topic} /> : <StudioEdit fresh={p.fresh} />}
     </PageFrame>
   ))}</>
 }
@@ -157,7 +158,7 @@ function PageFrame({ children, depth, onBack, world, fr }: { children: ReactNode
   }
   useEdgeSwipe(R, onBack, { enabled: depth === 0, under: () => { const all = R.current?.parentElement?.querySelectorAll<HTMLElement>(':scope > [data-page]'); return all && all.length > 1 ? all[all.length - 2] : R.current?.parentElement?.querySelector<HTMLElement>('.tab-scroll.on') || null } })
   return (
-    <div ref={R} data-page="" className={cx('page absolute inset-0 z-30', fr && 'from-card', leaving && (fr ? 'card-leave' : 'leave'), depth > 0 && 'under', world === 'space' ? 'space-sky' : '')}>
+    <div ref={R} data-page="" data-glass-scope="" className={cx('page absolute inset-0 z-30', fr && 'from-card', leaving && (fr ? 'card-leave' : 'leave'), depth > 0 && 'under', world === 'space' ? 'space-sky' : '')}>
       <PageBack.Provider value={back}>{children}</PageBack.Provider>
     </div>
   )
@@ -207,7 +208,7 @@ function TabBar({ world, tab, stab }: { world: World; tab: StoreTab; stab: Space
   })
   const tap = (it: TI) => { vib(5); if (mini) { setMini(false); if (it.on) return } it.go() }
   return (
-    <nav ref={wrap} data-w={world} className={cx('tabbar tbn pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(var(--sab)+8px)]', mini && 'is-mini')}>
+    <nav ref={wrap} data-w={world} data-glass-scope="" className={cx('tabbar tbn pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(var(--sab)+8px)]', mini && 'is-mini')}>
       <div className="mx-auto flex w-full max-w-[480px] items-end justify-between gap-2">
       <div key={world} role="tablist" aria-label={world === 'store' ? 'E3 STORE' : 'E3 SPACE'} data-glass-host="" onClick={() => mini && setMini(false)}
         className={cx('tb rim pointer-events-auto relative isolate flex min-w-0 flex-1 rounded-hero p-[5px]', mini && 'mini')}>
