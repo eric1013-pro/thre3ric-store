@@ -16,6 +16,9 @@ export interface Backend {
   update(col: string, id: string, patch: any): Promise<void>
   remove(col: string, id: string): Promise<void>
   inc(col: string, id: string, field: string, n: number): Promise<void>
+  set(col: string, id: string, obj: any): Promise<void>
+  /** 숫자 하나를 n만큼 올리면서 다른 칸도 같이 고쳐요 (점 경로 가능: 'pd.uid') */
+  bump(col: string, id: string, field: string, n: number, patch: any): Promise<void>
 }
 
 const CFG = {
@@ -61,6 +64,8 @@ export async function createFirebase(): Promise<Backend> {
     update: (c, id, p) => F.updateDoc(ref(c, id), p),
     remove: (c, id) => F.deleteDoc(ref(c, id)),
     inc: (c, id, f, n) => F.setDoc(ref(c, id), { [f]: F.increment(n) }, { merge: true }),
+    set: (c, id, o) => F.setDoc(ref(c, id), o),
+    bump: (c, id, f, n, p) => F.updateDoc(ref(c, id), { ...p, [f]: F.increment(n) }),
   }
   return B
 }
@@ -76,9 +81,9 @@ export function createDemo(seed: () => Record<string, any[]>, me: Member): Backe
   const setPath = (o: any, path: string, v: any) => { const ps = path.split('.'); let t = o; ps.slice(0, -1).forEach(k => { t = t[k] = t[k] || {} }); t[ps[ps.length - 1]] = v }
   const B: Backend = {
     mode: 'demo', uid: null,
-    async restore() { if (sessionStorage.getItem('t3-demo-out')) return null; B.uid = me.id; return data.members.find(x => x.id === me.id) },
-    async login() { sessionStorage.removeItem('t3-demo-out'); B.uid = me.id; return data.members.find(x => x.id === me.id) },
-    async logout() { sessionStorage.setItem('t3-demo-out', '1'); B.uid = null },
+    async restore() { if (sessionStorage.getItem('e3-demo-out')) return null; B.uid = me.id; return data.members.find(x => x.id === me.id) },
+    async login() { sessionStorage.removeItem('e3-demo-out'); B.uid = me.id; return data.members.find(x => x.id === me.id) },
+    async logout() { sessionStorage.setItem('e3-demo-out', '1'); B.uid = null },
     sub(c, cb) { (subs[c] = subs[c] || new Set()).add(cb); later(() => cb((data[c] || []).map(x => ({ ...x })))); return () => subs[c].delete(cb) },
     subDoc(c, i, cb) { const s = { c, id: i, cb }; docSubs.add(s); later(() => cb((data[c] || []).find(x => x.id === i) || null)); return () => docSubs.delete(s) },
     async get(c, i) { const x = (data[c] || []).find(x => x.id === i); return x ? { ...x } : null },
@@ -86,6 +91,8 @@ export function createDemo(seed: () => Record<string, any[]>, me: Member): Backe
     async update(c, i, p) { const x = (data[c] || []).find(x => x.id === i); if (!x) throw new Error('없음'); Object.entries(p).forEach(([k, v]) => k.includes('.') ? setPath(x, k, v) : (x[k] = v)); later(() => emit(c)) },
     async remove(c, i) { data[c] = (data[c] || []).filter(x => x.id !== i); later(() => emit(c)) },
     async inc(c, i, f, n) { const x = (data[c] || []).find(x => x.id === i); if (x) x[f] = (+x[f] || 0) + n; later(() => emit(c)) },
+    async set(c, i, o) { const L = (data[c] = data[c] || []); const k = L.findIndex(x => x.id === i); if (k >= 0) L[k] = { ...o, id: i }; else L.push({ ...o, id: i }); later(() => emit(c)) },
+    async bump(c, i, f, n, p) { const x = (data[c] || []).find(x => x.id === i); if (!x) return; Object.entries(p).forEach(([k, v]) => k.includes('.') ? setPath(x, k, v) : (x[k] = v)); x[f] = (+x[f] || 0) + n; later(() => emit(c)) },
   }
   ;(window as any).__t3demo = { data, emit }
   return B
