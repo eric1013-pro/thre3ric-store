@@ -2,7 +2,7 @@
 import { setSid, useStore } from '@/lib/store'
 import { canEdit, type Studio } from '@/lib/core'
 import { SpaceAppIcon } from '@/brand/Wordmark'
-import { StudioLogo } from '../kit'
+import { Btn, StudioLogo } from '../kit'
 import { Ic } from '../icons'
 import { Morph, MenuHead, MenuItem, MenuSep, useMorph } from '../morph'
 import { useNav } from '../nav'
@@ -20,7 +20,7 @@ export function StudioSwitch({ S }: { S: Studio }) {
   const m = useMorph()
   return (
     <>
-      <button ref={m.ref} type="button" aria-label="스튜디오 바꾸기" onClick={() => m.open()} className="press flex h-11 items-center gap-2 rounded-[16px] btn-glass pl-[4px] pr-2.5"><StudioLogo S={S} size={36} /><Ic n="chevD" s={15} w={2.4} className="text-tx2" /></button>
+      <Btn v="navy" size="lg" label="스튜디오 바꾸기" mref={m.ref} className="!h-11 gap-1.5 !pl-[4px] !pr-2.5" onClick={() => m.open()} icon={<StudioLogo S={S} size={36} />}><Ic n="chevD" s={15} w={2.4} className="text-tx2" /></Btn>
       <Morph m={m} place="anchor" width={280} dim={false} label="스튜디오 바꾸기">
         <MenuHead><b className="block text-[15px] font-extrabold text-tx">내 스튜디오 {mine.length}곳</b><span className="text-[12px] text-tx2">바꾸면 작품 · 로드맵 · 팀이 그 스튜디오로 바뀌어요</span></MenuHead>
         <MenuSep />
@@ -40,7 +40,7 @@ export function NoStudio({ what }: { what: string }) {
       <SpaceAppIcon size={64} />
       <b className="mt-4 text-[19px] font-black text-tx">스튜디오를 먼저 열어요</b>
       <p className="mt-1.5 text-[14px] leading-relaxed text-tx2">{what}은(는) 스튜디오 안에서 해요.<br />이름 · 상징 · 색만 고르면 바로 열려요.</p>
-      <button type="button" onClick={() => nav.push({ k: 'studio', fresh: true })} className="btn btn-acc mt-5"><Ic n="plus" s={18} w={2.4} />스튜디오 열기</button>
+      <Btn v="acc" className="mt-5" icon={<Ic n="plus" s={18} w={2.4} />} onClick={() => nav.push({ k: 'studio', fresh: true })}>스튜디오 열기</Btn>
     </div>
   )
 }

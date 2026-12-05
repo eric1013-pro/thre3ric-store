@@ -1,13 +1,15 @@
 // SPACE 로드맵: 계획 → 진행 중 → 테스트(알파 → 베타 → 출시 후보) → 완료
 // 완료를 누르면 카드가 보관함으로 빨려 들어가요. 담당자 · 할 일 목록으로 팀이 나눠 맡아요.
 import { useEffect, useState, type CSSProperties } from 'react'
-import { space, toast, useStore } from '@/lib/store'
-import { PHASE, RD_ST, dueL, roadFans, roadOf, roadProg, stColor, type Phase, type Road, type Studio } from '@/lib/core'
-import { AppIcon, Avatar, FIELD, Leaving, Range, Seg, Select, SheetHead, Switch, cx, nickOf, vib } from '../kit'
+import { act, space, toast, useStore } from '@/lib/store'
+import { PHASE, RD_ST, ago, bytes, dueL, nTesters, roadFans, roadOf, roadProg, stColor, type Phase, type Road, type Studio } from '@/lib/core'
+import { AppIcon, Avatar, Btn, Empty, FIELD, GCard, Leaving, Range, Seg, Select, SheetHead, Switch, cx, nickOf, pickFile, vib } from '../kit'
+import { useNav } from '../nav'
 import { Ic } from '../icons'
 import { Morph, useMorph, useMorphClose } from '../morph'
 import { PhaseSteps, StatusTag } from '../shared/Road'
 import Head from '../shared/Head'
+import { Count } from './Stats'
 import { NoStudio, StudioSwitch, useCur } from './common'
 
 const NEXT: Record<string, [Partial<Road>, string]> = { plan: [{ st: 'doing' }, '시작하기'], doing: [{ st: 'test', ph: 'alpha' }, '알파 테스트로'], alpha: [{ st: 'test', ph: 'beta' }, '베타로'], beta: [{ st: 'test', ph: 'rc' }, '출시 후보로'], rc: [{ st: 'done' }, '완료'] }
@@ -35,13 +37,13 @@ export default function Roadmap() {
     <>
       <Head title="로드맵" sub={S.name} right={<StudioSwitch S={S} />} />
       <div className="px-5">
-        <div className="glass rise rounded-hero p-5">
-          <div className="flex items-end justify-between"><div><small className="text-[12px] font-bold text-tx2">전체 진행률</small><b className="block text-[38px] font-black leading-none tracking-[-0.03em] tabular-nums text-tx">{roadProg(L)}<small className="text-[18px]">%</small></b></div>
+        <GCard className="rise rounded-hero p-5">
+          <div className="flex items-end justify-between"><div><small className="text-[12px] font-bold text-tx2">전체 진행률</small><b className="block text-[38px] font-black leading-none tracking-[-0.03em] tabular-nums text-tx"><Count n={roadProg(L)} /><small className="text-[18px]">%</small></b></div>
             <span className="text-right text-[12.5px] font-semibold leading-relaxed text-tx2">진행 {open.length} · 완료 {done.length}<br />기대하는 크루 {L.reduce((n, x) => n + roadFans(x), 0)}</span></div>
-          <div className="mt-3 flex h-2.5 overflow-hidden rounded-full bg-fill">{(['done', 'test', 'doing', 'plan'] as const).map(st => { const n = L.filter(x => x.st === st).length; return n ? <span key={st} className="bar h-full" style={{ width: n / L.length * 100 + '%', background: RD_ST[st].c, opacity: st === 'plan' ? .45 : 1 }} /> : null })}</div>
+          <div className="mt-3 flex h-2.5 gap-[2px] overflow-hidden rounded-[5px] bg-fill">{(['done', 'test', 'doing', 'plan'] as const).map(st => { const n = L.filter(x => x.st === st).length; return n ? <span key={st} className="bar h-full" style={{ width: n / L.length * 100 + '%', background: RD_ST[st].c, opacity: st === 'plan' ? .45 : 1 }} /> : null })}</div>
           <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] font-bold text-tx2">{(['plan', 'doing', 'test', 'done'] as const).map(st => <span key={st} className="flex items-center gap-1"><i className="size-2 rounded-[3px]" style={{ background: RD_ST[st].c }} />{RD_ST[st].l} {L.filter(x => x.st === st).length}</span>)}</div>
-        </div>
-        <button ref={m.ref} type="button" onClick={e => edit({ st: 'plan', p: 0, pub: true }, e.currentTarget)} className="btn btn-acc mt-3 w-full"><Ic n="plus" s={18} w={2.4} />계획 추가</button>
+        </GCard>
+        <Btn v="acc" mref={m.ref} wrap="mt-3 w-full" className="w-full" icon={<Ic n="plus" s={18} w={2.4} />} onClick={() => edit({ st: 'plan', p: 0, pub: true })}>계획 추가</Btn>
         <Seg className="mt-5" value={v} onChange={setV} options={[{ value: 'open', label: <><Ic n="road" s={15} />진행</>, n: open.length }, { value: 'arch', label: <><Ic n="archive" s={15} />보관함</>, n: done.length }]} />
       </div>
       {v === 'open' ? (
@@ -52,7 +54,7 @@ export default function Roadmap() {
               <div className="flex flex-col gap-2.5">{G.map((x, i) => <Leaving key={x.id} gone={!!gone[x.id]} arch><Card S={S} x={x} i={i} onEdit={el => edit(x, el)} onNext={() => advance(x)} /></Leaving>)}</div>
             </section>
           ))}
-          {!open.length && <p className="mx-5 mt-6 rounded-card bg-fill py-10 text-center text-[14px] leading-relaxed text-tx2">진행 중인 계획이 없어요.<br />다음에 만들 것을 적어 두면 크루가 '기대돼요'를 눌러요.</p>}
+          {!open.length && <Empty icon="map" t="진행 중인 계획이 없어요" sub="다음에 만들 것을 적어 두면 크루가 '기대돼요'를 눌러요." />}
         </div>
       ) : (
         <div key="a" className="swap-in mt-5 flex flex-col gap-2.5 px-5">
@@ -63,7 +65,7 @@ export default function Roadmap() {
               <button type="button" onClick={e => edit(x, e.currentTarget)} className="btn sm btn-fill">열기</button>
             </div>
           ))}
-          {!done.length && <p className="rounded-card bg-fill py-10 text-center text-[14px] leading-relaxed text-tx2">완료한 계획이 여기 보관돼요.</p>}
+          {!done.length && <Empty icon="archive" mood="sleepy" t="보관함이 비어 있어요" sub="완료한 계획이 여기 차곡차곡 쌓여요." />}
         </div>
       )}
       <Morph m={m} place="sheet" width={480} label="계획">{ed && <Edit key={ed.id || "new"} S={S} x0={ed} />}</Morph>
@@ -84,7 +86,7 @@ function Card({ S, x, i, onEdit, onNext }: { S: Studio; x: Road; i: number; onEd
         <b className="mt-1.5 block text-[16px] font-extrabold leading-snug text-tx">{x.t}</b>
         {x.d && <p className="mt-1 line-clamp-2 text-[13px] leading-snug text-tx2">{x.d}</p>}
         {x.st === 'test' && <div className="mt-2.5"><PhaseSteps ph={x.ph} /></div>}
-        <span className="mt-2.5 flex items-center gap-2.5"><span className="h-1.5 flex-1 overflow-hidden rounded-full bg-fill"><span className="bar block h-full rounded-full" style={{ width: (+(x.p || 0)) + '%', background: stColor(x) }} /></span><small className="w-9 text-right text-[11.5px] font-bold tabular-nums text-tx2">{+(x.p || 0)}%</small></span>
+        <span className="mt-2.5 flex items-center gap-2.5"><span className="h-1.5 flex-1 overflow-hidden rounded-[3px] bg-fill"><span className="bar block h-full rounded-[3px]" style={{ width: (+(x.p || 0)) + '%', background: stColor(x) }} /></span><small className="w-9 text-right text-[11.5px] font-bold tabular-nums text-tx2">{+(x.p || 0)}%</small></span>
         {ck.length > 0 && <span className="mt-2 flex items-center gap-1.5 text-[12.5px] font-semibold text-tx2"><Ic n="check" s={13} w={2.4} className="text-ok" />할 일 {ck.filter(c => c.ok).length}/{ck.length}{ck.find(c => !c.ok) && <span className="truncate text-tx3">· 다음: {ck.find(c => !c.ok)!.t}</span>}</span>}
         {W && <span className="mt-2.5 flex items-center gap-2 rounded-btn bg-fill p-2"><AppIcon w={W} size={24} /><b className="truncate text-[13px] text-tx">{W.title}</b></span>}
       </button>
@@ -92,6 +94,7 @@ function Card({ S, x, i, onEdit, onNext }: { S: Studio; x: Road; i: number; onEd
         <span className="flex -space-x-1.5">{(x.who || []).slice(0, 4).map(u => <Avatar key={u} uid={u} size={26} ring />)}</span>
         {x.from && <span className="flex items-center gap-1 rounded-tag bg-accsoft px-1.5 py-0.5 text-[11px] font-bold text-acctx"><Ic n="idea" s={12} />팀 아이디어</span>}
         <span className="flex-1" />
+        {x.st === 'test' && x.rec && <span className="flex items-center gap-1 rounded-tag px-1.5 py-0.5 text-[11px] font-black" style={{ color: stColor(x), background: stColor(x) + '22' }}><Ic n="flask" s={12} />테스터 {nTesters(x)}{x.cap ? '/' + x.cap : ''} · 모집 중</span>}
         {nx && <button type="button" onClick={onNext} className={cx('btn sm', nx[0].st === 'done' ? 'bg-ok/15 text-ok' : 'btn-soft')}>{nx[0].st === 'done' ? <Ic n="check" s={14} w={2.6} /> : <Ic n="arrowR" s={14} w={2.4} />}{nx[1]}</button>}
       </div>
     </div>
@@ -120,6 +123,7 @@ function Edit({ S, x0 }: { S: Studio; x0: Partial<Road> }) {
         <div className="grid grid-cols-4 gap-1.5">{(['plan', 'doing', 'test', 'done'] as const).map(k => (
           <button key={k} type="button" onClick={() => { up({ st: k, ph: k === 'test' ? (f.ph || 'alpha') : null }); vib(5) }} className="press h-10 rounded-ctl text-[13px] font-extrabold transition-colors duration-300" style={f.st === k ? { background: RD_ST[k].c, color: '#101418' } : { background: 'var(--c-fill)', color: RD_ST[k].c }}>{RD_ST[k].l}</button>))}</div>
         {f.st === 'test' && <div className="swap-in rounded-btn bg-fill p-3"><p className="mb-2 text-[12.5px] font-bold text-tx2">테스트 단계 · {PHASE[(f.ph || 'alpha') as Phase].s}</p><PhaseSteps ph={f.ph || 'alpha'} onPick={p => up({ ph: p })} /></div>}
+        {f.st === 'test' && <TestSetup S={S} f={f} up={up} saved={isEdit ? (roadOf(S).find(r => r.id === x0.id) as Road) : undefined} />}
         {f.st !== 'done' && <div className="rounded-btn bg-fill px-3.5 py-2"><Range label="진행률" show={(f.p || 0) + '%'} value={+(f.p || 0)} onChange={v => up({ p: Math.round(v) })} min={0} max={100} step={5} /></div>}
         <div className="grid grid-cols-2 gap-2">
           <label className="flex flex-col gap-1 text-[12px] font-bold text-tx2">언제쯤<input type="month" value={f.due || ''} onChange={e => up({ due: e.target.value })} className={FIELD + ' h-11 px-3 text-[15px] font-semibold'} /></label>
@@ -142,6 +146,35 @@ function Edit({ S, x0 }: { S: Studio; x0: Partial<Road> }) {
         {isEdit && <button type="button" aria-label="지우기" onClick={async () => { close(); await new Promise(r => setTimeout(r, 300)); await space.rdDel(S.id, x0.id!) }} className="btn btn-fill !w-12 !px-0 text-bad"><Ic n="trash" s={19} /></button>}
         <button type="button" onClick={close} className="btn btn-fill flex-1">취소</button>
         <button type="button" onClick={() => { if (!(f.t || '').trim()) { toast('계획 이름을 적어 주세요.', 'err'); return } save() }} disabled={busy} className="btn btn-acc flex-[1.4]">{busy ? '저장하는 중' : isEdit ? '저장' : '올리기'}</button>
+      </div>
+    </div>
+  )
+}
+
+/* 테스터 모집 · 테스트 빌드 올리기 (테스트 단계일 때) */
+function TestSetup({ S, f, up, saved }: { S: Studio; f: Partial<Road>; up: (p: Partial<Road>) => void; saved?: Road }) {
+  const nav = useNav()
+  const [mode, setMode] = useState<'file' | 'link'>('file'), [url, setUrl] = useState(''), [note, setNote] = useState(''), [busy, setBusy] = useState(false)
+  const tb = saved && saved.tb
+  const c = PHASE[(f.ph || 'alpha') as Phase].c
+  const upFile = async () => { if (!saved) return; const [file] = await pickFile('.html,.htm,text/html'); if (!file) return; setBusy(true); const code = await file.text(); const ok = await space.testBuild(S.id, saved, { kind: 'code', code, note }); setBusy(false); if (ok) { setNote(''); vib([6, 24, 10]) } }
+  const upLink = async () => { if (!saved) return; setBusy(true); const ok = await space.testBuild(S.id, saved, { kind: 'link', url, note }); setBusy(false); if (ok) { setUrl(''); setNote(''); vib([6, 24, 10]) } }
+  const tryIt = async (el: HTMLElement) => { if (!saved || !tb) return; const base = { id: 'test-' + saved.id, studio: S.id, title: saved.t, cover: { e: '🧪', c: [c, '#1A1030'] }, kind: tb.kind, url: tb.url, _test: { rid: saved.id, sid: S.id, ph: saved.ph || null, v: tb.v, w: saved.w || null } } as any; if (tb.kind === 'code') nav.preview({ ...base, _code: await act.testCode(saved.id) }, { from: el }); else nav.preview(base, { from: el }) }
+  return (
+    <div className="swap-in rounded-btn p-3" style={{ background: c + '14', boxShadow: `inset 0 0 0 1px ${c}33` }}>
+      <Switch label="테스터 모집" sub="STORE 로드맵 카드에 [참여하기]가 생겨요" checked={!!f.rec} onChange={v => { up({ rec: v }); vib(5) }} />
+      {f.rec && <div className="swap-in mt-2 flex items-center justify-between gap-2"><span className="text-[12.5px] font-bold text-tx2">정원</span>
+        <Select label="테스터 정원" value={String(f.cap || 0)} onChange={v => up({ cap: +v })} options={[{ value: '0', label: '제한 없음' }, ...[5, 10, 20, 50].map(n => ({ value: String(n), label: n + '명' }))]} /></div>}
+      {saved && nTesters(saved) > 0 && <div className="mt-2.5 flex items-center gap-2"><span className="flex -space-x-1.5">{Object.keys(saved.ts || {}).slice(0, 6).map(u => <Avatar key={u} uid={u} size={24} ring />)}</span><small className="text-[12px] font-bold text-tx2">테스터 {nTesters(saved)}명이 참여했어요</small></div>}
+      <div className="mt-3 border-t border-line pt-3">
+        <p className="flex items-center justify-between text-[12.5px] font-bold text-tx2"><span>테스트 빌드</span>{tb && <span className="text-tx3">v{tb.v} · {tb.kind === 'code' ? bytes(tb.size) || '코드' : '링크'} · {ago(tb.at)}</span>}</p>
+        {!saved ? <p className="mt-1.5 text-[12.5px] text-tx3">계획을 먼저 저장하면 빌드를 올릴 수 있어요.</p> : <>
+          {tb && <Btn v="soft" size="md" className="mt-2 w-full" icon={<Ic n="play" s={15} fill />} onClick={(e: any) => tryIt(e.currentTarget)}>v{tb.v} 미리 열기{tb.note ? ' · ' + tb.note : ''}</Btn>}
+          <div className="mt-2"><Seg size="sm" value={mode} onChange={setMode} options={[{ value: 'file', label: <><Ic n="file" s={13} />HTML 파일</> }, { value: 'link', label: <><Ic n="link" s={13} />사이트 주소</> }]} /></div>
+          <input value={note} onChange={e => setNote(e.target.value.slice(0, 120))} placeholder="이번 빌드에서 볼 것 (예: 진동 세기 3단계)" className={FIELD + ' mt-2 h-10 text-[14px]'} />
+          {mode === 'link' && <input value={url} onChange={e => setUrl(e.target.value.trim())} inputMode="url" autoCapitalize="off" placeholder="https://" className={FIELD + ' mt-2 h-10 text-[14px]'} />}
+          <Btn v="acc" size="md" className="mt-2 w-full" wrap="w-full" disabled={busy || (mode === 'link' && !/^https:\/\//.test(url))} icon={<Ic n="upload" s={15} />} onClick={mode === 'file' ? upFile : upLink}>{busy ? '올리는 중' : tb ? 'v' + (tb.v + 1) + ' 올리기' : '첫 빌드 올리기'}</Btn>
+        </>}
       </div>
     </div>
   )

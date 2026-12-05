@@ -1,9 +1,9 @@
 // 발견: 오늘의 앱 · 오늘의 스튜디오(알고리즘) · 곧 나와요 · 스튜디오 소식 · 크루 픽 · 새로 나온 · 인기 차트 · 더 많은 스튜디오 · 새 버전
 import { type CSSProperties } from 'react'
 import { act, useStore } from '@/lib/store'
-import { ago, catL, day, pick, rank, roadPub, studioScore, type Studio, type Work } from '@/lib/core'
+import { ago, catL, day, pick, rank, recruiting, roadPub, studioScore, type Studio, type Work } from '@/lib/core'
 import { E3Mark } from '@/brand/Wordmark'
-import { AppIcon, AppRow, Empty, GetPill, Gly, SectionHead, StudioLogo, cx, vib } from '../kit'
+import { AppIcon, AppRow, Btn, Empty, GetPill, Gly, SectionHead, StudioLogo, cx, vib } from '../kit'
 import { Ic } from '../icons'
 import { RoadCard } from '../shared/Road'
 import { NewsCard, newsOf } from '../shared/News'
@@ -16,18 +16,35 @@ export default function Discover() {
   const works = useStore(s => s.works), studios = useStore(s => s.studios), cms = useStore(s => s.cms), uid = useStore(s => s.uid)
   const nav = useNav()
   if (!works.length) return <><Head title="발견" sub={today()} /><Empty icon="sparkle" t="아직 올라온 앱이 없어요" sub="SPACE에서 첫 작품을 올리면 여기에 나와요." /></>
-  const R = rank(works)
+  const crew = works.filter(w => !w.off)
+  const R = rank(crew)
   const hero = pick(R.slice(0, 6), 1, day())[0]
-  const picks = works.filter(w => w.pick)
-  const fresh = [...works].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 8)
+  const picks = crew.filter(w => w.pick)
+  const origs = rank(crew.filter(w => w.orig))
+  const off = works.filter(w => w.off)
+  const tests = studios.flatMap(S => roadPub(S).filter(recruiting).map(x => ({ S, x }))).sort((a, b) => (b.x.tb ? 1 : 0) - (a.x.tb ? 1 : 0) || (b.x.up || b.x.at || 0) - (a.x.up || a.x.at || 0)).slice(0, 8)
+  const fresh = [...crew].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0)).slice(0, 8)
   const ups = works.filter(w => (w.ver || 1) > 1 && (w.notes || []).length).sort((a, b) => ((b.notes![0] || {}).at || 0) - ((a.notes![0] || {}).at || 0)).slice(0, 4)
-  const road = studios.flatMap(S => roadPub(S).filter(x => x.st !== 'done').map(x => ({ S, x }))).sort((a, b) => ((b.x.up || b.x.at || 0) - (a.x.up || a.x.at || 0))).slice(0, 10)
+  const road = studios.flatMap(S => roadPub(S).filter(x => x.st !== 'done' && !recruiting(x)).map(x => ({ S, x }))).sort((a, b) => ((b.x.up || b.x.at || 0) - (a.x.up || a.x.at || 0))).slice(0, 10)
   const news = newsOf(cms).slice(0, 8)
   const spot = studios.map(S => ({ S, s: studioScore(S, works, cms, uid) })).filter(x => x.s > 0).sort((a, b) => b.s - a.s).map(x => x.S)
   return (
     <>
       <Head title="발견" sub={today()} />
       {hero && <Hero w={hero} />}
+      {off.length > 0 && <section className="mt-6 px-5">{off.map(w => <Official key={w.id} w={w} />)}</section>}
+      {origs.length > 0 && (
+        <section className="mt-9">
+          <SectionHead t="E3 오리지널" sub="기획부터 공개까지 공들여 만든 작품" onMore={() => nav.list('E3 오리지널', origs)} />
+          <div className="no-bar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-1">{origs.map((w, i) => <Tile key={w.id} w={w} i={i} />)}</div>
+        </section>
+      )}
+      {tests.length > 0 && (
+        <section className="mt-9">
+          <SectionHead t="테스터 모집 중" sub="나오기 전에 먼저 해 보고 의견을 보내요" />
+          <div className="no-bar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5 pb-2">{tests.map(({ S, x }, i) => <RoadCard key={S.id + x.id} S={S} x={x} i={i} showStudio compact />)}</div>
+        </section>
+      )}
       {spot[0] && <section className="mt-9"><SectionHead t="오늘의 스튜디오" sub="활동 · 반응을 보고 매일 새로 골라요" /><Spotlight S={spot[0]} /></section>}
       {road.length > 0 && (
         <section className="mt-9">
@@ -66,7 +83,7 @@ export default function Discover() {
           <SectionHead t="새 버전이 나왔어요" />
           <div className="flex flex-col gap-2 px-5">
             {ups.map((w, i) => (
-              <button key={w.id} type="button" onClick={() => nav.openApp(w)} className="card rise press-soft flex items-center gap-3 rounded-card p-3 text-left" style={{ '--d': i * 40 + 'ms' } as CSSProperties}>
+              <button key={w.id} type="button" onClick={e => nav.openApp(w, { from: e.currentTarget })} className="card rise press-soft flex items-center gap-3 rounded-card p-3 text-left" style={{ '--d': i * 40 + 'ms' } as CSSProperties}>
                 <AppIcon w={w} size={46} />
                 <span className="min-w-0 flex-1"><b className="block truncate text-[15px] font-bold text-tx">{w.title} <em className="ml-1 rounded-tag bg-accsoft px-1.5 py-0.5 text-[11px] font-black not-italic text-acctx">v{w.ver}</em></b><span className="block truncate text-[13px] text-tx2">{w.notes![0].t}</span></span>
                 <span className="shrink-0 text-[12px] text-tx3">{ago(w.notes![0].at)}</span>
@@ -80,6 +97,23 @@ export default function Discover() {
   )
 }
 
+/** 공식 앱 (저장소 기반 · 하위 문서 칩) */
+function Official({ w }: { w: Work }) {
+  const nav = useNav()
+  const C = (w.cover && w.cover.c) || ['#F99E1A', '#1B1F2E']
+  return (
+    <div role="button" tabIndex={0} onClick={e => nav.openApp(w, { from: e.currentTarget })} className="rise press-soft rim relative cursor-pointer overflow-hidden rounded-card p-3.5" style={{ background: `linear-gradient(120deg, ${C[1]}, color-mix(in oklab, ${C[1]} 70%, ${C[0]}))` }}>
+      <span aria-hidden className="absolute -right-10 -top-14 size-40 rounded-[40px] opacity-40 blur-2xl" style={{ background: C[0] }} />
+      <div className="relative flex items-center gap-3">
+        <span data-hero-ic={w.id} className="inline-grid rounded-[12px]"><AppIcon w={w} size={50} /></span>
+        <span className="min-w-0 flex-1"><small className="text-[11px] font-black tracking-[0.1em] text-white/60">공식 앱 · {w.repo}</small><b className="block truncate text-[17px] font-black text-white">{w.title}</b></span>
+        <GetPill w={w} onRun={nav.run} className="!bg-white !text-[#1B1F2E]" from={() => document.querySelector<HTMLElement>('[data-hero-ic="' + w.id + '"]')} />
+      </div>
+      {(w.subs || []).length > 0 && <div className="relative mt-3 flex gap-1.5">{w.subs!.map(x => <span key={x.id} className={cx('flex h-7 items-center gap-1 rounded-[8px] px-2 text-[11.5px] font-bold', x.old ? 'bg-white/8 text-white/55' : 'bg-white/15 text-white')}><Ic n={x.ic || 'file'} s={12} />{x.t}</span>)}</div>}
+    </div>
+  )
+}
+
 /** 오늘의 앱 (앱스토어 투데이 카드처럼: 큰 그림 + 아래 색 띠) */
 function Hero({ w }: { w: Work }) {
   const nav = useNav()
@@ -88,7 +122,7 @@ function Hero({ w }: { w: Work }) {
   const C = (w.cover && w.cover.c) || ['#5BAFF9', '#0A1F44']
   return (
     <div className="rise px-5" style={{ '--d': '60ms' } as CSSProperties}>
-      <div role="button" tabIndex={0} onClick={() => nav.openApp(w)} onKeyDown={e => e.key === 'Enter' && nav.openApp(w)} className="press-soft rim relative h-[440px] cursor-pointer overflow-hidden rounded-hero shadow-[0_30px_60px_-30px_rgba(0,0,0,.7)]" style={{ background: `linear-gradient(170deg, ${C[0]} -20%, ${C[1]} 70%)` }}>
+      <div role="button" tabIndex={0} onClick={e => nav.openApp(w, { from: e.currentTarget })} onKeyDown={e => e.key === 'Enter' && nav.openApp(w, { from: e.currentTarget })} className="press-soft rim relative h-[440px] cursor-pointer overflow-hidden rounded-hero shadow-[0_30px_60px_-30px_rgba(0,0,0,.7)]" style={{ background: `linear-gradient(170deg, ${C[0]} -20%, ${C[1]} 70%)` }}>
         <span aria-hidden className="absolute -right-24 -top-28 size-[360px] rounded-full opacity-80 blur-[2px]" style={{ background: `radial-gradient(circle at 40% 40%, ${C[0]}, transparent 70%)` }} />
         <span aria-hidden className="absolute inset-x-0 top-[44%] h-40 bg-[radial-gradient(60%_60%_at_50%_50%,rgba(255,255,255,.18),transparent)]" />
         <span aria-hidden className="hero-gly absolute right-7 top-[118px] text-[120px] text-white drop-shadow-[0_20px_30px_rgba(0,0,0,.35)]"><Gly e={w.cover && w.cover.e} /></span>
@@ -98,9 +132,9 @@ function Hero({ w }: { w: Work }) {
           <p className="mt-2 line-clamp-2 text-[14px] font-medium leading-snug text-white/80">{(w.desc || '').split('\n')[0]}</p>
         </div>
         <div className="absolute inset-x-0 bottom-0 flex items-center gap-3 px-4 py-3.5 backdrop-blur-xl" style={{ background: `color-mix(in oklab, ${C[1]} 78%, black)` }}>
-          <AppIcon w={w} size={50} />
+          <span data-hero-ic={w.id} className="inline-grid rounded-[12px]"><AppIcon w={w} size={50} /></span>
           <span className="min-w-0 flex-1 text-left"><b className="block truncate text-[16px] font-extrabold text-white">{w.title}</b><span className="block truncate text-[12.5px] text-white/70">{S ? S.name : ''} · {catL(w.cat)}</span></span>
-          <GetPill w={w} onRun={nav.run} className="!bg-white/20 !text-white backdrop-blur" />
+          <GetPill w={w} onRun={nav.run} className="!bg-white/20 !text-white backdrop-blur" from={() => document.querySelector<HTMLElement>('[data-hero-ic="' + w.id + '"]')} />
         </div>
       </div>
     </div>
@@ -129,8 +163,9 @@ export function Spotlight({ S }: { S: Studio }) {
         {W.length > 0 && <div className="relative mt-4 flex gap-2.5">{W.map(w => (
           <button key={w.id} type="button" onClick={() => nav.openApp(w)} className="press flex w-[62px] flex-col items-center gap-1.5"><AppIcon w={w} size={58} /><span className="w-full truncate text-center text-[11.5px] font-semibold text-white/80">{w.title}</span></button>))}</div>}
         <div className="relative mt-4 grid grid-cols-2 gap-2">
-          <button type="button" onClick={() => { act.follow(S); vib(8) }} className={cx('btn md', fol ? 'bg-white/15 text-white' : 'btn-white')}>{fol ? <><Ic n="check" s={16} w={2.6} />팔로잉</> : <><Ic n="plus" s={16} w={2.6} />팔로우</>}</button>
-          <button type="button" onClick={() => nav.openDev(S)} className="btn md bg-white/12 text-white ring-1 ring-white/20">스튜디오 보기<Ic n="chevR" s={16} w={2.4} /></button>
+          {S.off ? <Btn v="white" size="md" className="w-full" icon={<Ic n="play" s={15} fill />} onClick={(e: any) => { const w = works.find(x => x.studio === S.id); if (w) nav.run(w, { from: e.currentTarget }) }}>DKO 열기</Btn>
+            : <Btn v={fol ? 'glass' : 'white'} size="md" className={cx('w-full', fol && '!text-white')} icon={<Ic n={fol ? 'check' : 'plus'} s={16} w={2.6} />} onClick={() => { act.follow(S); vib(8) }}><span key={fol ? 1 : 0} className="act-swap">{fol ? '팔로잉' : '팔로우'}</span></Btn>}
+          <Btn v="glass" size="md" className="w-full text-white" onClick={(e: any) => nav.openDev(S, { from: e.currentTarget.closest('.rim') })}>스튜디오 보기<Ic n="chevR" s={16} w={2.4} /></Btn>
         </div>
       </div>
     </div>
@@ -141,7 +176,7 @@ function MiniStudio({ S, i }: { S: Studio; i: number }) {
   const nav = useNav(), works = useStore(s => s.works)
   const C = S.col || ['#5BAFF9', '#0A1F44']
   return (
-    <button type="button" onClick={() => nav.openDev(S)} className="rise press-soft rim relative w-[220px] shrink-0 snap-start overflow-hidden rounded-card p-4 text-left" style={{ background: `linear-gradient(150deg, ${C[1]}, color-mix(in oklab, ${C[1]} 45%, black))`, '--d': i * 40 + 'ms' } as CSSProperties}>
+    <button type="button" onClick={e => nav.openDev(S, { from: e.currentTarget })} className="rise press-soft rim relative w-[220px] shrink-0 snap-start overflow-hidden rounded-card p-4 text-left" style={{ background: `linear-gradient(150deg, ${C[1]}, color-mix(in oklab, ${C[1]} 45%, black))`, '--d': i * 40 + 'ms' } as CSSProperties}>
       <span aria-hidden className="absolute -right-10 -top-12 size-32 rounded-full opacity-50 blur-xl" style={{ background: C[0] }} />
       <StudioLogo S={S} size={44} />
       <b className="relative mt-3 block truncate text-[16px] font-black text-white">{S.name}</b>
@@ -154,7 +189,7 @@ function Tile({ w, i }: { w: Work; i: number }) {
   const nav = useNav()
   const C = (w.cover && w.cover.c) || ['#5BAFF9', '#0A1F44']
   return (
-    <button type="button" onClick={() => nav.openApp(w)} className="rise press-soft w-[150px] shrink-0 snap-start text-left" style={{ '--d': i * 40 + 'ms' } as CSSProperties}>
+    <button type="button" onClick={e => nav.openApp(w, { from: e.currentTarget.firstElementChild as HTMLElement })} className="rise press-soft w-[150px] shrink-0 snap-start text-left" style={{ '--d': i * 40 + 'ms' } as CSSProperties}>
       <span className="rim relative block h-[150px] overflow-hidden rounded-card" style={{ background: C[1] }}>
         <span className="absolute -left-8 -top-10 size-40 rounded-full" style={{ background: C[0] }} />
         <span className="absolute inset-0 grid place-items-center text-[60px] text-white drop-shadow-[0_8px_14px_rgba(0,0,0,.3)]"><Gly e={w.cover && w.cover.e} /></span>

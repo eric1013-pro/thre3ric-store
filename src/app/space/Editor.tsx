@@ -1,13 +1,13 @@
 // 작품 올리기 · 고치기
 //  ① 올리기: HTML 파일(끌어다 놓기 · 고르기) / 코드 붙여넣기 / 사이트 연결 — 파일을 읽으면 제목 · 설명을 알아서 채우고, 열리지 않을 위험(따로 있는 파일 참조)을 미리 알려 줘요
-//  ② 꾸미기: 아이콘(그림 · 이모지 · 사진 편집) · 두 가지 색 · 스크린샷
-//  ③ 소개: 이름 · 설명 · 분류 · 태그 · 가격 · 리믹스
+//  ② 꾸미기: 아이콘(직접 그린 그림 · 사진 편집) · 두 가지 색(사진에서 자동으로 뽑아 제안) · 스크린샷
+//  ③ 소개: 이름 · 설명 · 분류 · 태그 · 가격(트릭 코인) · 오리지널 · 리믹스
 //  ④ 공개: 확인 목록 · 미리 실행 · (고칠 땐) 업데이트 노트 · 밀어서 공개
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { act, bytesOf, space, ST_MAX, toast, useStore, type Draft } from '@/lib/store'
-import { ST_CAT, bytes, catL, type Work } from '@/lib/core'
-import { GLY } from '@/lib/sandbox'
-import { AppIcon, FIELD, Gly, SheetHead, SlideConfirm, StudioLogo, Switch, cx, pickFile, vib } from '../kit'
+import { ST_CAT, bytes, catL, price, type Work } from '@/lib/core'
+import { GLY_KEYS } from '@/lib/sandbox'
+import { AppIcon, Btn, Coin, FIELD, Gly, SheetHead, SlideConfirm, StudioLogo, Switch, cx, pickFile, vib } from '../kit'
 import { Ic } from '../icons'
 import { Morph, useMorph, useMorphClose } from '../morph'
 import { editPhoto } from '../PhotoEditor'
@@ -17,8 +17,7 @@ import { useCur } from './common'
 
 const STEPS = ['올리기', '꾸미기', '소개', '공개']
 const PAL: [string, string][] = [['#EC4899', '#1F2937'], ['#22D3EE', '#164E63'], ['#5BAFF9', '#0A1F44'], ['#B9DEFF', '#1579E6'], ['#FF8A3D', '#3A1206'], ['#9B6BFF', '#2E1065'], ['#34D399', '#064E3B'], ['#FFC233', '#78350F'], ['#F1F5F9', '#334155'], ['#64748B', '#121212']]
-const EMOJI = ['🎯', '🏎️', '🧠', '🎲', '🃏', '🎤', '📚', '🧭', '🛸', '👾', '🐱', '🍀', '🌊', '❄️', '🍩', '⚔️']
-const PRICES = [0, 50, 100, 300, 500, 1000]
+const PRICES = [0, 5, 10, 30, 50, 100]
 const SAMPLE = `<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><title>10초 탭 챌린지</title><style>
 body{margin:0;height:100vh;display:grid;place-items:center;background:radial-gradient(circle at 50% 30%,#334155,#121212);color:#F1F5F9;font:700 18px system-ui;touch-action:manipulation;overflow:hidden}
 #b{width:150px;height:150px;border-radius:40px;border:0;background:linear-gradient(160deg,#F472B6,#BE185D);color:#fff;font:900 46px system-ui;box-shadow:0 10px 0 #831843,0 20px 40px #0008;transition:transform .08s}
@@ -47,7 +46,7 @@ export default function Editor({ id, step: step0 }: { id?: string; step?: number
   const { S } = useCur()
   const old = id ? works.find(w => w.id === id) : undefined
   const [d, setD] = useState<Draft>(() => {
-    if (old) return { studio: old.studio, title: old.title, desc: old.desc || '', cat: old.cat || 'game', tags: old.tags || [], kind: old.kind, url: old.url || '', code: null, cover: { e: (old.cover && old.cover.e) || '🎮', c: ((old.cover && old.cover.c) || PAL[0]) as [string, string], img: (old.cover && old.cover.img) || null }, price: +(old.price || 0), remix: old.remix !== false, shots: old.shots || [], note: '' }
+    if (old) return { studio: old.studio, title: old.title, desc: old.desc || '', cat: old.cat || 'game', tags: old.tags || [], kind: old.kind, url: old.url || '', code: null, cover: { e: (old.cover && old.cover.e) || '🎮', c: ((old.cover && old.cover.c) || PAL[0]) as [string, string], img: (old.cover && old.cover.img) || null }, price: price(old), remix: old.remix !== false, shots: old.shots || [], note: '', orig: !!old.orig, og: old.og || null }
     try { const x = JSON.parse(localStorage.getItem(DKEY) || 'null'); if (x && S && x.studio === S.id) return { ...blank(S.id), ...x } } catch { }
     return blank(S ? S.id : '')
   })
@@ -82,7 +81,7 @@ export default function Editor({ id, step: step0 }: { id?: string; step?: number
             <span className="min-w-0 flex-1"><small className="flex items-center gap-1 text-[11.5px] font-bold text-white/60"><StudioLogo S={S} size={16} />{S.name} · {catL(d.cat)}</small>
               <b className="block truncate text-[20px] font-black text-white">{d.title || '이름 없는 작품'}</b>
               <span className="line-clamp-1 text-[12.5px] text-white/65">{d.desc.split('\n')[0] || '소개 한 줄이 여기 보여요'}</span></span>
-            <span className="shrink-0 rounded-ctl bg-white px-3 py-1.5 text-[12.5px] font-extrabold text-[#121212]">{d.price ? d.price + ' D-ot' : '받기'}</span>
+            <span className="flex shrink-0 items-center gap-1 rounded-ctl bg-white px-3 py-1.5 text-[12.5px] font-extrabold text-[#121212]">{d.price ? <><Coin size={13} />{d.price}</> : '받기'}</span>
           </div>
         </div>
         <Stepper step={step} setStep={setStep} done={[checks[0][1], checks[1][1], checks[2][1] && checks[3][1], false]} />
@@ -102,7 +101,7 @@ export default function Editor({ id, step: step0 }: { id?: string; step?: number
                 </button>))}</div>
             </Card>
             <Card t="미리 실행해 보기" sub="크루가 열었을 때와 똑같은 상자에서 돌아가요 · 실행 수에는 안 들어가요">
-              <button type="button" onClick={preview} disabled={!okSrc} className="btn btn-glass w-full"><Ic n="play" s={17} fill />미리 실행</button>
+              <Btn v="navy" className="w-full" disabled={!okSrc} icon={<Ic n="play" s={17} fill />} onClick={preview}>미리 실행</Btn>
             </Card>
             {id && <Card t="업데이트 노트" sub="적으면 버전이 올라가고 STORE '새로운 소식'에 나와요 (안 적으면 조용히 고쳐요)">
               <input value={d.note || ''} onChange={e => up({ note: e.target.value.slice(0, 200) })} placeholder={'v' + ((+(old?.ver || 1)) + 1) + ' · 예: 새 스테이지 3개 추가'} className={FIELD + ' h-12 text-[15.5px]'} />
@@ -114,7 +113,7 @@ export default function Editor({ id, step: step0 }: { id?: string; step?: number
       </div>
 
       {step < 3 && <div className="sticky bottom-0 z-10 mt-6 flex gap-2.5 bg-gradient-to-t from-bg via-bg/95 to-transparent px-5 pb-[calc(var(--sab)+14px)] pt-6">
-        {step > 0 && <button type="button" onClick={() => setStep(step - 1)} className="btn btn-glass">이전</button>}
+        {step > 0 && <Btn v="navy" onClick={() => setStep(step - 1)}>이전</Btn>}
         <button type="button" onClick={() => setStep(step + 1)} className="btn btn-acc flex-1">다음 · {STEPS[step + 1]}<Ic n="chevR" s={17} w={2.4} /></button>
       </div>}
       {step === 3 && <div className="h-[calc(var(--sab)+60px)]" />}
@@ -242,7 +241,7 @@ function FileCard({ name, size, pct, info, onPreview, onCode }: { name: string; 
     <div className="card swap-in rounded-card p-3.5">
       <div className="flex items-center gap-3"><span className="grid size-11 place-items-center rounded-btn bg-accsoft text-acctx"><Ic n="file" s={22} /></span>
         <span className="min-w-0 flex-1"><b className="block truncate text-[15px] font-bold text-tx">{name}</b><small className="text-[12px] tabular-nums text-tx2">{info.lines}줄 · {bytes(size) || '0KB'}{info.title ? ' · "' + info.title + '"' : ''}</small></span></div>
-      <span className="mt-3 block h-1.5 overflow-hidden rounded-full bg-fill"><span className="block h-full rounded-full transition-[width] duration-500" style={{ width: Math.max(pct, size ? 2 : 0) + '%', background: pct > 90 ? '#FB7185' : 'linear-gradient(90deg, var(--c-acc), var(--c-cy))' }} /></span>
+      <span className="mt-3 block h-1.5 overflow-hidden rounded-[3px] bg-fill"><span className="block h-full rounded-[3px] transition-[width] duration-500" style={{ width: Math.max(pct, size ? 2 : 0) + '%', background: pct > 90 ? '#FB7185' : 'linear-gradient(90deg, var(--c-acc), var(--c-cy))' }} /></span>
       <small className="mt-1 block text-right text-[11px] font-bold text-tx3">{bytes(size)} / 15MB</small>
       <div className="mt-1 flex flex-col gap-1.5">{rows.map(([ok, t], i) => <p key={i} className="flex items-start gap-2 text-[12.5px] leading-snug text-tx2"><Ic n={ok ? 'check' : 'info'} s={14} w={2.4} className={cx('mt-px shrink-0', ok ? 'text-ok' : 'text-warn')} />{t}</p>)}</div>
       <div className="mt-3 grid grid-cols-2 gap-2"><button type="button" onClick={onPreview} className="btn md btn-soft"><Ic n="play" s={15} fill />미리 실행</button>{onCode ? <button type="button" onClick={onCode} className="btn md btn-fill"><Ic n="code" s={15} />코드 보기</button> : <span />}</div>
@@ -253,24 +252,32 @@ function FileCard({ name, size, pct, info, onPreview, onCode }: { name: string; 
 /* ── ② 꾸미기 ── */
 const shrink = (f: File, max: number, q = 0.82) => new Promise<string>((res, rej) => { const img = new Image(); img.onload = () => { const k = Math.min(1, max / Math.max(img.width, img.height)); const c = document.createElement('canvas'); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(img.src); res(c.toDataURL('image/jpeg', q)) }; img.onerror = rej; img.src = URL.createObjectURL(f) })
 function StepLook({ d, up }: { d: Draft; up: (p: Partial<Draft>) => void }) {
-  const [tab, setTab] = useState<'gly' | 'emo'>(GLY[d.cover.e as keyof typeof GLY] || !d.cover.e ? 'gly' : 'emo')
+  const [sug, setSug] = useState<[string, string][]>([])
   const setCover = (p: Partial<Draft['cover']>) => up({ cover: { ...d.cover, ...p } })
-  const iconPhoto = async () => { const [f] = await pickFile('image/*'); if (!f) return; const r = await editPhoto(f, { aspect: 1, max: 256, title: '아이콘 사진', text: false }); if (r) setCover({ img: r.url }) }
-  const addShots = async () => { const F = (await pickFile('image/*', true)).slice(0, 4 - d.shots.length); if (!F.length) return; if (F.length === 1) { const r = await editPhoto(F[0], { max: 720, title: '스크린샷' }); if (r && r.url.length < 260000) up({ shots: [...d.shots, r.url].slice(0, 4) }); return } const L = await Promise.all(F.map(f => shrink(f, 720, 0.72).catch(() => ''))); up({ shots: [...d.shots, ...L.filter(x => x && x.length < 260000)].slice(0, 4) }) }
+  // 사진에서 대표 색 두 개를 뽑아 표지 색으로 먼저 제안해요 (아직 기본 색이면 바로 입혀요)
+  const suggest = async (url: string) => { const L = await pickColors(url).catch(() => []); if (!L.length) return; setSug(L); const isDef = d.cover.c[0] === PAL[0][0] && d.cover.c[1] === PAL[0][1]; if (isDef) setCover({ c: L[0] }) }
+  const iconPhoto = async () => { const [f] = await pickFile('image/*'); if (!f) return; const r = await editPhoto(f, { aspect: 1, max: 256, title: '아이콘 사진', text: false }); if (r) { setCover({ img: r.url }); suggest(r.url) } }
+  const addShots = async () => { const F = (await pickFile('image/*', true)).slice(0, 4 - d.shots.length); if (!F.length) return; if (F.length === 1) { const r = await editPhoto(F[0], { max: 720, title: '스크린샷' }); if (r && r.url.length < 260000) { up({ shots: [...d.shots, r.url].slice(0, 4) }); if (!d.cover.img) suggest(r.url) } return } const L = await Promise.all(F.map(f => shrink(f, 720, 0.72).catch(() => ''))); const ok = L.filter(x => x && x.length < 260000); up({ shots: [...d.shots, ...ok].slice(0, 4) }); if (ok[0] && !d.cover.img) suggest(ok[0]) }
+  const keys = [...(d.cover.e && !GLY_KEYS.includes(d.cover.e) ? [d.cover.e] : []), ...GLY_KEYS]
   return (
     <div className="flex flex-col gap-4">
-      <Card t="아이콘 그림" right={<div className="flex rounded-ctl bg-fill p-0.5 text-[12.5px] font-bold">{([['gly', '그림'], ['emo', '이모지']] as const).map(([k, t]) => <button key={k} type="button" onClick={() => setTab(k)} className={cx('rounded-[9px] px-3 py-1.5 transition-colors', tab === k ? 'btn-acc text-white' : 'text-tx2')}>{t}</button>)}</div>}>
-        <div className="grid grid-cols-7 gap-1.5">{(tab === 'gly' ? Object.keys(GLY).filter((k, i, a) => a.indexOf(k) === i && !k.includes('️') || k === '⚡') : EMOJI).slice(0, 21).map(e => (
-          <button key={e} type="button" aria-label={e} onClick={() => setCover({ e, img: null })} className={cx('press grid aspect-square place-items-center rounded-ctl text-[22px] transition-colors', d.cover.e === e && !d.cover.img ? 'bg-accsoft ring-2 ring-acctx' : 'bg-fill')}><Gly e={e} /></button>))}</div>
+      <Card t="아이콘 그림" sub="직접 그린 그림 중에서 골라요 · 사진도 돼요">
+        <div className="grid grid-cols-7 gap-1.5">{keys.map((e, i) => (
+          <button key={e} type="button" aria-label={'그림 ' + (i + 1)} onClick={() => { setCover({ e, img: null }); vib(4) }} className={cx('press gly-cell grid aspect-square place-items-center rounded-ctl text-[22px] transition-colors duration-200', d.cover.e === e && !d.cover.img ? 'bg-acc text-white' : 'bg-fill text-tx')} style={{ ['--d' as string]: Math.min(i, 30) * 12 + 'ms' }}><Gly e={e} /></button>))}</div>
         <div className="mt-3 flex gap-2">
-          <button type="button" onClick={iconPhoto} className="btn md btn-fill flex-1"><Ic n="camera" s={16} />사진으로 아이콘 (편집)</button>
-          {d.cover.img && <button type="button" onClick={() => setCover({ img: null })} className="btn md btn-fill text-bad"><Ic n="x" s={15} />빼기</button>}
+          <Btn v="fill" size="md" className="flex-1" icon={<Ic n="camera" s={16} />} onClick={iconPhoto}>사진으로 아이콘 (편집)</Btn>
+          {d.cover.img && <Btn v="fill" size="md" className="!text-bad" icon={<Ic n="x" s={15} />} onClick={() => setCover({ img: null })}>빼기</Btn>}
         </div>
       </Card>
+      {sug.length > 0 && <div className="swap-in card flex items-center gap-3 rounded-card p-3.5">
+        <span className="grid size-9 shrink-0 place-items-center rounded-[10px] bg-accsoft text-acctx"><Ic n="palette" s={18} /></span>
+        <span className="min-w-0 flex-1"><b className="block text-[14px] font-extrabold text-tx">사진에서 뽑은 색</b><small className="text-[12px] text-tx2">눌러서 표지 색으로 써요</small></span>
+        {sug.map((c, i) => { const on = c[0] === d.cover.c[0] && c[1] === d.cover.c[1]; return <button key={i} type="button" aria-label={'뽑은 색 ' + (i + 1)} onClick={() => { setCover({ c }); vib(5) }} className={cx('press ed-pop relative size-11 overflow-hidden rounded-[12px]', on && 'ring-2 ring-tx ring-offset-2 ring-offset-bg')} style={{ background: c[1], animationDelay: i * 60 + 'ms' }}><span className="absolute -left-1/4 -top-1/2 h-[110%] w-[120%] rounded-[40%]" style={{ background: c[0] }} /></button> })}
+      </div>}
       <Card t="색" sub="위는 밝은 빛, 아래는 바탕이에요">
         <div className="grid grid-cols-5 gap-2">{PAL.map(c => { const on = c[0] === d.cover.c[0] && c[1] === d.cover.c[1]; return (
           <button key={c.join()} type="button" aria-label={'색 ' + c.join(' ')} onClick={() => setCover({ c })} className={cx('press relative aspect-square overflow-hidden rounded-btn', on && 'ring-2 ring-tx ring-offset-2 ring-offset-bg')} style={{ background: c[1] }}>
-            <span className="absolute -left-1/4 -top-1/2 h-[110%] w-[120%] rounded-full" style={{ background: c[0] }} />{on && <Ic n="check" s={16} w={3} className="ed-pop absolute inset-0 m-auto text-white drop-shadow" />}
+            <span className="absolute -left-1/4 -top-1/2 h-[110%] w-[120%] rounded-[40%]" style={{ background: c[0] }} />{on && <Ic n="check" s={16} w={3} className="ed-pop absolute inset-0 m-auto text-white drop-shadow" />}
           </button>) })}</div>
         <div className="mt-3 flex items-center gap-4 text-[13px] font-semibold text-tx2">{([0, 1] as const).map(i => <label key={i} className="flex items-center gap-2">{i ? '바탕' : '빛'}<input type="color" value={d.cover.c[i]} onChange={e => { const c = [...d.cover.c] as [string, string]; c[i] = e.target.value; setCover({ c }) }} className="h-8 w-10 cursor-pointer rounded-ctl border-0 bg-transparent p-0" /></label>)}</div>
       </Card>
@@ -299,9 +306,18 @@ function StepInfo({ d, up }: { d: Draft; up: (p: Partial<Draft>) => void }) {
         <div className="flex flex-wrap gap-1.5">{d.tags.map(t => <button key={t} type="button" onClick={() => up({ tags: d.tags.filter(x => x !== t) })} className="ed-pop press flex h-8 items-center gap-1 rounded-ctl bg-accsoft px-2.5 text-[13px] font-bold text-acctx">#{t}<Ic n="x" s={12} /></button>)}</div>
         {d.tags.length < 6 && <form onSubmit={e => { e.preventDefault(); addTag() }} className="mt-2 flex gap-2"><input value={tag} onChange={e => setTag(e.target.value)} placeholder="#레이싱" enterKeyHint="done" className={FIELD + ' h-11 text-[15px]'} /><button type="submit" className="btn md btn-fill">추가</button></form>}
       </Card>
-      <Card t="가격" sub="D-ot은 DKO 안의 가상 화폐예요. 실제 결제는 없어요.">
-        <div className="grid grid-cols-3 gap-2">{PRICES.map(p => <button key={p} type="button" onClick={() => up({ price: p })} className={cx('btn md', d.price === p ? 'btn-acc' : 'btn-fill')}>{p ? p + ' D-ot' : '무료'}</button>)}</div>
-        <label className="mt-3 flex items-center gap-2 text-[13px] font-semibold text-tx2">직접 적기<input type="number" inputMode="numeric" min={0} max={5000} value={d.price || ''} onChange={e => up({ price: Math.max(0, Math.min(5000, Math.round(+e.target.value || 0))) })} placeholder="0" className={FIELD + ' h-10 !w-28 px-3 text-[15px] font-bold'} />D-ot</label>
+      <Card t="가격" sub="THRE3RIC 트릭 코인(TC) · THRE3RIC 작품 어디서나 쓰는 코인이에요">
+        <div className="grid grid-cols-3 gap-2">{PRICES.map(p => <button key={p} type="button" onClick={() => { up({ price: p }); vib(4) }} className={cx('btn md transition-colors duration-200', d.price === p ? 'btn-acc' : 'btn-fill')}>{p ? <><Coin size={15} />{p}</> : '무료'}</button>)}</div>
+        <label className="mt-3 flex items-center gap-2 text-[13px] font-semibold text-tx2">직접 적기<input type="number" inputMode="numeric" min={0} max={500} value={d.price || ''} onChange={e => up({ price: Math.max(0, Math.min(500, Math.round(+e.target.value || 0))) })} placeholder="0" className={FIELD + ' h-10 !w-28 px-3 text-[15px] font-bold'} />TC</label>
+        <p className="mt-2 text-[12px] leading-relaxed text-tx3">게임 안에서 아이템을 팔 때도 같은 코인을 써요: <code className="rounded-[5px] bg-fill px-1 text-[11.5px] text-tx2">parent.postMessage(&#123; t3pay: &#123; id, n: 5, item: '부스터' &#125; &#125;, '*')</code></p>
+      </Card>
+      <Card t="오리지널" sub="기획부터 공개까지 공들여 만든 작품에 붙여요">
+        <Switch label="오리지널 작품이에요 · 아이콘에 금빛 띠가 붙어요" checked={!!d.orig} onChange={v => { up({ orig: v, og: d.og || { since: '', note: '' } }); if (v) vib([6, 24, 8]) }} />
+        {d.orig && <div className="swap-in mt-3 flex flex-col gap-2.5">
+          <div className="flex items-center gap-3"><span className="relative grid place-items-center"><AppIcon w={{ cover: d.cover, orig: true } as Work} size={56} /></span><p className="text-[12.5px] leading-relaxed text-tx2">STORE에서 이렇게 보여요. 앱 화면에는 '제작 이야기' 카드가 나와요.</p></div>
+          <label className="flex items-center gap-2 text-[13px] font-semibold text-tx2">기획 시작<input type="month" value={(d.og && d.og.since) || ''} onChange={e => up({ og: { ...(d.og || {}), since: e.target.value } })} className={FIELD + ' h-10 !w-40 px-3 text-[14.5px]'} /></label>
+          <textarea value={(d.og && d.og.note) || ''} onChange={e => up({ og: { ...(d.og || {}), note: e.target.value.slice(0, 400) } })} rows={3} placeholder="어떻게 시작했고, 무엇을 공들였나요? (제작 이야기)" className={FIELD + ' resize-none p-3.5 text-[14.5px] leading-relaxed'} />
+        </div>}
       </Card>
       <Card t="리믹스 허용"><Switch label="다른 크루가 이 작품을 바탕으로 새로 만들 수 있어요" checked={d.remix} onChange={v => up({ remix: v })} /></Card>
     </div>
@@ -321,11 +337,35 @@ function Done({ id, edit, title }: { id: string; edit: boolean; title: string })
         <p className="rise mt-2 text-[15px] leading-relaxed text-tx2" style={{ '--d': '280ms' } as CSSProperties}>"{title}"이(가) E3 STORE에 {edit ? '새 모습으로 바뀌었어요' : '올라갔어요'}.<br />크루가 바로 열 수 있어요.</p>
         <div className="rise mt-7 flex w-full flex-col gap-2.5" style={{ '--d': '360ms' } as CSSProperties}>
           {w && <button type="button" onClick={() => { nav.pop(); setTimeout(() => nav.openApp(w), 350) }} className="btn btn-acc"><Ic n="bag" s={17} />STORE에서 보기</button>}
-          <button type="button" onClick={() => { nav.pop(); setTimeout(() => nav.push({ k: 'news' }), 350) }} className="btn btn-glass"><Ic n="camera" s={17} />소식으로 알리기</button>
-          <button type="button" onClick={() => { nav.pop(); nav.setSTab('road') }} className="btn btn-glass"><Ic n="road" s={17} />다음 계획을 로드맵에</button>
+          <Btn v="navy" className="w-full" icon={<Ic n="camera" s={17} />} onClick={() => { nav.pop(); setTimeout(() => nav.push({ k: 'news' }), 350) }}>소식으로 알리기</Btn>
+          <Btn v="navy" className="w-full" icon={<Ic n="road" s={17} />} onClick={() => { nav.pop(); nav.setSTab('road') }}>다음 계획을 로드맵에</Btn>
           <button type="button" onClick={() => nav.pop()} className="btn btn-fill">닫기</button>
         </div>
       </div>
     </div>
   )
+}
+
+/** 사진의 대표 색: 작게 줄여서 색 묶음으로 세고, 가장 또렷한 색(빛) + 그 색으로 만든 어두운 바탕 두 쌍을 골라요 */
+function pickColors(url: string): Promise<[string, string][]> {
+  return new Promise((res, rej) => {
+    const img = new Image(); img.crossOrigin = 'anonymous'
+    img.onload = () => {
+      const N = 40, c = document.createElement('canvas'); c.width = N; c.height = N
+      const g = c.getContext('2d', { willReadFrequently: true }); if (!g) return rej()
+      g.drawImage(img, 0, 0, N, N); const D = g.getImageData(0, 0, N, N).data
+      const B = new Map<number, { n: number; r: number; g: number; b: number }>()
+      for (let i = 0; i < D.length; i += 4) { if (D[i + 3] < 128) continue; const k = (D[i] >> 4) << 8 | (D[i + 1] >> 4) << 4 | (D[i + 2] >> 4); const o = B.get(k) || { n: 0, r: 0, g: 0, b: 0 }; o.n++; o.r += D[i]; o.g += D[i + 1]; o.b += D[i + 2]; B.set(k, o) }
+      const L = [...B.values()].map(o => { const r = o.r / o.n, gg = o.g / o.n, b = o.b / o.n; const mx = Math.max(r, gg, b), mn = Math.min(r, gg, b); const sat = mx ? (mx - mn) / mx : 0, v = mx / 255; return { r, g: gg, b, n: o.n, sat, v, score: o.n * (0.25 + sat) * (v > 0.25 ? 1 : 0.2) } }).sort((a, b) => b.score - a.score)
+      if (!L.length) return res([])
+      const hex = (r: number, g: number, b: number) => '#' + [r, g, b].map(x => Math.max(0, Math.min(255, Math.round(x))).toString(16).padStart(2, '0')).join('').toUpperCase()
+      const lift = (o: any) => { const k = o.v < 0.55 ? 0.55 / Math.max(0.05, o.v) : 1; return hex(o.r * k, o.g * k, o.b * k) }
+      const dark = (o: any) => { const k = 0.22 / Math.max(0.05, o.v); return hex(o.r * k + 4, o.g * k + 6, o.b * k + 14) }
+      const far = (a: any, b: any) => Math.abs(a.r - b.r) + Math.abs(a.g - b.g) + Math.abs(a.b - b.b) > 90
+      const a = L[0], b = L.find(x => far(x, a)) || L[1] || a
+      const byCount = [...L].sort((x, y) => y.n - x.n)[0]
+      res([[lift(a), dark(byCount === a ? b : byCount)], [lift(b), dark(a)]])
+    }
+    img.onerror = rej; img.src = url
+  })
 }

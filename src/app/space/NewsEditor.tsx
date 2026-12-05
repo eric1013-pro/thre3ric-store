@@ -2,7 +2,7 @@
 import { useRef, useState } from 'react'
 import { space, useStore } from '@/lib/store'
 import type { Comment } from '@/lib/core'
-import { FIELD, Select, cx, pickFile, vib } from '../kit'
+import { Btn, FIELD, Select, cx, pickFile, vib } from '../kit'
 import { Ic } from '../icons'
 import { editPhoto, type PhotoOut } from '../PhotoEditor'
 import { NewsCard } from '../shared/News'
@@ -34,8 +34,8 @@ export default function NewsEditor() {
           <div className="swap-in relative max-h-[62vh] overflow-hidden rounded-card ring-1 ring-line" style={{ aspectRatio: img.w / img.h + '' }}>
             <img src={img.url} alt="" className="size-full object-cover" />
             <div className="absolute inset-x-2 bottom-2 flex gap-2">
-              <button type="button" onClick={reedit} className="btn sm btn-glass"><Ic n="wand" s={15} />다시 편집</button>
-              <button type="button" onClick={pick} className="btn sm btn-glass"><Ic n="image" s={15} />다른 사진</button>
+              <Btn v="glass" size="sm" className="text-white" icon={<Ic n="wand" s={15} />} onClick={reedit}>다시 편집</Btn>
+              <Btn v="glass" size="sm" className="text-white" icon={<Ic n="image" s={15} />} onClick={pick}>다른 사진</Btn>
               <span className="flex-1" />
               <button type="button" aria-label="사진 빼기" onClick={() => { setImg(null); setFile(null) }} className="ibtn sm btn-glass text-bad"><Ic n="trash" s={15} /></button>
             </div>

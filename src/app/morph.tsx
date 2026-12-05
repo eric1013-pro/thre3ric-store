@@ -1,10 +1,12 @@
 // 변하는 창 (Morph) — 누른 버튼이 그대로 늘어나 창 · 메뉴 · 시트가 되고, 닫으면 다시 그 버튼으로 줄어들어요.
 // 보내 준 영상(사파리 ⋯ 메뉴)처럼: 버튼 모양에서 시작 → 스프링으로 살짝 넘쳤다 자리 잡고 → 안의 내용은 흐림에서 또렷하게.
 //  place: 'center'(가운데 카드) · 'sheet'(아래에 뜬 시트) · 'anchor'(버튼 자리에서 펼쳐지는 메뉴)
+import type { Fr } from './nav'
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useStore } from '@/lib/store'
 import { Ic } from './icons'
+import { GlassButton } from '@/components/liquid-glass'
 
 const SPRING = typeof CSS !== 'undefined' && CSS.supports && CSS.supports('animation-timing-function', 'linear(0, 1)')
   ? 'linear(0, .012 1.1%, .049 2.3%, .197 5%, .405 8%, .617 11.3%, .788 14.6%, .905 17.8%, .981 21%, 1.026 24.4%, 1.046 27.6%, 1.05 30.6%, 1.043 34.4%, 1.026 39.4%, 1.008 45.6%, .998 53%, .996 61.4%, 1 80%, 1)'
@@ -20,8 +22,10 @@ export function useMorph() {
   const [st, setSt] = useState<MorphSt>(null)
   const open = useCallback((el?: HTMLElement | null) => {
     const e = el || ref.current
-    let r = 16
-    if (e) { const cs = getComputedStyle(e); r = parseFloat(cs.borderTopLeftRadius) || 0; r = Math.min(r, e.offsetHeight / 2) }
+    // 유리 버튼은 감싼 span(data-mw) 안에 있어요: 모양은 안쪽 버튼에서 읽어요
+    const t = e && e.hasAttribute('data-mw') && e.firstElementChild ? e.firstElementChild as HTMLElement : e
+    let r = 14
+    if (t) { const cs = getComputedStyle(t); r = parseFloat(cs.borderTopLeftRadius) || 0; r = Math.min(r, t.offsetHeight / 2) }
     setSt({ from: e ? e.getBoundingClientRect() : null, el: e || null, r })
     navigator.vibrate?.(6)
   }, [])
@@ -58,14 +62,14 @@ export function Morph({ m, place = 'center', width = 380, children, label, dim =
       const below = vh - f.top - 16 - sab, above = f.bottom - 16 - sat
       const up = below < Math.min(ch, 320) && above > below
       const h = Math.min(ch, up ? above : below)
-      return { w, h, left, top: up ? f.bottom - h : f.top, R: 24, up, end }
+      return { w, h, left, top: up ? f.bottom - h : f.top, R: 22, up, end }
     }
     if (place === 'sheet') {
       const w = Math.min(width, vw - 16); const h = Math.min(ch, vh - sat - 24)
-      return { w, h, left: (vw - w) / 2, top: vh - h - Math.max(8, sab), R: 32, up: true, end: false }
+      return { w, h, left: (vw - w) / 2, top: vh - h - Math.max(8, sab), R: 28, up: true, end: false }
     }
     const w = Math.min(width, vw - 24); const h = Math.min(ch, vh - sat - sab - 40)
-    return { w, h, left: (vw - w) / 2, top: Math.max(sat + 20, (vh - h) / 2 - 12), R: 32, up: false, end: false }
+    return { w, h, left: (vw - w) / 2, top: Math.max(sat + 20, (vh - h) / 2 - 12), R: 28, up: false, end: false }
   }
   const apply = (g: NonNullable<typeof geo.current>) => {
     const s = shell.current, i = inner.current; if (!s || !i) return
@@ -158,8 +162,22 @@ export function MenuButton({ label, icon, children, width = 250, className = '',
   const m = useMorph()
   return (
     <>
-      <button ref={m.ref} type="button" aria-label={label} aria-haspopup="menu" aria-expanded={m.isOpen} onClick={() => m.open()} className={btn || ('ibtn btn-glass ' + className)}>{icon || <Ic n="more" />}</button>
+      <span ref={m.ref} data-mw="" className={'inline-flex ' + (btn || '')}><GlassButton material="tinted" size="md" pull={false} aria-label={label} aria-haspopup="menu" aria-expanded={m.isOpen} onClick={() => m.open()} className={'!w-10 !px-0 rounded-[12px] bg-[var(--c-navy)] !text-tx ' + className} icon={icon || <Ic n="more" s={20} />} iconPosition="start">{''}</GlassButton></span>
       <Morph m={m} place="anchor" width={width} dim={false} label={label}>{children}</Morph>
     </>
   )
 }
+
+const CARD_SPRING = 'linear(0, 0.009, 0.035 2.1%, 0.141 4.4%, 0.723 12.9%, 0.938 16.7%, 1.017 19.4%, 1.043 22.7%, 1.035 26.4%, 1.008 33.8%, 0.996 41.6%, 1)'
+/** 카드 자리(fr) ↔ 화면 전체: 잘라 보이는 영역(clip-path)과 곡률이 같이 움직여요 */
+export function grow(el: HTMLElement, fr: Fr, back: boolean): Promise<void> {
+  if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve()
+  const W = innerWidth, H = innerHeight
+  const a = `inset(${fr.y}px ${Math.max(0, W - fr.x - fr.w)}px ${Math.max(0, H - fr.y - fr.h)}px ${fr.x}px round ${fr.r}px)`, z = 'inset(0px 0px 0px 0px round 0px)'
+  const k = [{ clipPath: a, opacity: back ? 0.6 : 1 }, { clipPath: z, opacity: 1 }]
+  const anim = el.animate(back ? [...k].reverse() : k, { duration: back ? 420 : 620, easing: back ? 'cubic-bezier(.4,0,.2,1)' : CARD_SPRING, fill: back ? 'forwards' : 'none' })
+  const kids = el.firstElementChild as HTMLElement | null
+  if (kids && kids.animate) kids.animate(back ? [{ transform: 'none' }, { transform: `translateY(${(fr.y - 40) * 0.25}px) scale(.94)` }] : [{ transform: `translateY(${(fr.y - 40) * 0.25}px) scale(.94)` }, { transform: 'none' }], { duration: back ? 420 : 620, easing: back ? 'cubic-bezier(.4,0,.2,1)' : CARD_SPRING, fill: back ? 'forwards' : 'none' })
+  return anim.finished.then(() => {}, () => {})
+}
+

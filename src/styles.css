@@ -3,7 +3,7 @@
 
 /* ═══════════════════════════════════════════════════════════════
    E3 · STORE와 SPACE가 같은 디자인 언어를 써요
-   - 곡률 단계: 8 (태그) · 12 (작은 버튼) · 16 (버튼) · 24 (카드) · 32 (큰 카드 · 창)
+   - 트릭 곡률: 동그란 알약 대신 모서리를 둥글린 사각형 — 8 (태그) · 10 (작은 버튼) · 14 (버튼) · 22 (카드) · 28 (큰 카드 · 창 · 탭 바)
      안쪽 곡률 = 바깥 곡률 − 여백 이 되도록 맞춰서 겹쳐도 어긋나지 않아요
    - 색은 역할 이름(bg · card · tx · acc …)으로만 쓰고, 세계(STORE/SPACE) × 다크/라이트가 값을 정해요
    ═══════════════════════════════════════════════════════════════ */
@@ -13,7 +13,7 @@
 @supports not (animation-timing-function: linear(0, 1)) { :root { --spring: cubic-bezier(.2,1.2,.3,1); } }
 
 @theme {
-  --radius-tag: 8px; --radius-ctl: 12px; --radius-btn: 16px; --radius-card: 24px; --radius-hero: 32px;
+  --radius-tag: 8px; --radius-ctl: 10px; --radius-btn: 14px; --radius-card: 22px; --radius-hero: 28px;
   --font-sans: "Pretendard Variable", Pretendard, -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", sans-serif;
   --color-ok: #34D399; --color-bad: #FB7185; --color-warn: #FBBF24; --color-gold: #FFC94D;
   /* 사진 1 · Glacier Blue */
@@ -32,21 +32,21 @@
 [data-w=store] { --c-bg: #020814; --c-bg2: #051026; --c-card: #0A1934; --c-card2: #10264C; --c-line: rgba(185,222,255,.09); --c-fill: rgba(185,222,255,.07);
   --c-tx: #EAF6FF; --c-tx2: #9CC0E6; --c-tx3: #5C7EA8; --c-acc: #1579E6; --c-acctx: #5BAFF9; --c-accsoft: rgba(91,175,249,.14); --c-hi: #B9DEFF; --c-cy: #5BAFF9;
   --g-bg: rgba(8,26,58,.58); --g-rim: rgba(185,222,255,.16); --g-spec: rgba(234,246,255,.42); --g-shadow: rgba(0,4,14,.6); --c-dim: rgba(1,6,16,.55); --c-sheet: rgba(9,25,54,.86);
-  --c-bar: rgba(8,28,64,.62); --c-lens: rgba(91,175,249,.2); }
+  --c-bar: rgba(10,31,68,.74); --c-lens: rgba(91,175,249,.2); --c-navy: #0F2A55; --c-lenshl: #1D4C8C; --c-lenstx: #EAF6FF; }
 /* ── SPACE · 다크 ── */
 [data-w=space] { --c-bg: #0B0C0F; --c-bg2: #121316; --c-card: #181D25; --c-card2: #232C3A; --c-line: rgba(241,245,249,.08); --c-fill: rgba(241,245,249,.06);
   --c-tx: #F1F5F9; --c-tx2: #94A3B8; --c-tx3: #64748B; --c-acc: #EC4899; --c-acctx: #F472B6; --c-accsoft: rgba(236,72,153,.15); --c-hi: #F9A8D4; --c-cy: #22D3EE;
   --g-bg: rgba(31,41,55,.56); --g-rim: rgba(241,245,249,.14); --g-spec: rgba(255,255,255,.36); --g-shadow: rgba(0,0,0,.6); --c-dim: rgba(5,5,8,.55); --c-sheet: rgba(24,29,37,.88);
-  --c-bar: rgba(31,41,55,.62); --c-lens: rgba(236,72,153,.2); }
+  --c-bar: rgba(31,41,55,.76); --c-lens: rgba(236,72,153,.2); --c-navy: #263244; --c-lenshl: #4A2440; --c-lenstx: #FBCFE8; }
 /* ── 라이트 ── */
 [data-theme=light] [data-w=store], [data-theme=light][data-w=store] { --c-bg: #EDF4FC; --c-bg2: #F7FAFE; --c-card: #FFFFFF; --c-card2: #E4EEFA; --c-line: rgba(10,31,68,.08); --c-fill: rgba(10,31,68,.05);
   --c-tx: #0A1F44; --c-tx2: #4A6489; --c-tx3: #8AA0BE; --c-acc: #1579E6; --c-acctx: #1579E6; --c-accsoft: rgba(21,121,230,.1); --c-hi: #0D3E7C; --c-cy: #1579E6;
   --g-bg: rgba(255,255,255,.62); --g-rim: rgba(10,31,68,.08); --g-spec: rgba(255,255,255,.95); --g-shadow: rgba(10,31,68,.16); --c-dim: rgba(10,31,68,.22); --c-sheet: rgba(255,255,255,.9);
-  --c-bar: rgba(255,255,255,.66); --c-lens: rgba(21,121,230,.12); }
+  --c-bar: rgba(255,255,255,.72); --c-lens: rgba(21,121,230,.12); --c-navy: #FFFFFF; --c-lenshl: #D6E7FC; --c-lenstx: #0D3E7C; }
 [data-theme=light] [data-w=space], [data-theme=light][data-w=space] { --c-bg: #F3F4F7; --c-bg2: #FAFAFB; --c-card: #FFFFFF; --c-card2: #EDEFF3; --c-line: rgba(18,18,18,.07); --c-fill: rgba(18,18,18,.045);
   --c-tx: #121212; --c-tx2: #475569; --c-tx3: #94A3B8; --c-acc: #EC4899; --c-acctx: #DB2777; --c-accsoft: rgba(236,72,153,.1); --c-hi: #BE185D; --c-cy: #0891B2;
   --g-bg: rgba(255,255,255,.64); --g-rim: rgba(18,18,18,.07); --g-spec: rgba(255,255,255,.95); --g-shadow: rgba(18,18,18,.14); --c-dim: rgba(18,18,18,.2); --c-sheet: rgba(255,255,255,.92);
-  --c-bar: rgba(255,255,255,.66); --c-lens: rgba(236,72,153,.12); }
+  --c-bar: rgba(255,255,255,.72); --c-lens: rgba(236,72,153,.12); --c-navy: #FFFFFF; --c-lenshl: #FCE1EE; --c-lenstx: #BE185D; }
 
 @layer components {
 /* ═══ 기본 ═══ */
@@ -83,12 +83,12 @@ html.in-dko { background: transparent !important; }
 .press:active { transform: scale(.95); transition-duration: .12s; }
 .press-soft { transition: transform .6s cubic-bezier(.3,1.4,.5,1); }
 .press-soft:active { transform: scale(.975); transition-duration: .15s; }
-.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 16px; font-size: 15px; font-weight: 800; white-space: nowrap;
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 20px; border-radius: 14px; font-size: 15px; font-weight: 800; white-space: nowrap;
   transition: transform .5s cubic-bezier(.3,1.5,.5,1), opacity .2s, background .3s, color .3s, box-shadow .3s; position: relative; isolation: isolate; }
 .btn:active:not(:disabled) { transform: scale(.955); transition-duration: .12s; }
 .btn:disabled { opacity: .4; cursor: default; }
-.btn.sm { height: 36px; padding: 0 14px; border-radius: 12px; font-size: 13.5px; gap: 6px; }
-.btn.md { height: 42px; padding: 0 16px; border-radius: 14px; font-size: 14px; }
+.btn.sm { height: 36px; padding: 0 14px; border-radius: 10px; font-size: 13.5px; gap: 6px; }
+.btn.md { height: 42px; padding: 0 16px; border-radius: 12px; font-size: 14px; }
 .btn svg { flex-shrink: 0; }
 /* 채운 버튼: 위는 밝고 아래로 깊어지는 액체 같은 면 + 위 가장자리 빛 */
 .btn-acc { color: #fff; background: linear-gradient(180deg, color-mix(in oklab, var(--c-acc) 78%, white) 0%, var(--c-acc) 48%, color-mix(in oklab, var(--c-acc) 82%, black) 100%);
@@ -101,10 +101,20 @@ html.in-dko { background: transparent !important; }
 .btn-fill { color: var(--c-tx); background: var(--c-fill); box-shadow: inset 0 0 0 1px var(--c-line); }
 .btn-white { color: #0A1F44; background: #fff; box-shadow: 0 10px 24px -12px rgba(0,0,0,.45); }
 .btn-bad { color: #fff; background: linear-gradient(180deg, #FB7185, #E11D48); box-shadow: inset 0 1px 0 rgba(255,255,255,.3); }
-.ibtn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 14px; flex-shrink: 0; position: relative; isolation: isolate; color: var(--c-tx);
+.ibtn { display: inline-grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; flex-shrink: 0; position: relative; isolation: isolate; color: var(--c-tx);
   transition: transform .5s cubic-bezier(.3,1.5,.5,1), opacity .2s, background .3s, color .3s; }
 .ibtn:active { transform: scale(.9); transition-duration: .12s; }
-.ibtn.sm { width: 34px; height: 34px; border-radius: 12px; }
+.ibtn.sm { width: 34px; height: 34px; border-radius: 10px; }
+/* 고르기 칸의 고른 칸 (유리 렌즈가 이 색을 머금어요) */
+.seg-hl { background: var(--c-card); box-shadow: 0 1px 0 rgba(255,255,255,.08) inset, 0 4px 14px -6px var(--g-shadow); }
+[data-theme=light] .seg-hl { background: #fff; }
+/* 스위치 손잡이: 누르면 살짝 늘어났다가 미끄러져요 */
+.sw-knob { transition: left .38s cubic-bezier(.3,1.35,.5,1), width .22s ease; }
+button:active > span > .sw-knob { width: 31px; }
+/* 맑은 유리 버튼: 유리가 그려지기 전 모양도 테마에 맞게 */
+[data-glass-host].g-clear:not([data-glass-ready]) { background: var(--g-bg) !important; border-color: var(--g-rim) !important; color: var(--c-tx) !important; }
+[data-glass-host][data-glass-tone=dark].g-clear, [data-theme=dark] [data-glass-host].g-clear { color: #fff; }
+.g-card:not([data-glass-ready]) { background: var(--g-bg); -webkit-backdrop-filter: blur(22px) saturate(170%); backdrop-filter: blur(22px) saturate(170%); }
 
 /* ═══ 들어오는 움직임 ═══ */
 .rise { animation: rise .7s var(--ease) backwards; animation-delay: var(--d, 0ms); }
@@ -149,12 +159,23 @@ html.in-dko { background: transparent !important; }
 /* ═══ 탭 바 ═══ */
 .tabbar { transition: transform .45s var(--swift), opacity .3s; }
 html.playing .tabbar, html.in-page .tabbar { transform: translateY(140%); opacity: 0; pointer-events: none; }
-.tb { background: var(--c-bar); -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); transition: background-color .6s ease; box-shadow: 0 18px 40px -14px var(--g-shadow); }
+.tb { background: var(--c-bar); -webkit-backdrop-filter: blur(26px) saturate(180%); backdrop-filter: blur(26px) saturate(180%); transition: background-color .6s ease, max-width .5s var(--swift), padding .4s var(--swift); box-shadow: 0 18px 40px -14px var(--g-shadow), inset 0 1px 0 rgba(255,255,255,.07); }
 .tb-lens { background: var(--c-lens); box-shadow: inset 0 1px 0 rgba(255,255,255,.14), inset 0 0 0 1px color-mix(in oklab, var(--c-acctx) 22%, transparent); }
-.tb-i { transition: color .3s ease; }
+.tb-i { transition: color .3s ease, flex-grow .5s var(--swift), flex-basis .5s var(--swift), opacity .3s ease, height .45s var(--swift), min-width .5s var(--swift); min-width: 0; flex: 1 1 0; }
+.tb-i .tb-l { transition: opacity .25s ease, max-height .4s var(--swift), margin .4s var(--swift); max-height: 14px; overflow: hidden; }
+/* 스크롤하면 작아져요: 지금 탭 하나만 남고 글자가 숨어요 (올리거나 누르면 다시 펴져요) */
+.tb.mini { max-width: 76px !important; }
+.tb.mini .tb-i:not([aria-selected=true]) { flex-grow: 0; flex-basis: 0; opacity: 0; pointer-events: none; }
+.tb.mini .tb-i { height: 46px !important; }
+.tb.mini .tb-l { opacity: 0; max-height: 0; margin-top: -3px; }
+.tb-side { transition: transform .5s var(--swift), opacity .3s; }
+.tbn .tb-side.mini { transform: scale(.86); }
 .tb-i .tb-ic { transition: transform .5s cubic-bezier(.3,1.5,.5,1); }
 .tb-i:active .tb-ic { transform: scale(.86); transition-duration: .12s; }
 .ti.on { animation: tiPop .5s cubic-bezier(.3,1.5,.5,1); }
+.ti .ic-needle { transform-origin: 12px 12px; } .ti.on .ic-needle { animation: tiNeedle .8s cubic-bezier(.3,1.35,.45,1); }
+@keyframes tiNeedle { from { transform: rotate(-200deg); } }
+.ti .ic-turn { transform-box: fill-box; transform-origin: center; transition: transform .45s cubic-bezier(.3,1.5,.5,1); } .ti.on .ic-turn { transform: rotate(45deg) scale(.84); }
 @keyframes tiPop { 0% { transform: scale(.78); } 55% { transform: scale(1.12); } 100% { transform: none; } }
 .tb-new { animation: tbNew .55s var(--ease) backwards; animation-delay: var(--d, 0ms); }
 @keyframes tbNew { from { opacity: 0; transform: translateY(8px) scale(.85); filter: blur(4px); } }
@@ -211,7 +232,7 @@ html.playing .tabbar, html.in-page .tabbar { transform: translateY(140%); opacit
 .ed-pop { animation: pop .45s cubic-bezier(.3,1.5,.5,1); }
 .ed-done { animation: edDone .9s cubic-bezier(.3,1.4,.5,1) backwards; }
 @keyframes edDone { 0% { opacity: 0; transform: scale(.4) rotate(-12deg); } 60% { transform: scale(1.08) rotate(2deg); } }
-.ed-ring { position: absolute; inset: -14px; border-radius: 40px; border: 2px solid var(--c-acctx); animation: edRing 1.4s var(--ease) .3s both; }
+.ed-ring { position: absolute; inset: -14px; border-radius: 38px; border: 2px solid var(--c-acctx); animation: edRing 1.4s var(--ease) .3s both; }
 @keyframes edRing { from { opacity: 1; transform: scale(.7); } to { opacity: 0; transform: scale(1.35); } }
 .drop-on { box-shadow: inset 0 0 0 2px var(--c-acctx) !important; background: var(--c-accsoft) !important; }
 .typing i { display: inline-block; width: 6px; height: 6px; border-radius: 3px; background: currentColor; margin: 0 1.5px; animation: typ 1s ease-in-out infinite; }
@@ -222,6 +243,9 @@ html.playing .tabbar, html.in-page .tabbar { transform: translateY(140%); opacit
 
 /* 실행기 */
 .player { animation: playerIn .55s var(--swift); }
+.player.from-card, .page.from-card { animation: none; }
+.page.from-card:not(.under) { box-shadow: 0 30px 80px -20px rgba(0,0,0,.6); }
+.player.shrinking .pl-body { opacity: .2; transition: opacity .25s; }
 .player.out { animation: playerOut .38s cubic-bezier(.4,0,1,1) forwards; }
 @keyframes playerIn { from { opacity: 0; transform: translateY(6%) scale(.96); border-radius: 40px; } }
 @keyframes playerOut { to { opacity: 0; transform: translateY(8%) scale(.94); } }
@@ -238,8 +262,8 @@ html.playing .tabbar, html.in-page .tabbar { transform: translateY(140%); opacit
 input[type=range].rng { -webkit-appearance: none; appearance: none; height: 28px; background: transparent; width: 100%; }
 input[type=range].rng::-webkit-slider-runnable-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--c-acc) var(--p, 50%), var(--c-fill) var(--p, 50%)); }
 input[type=range].rng::-moz-range-track { height: 6px; border-radius: 3px; background: linear-gradient(90deg, var(--c-acc) var(--p, 50%), var(--c-fill) var(--p, 50%)); }
-input[type=range].rng::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 13px; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.3), inset 0 0 0 .5px rgba(0,0,0,.1); }
-input[type=range].rng::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 13px; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
+input[type=range].rng::-webkit-slider-thumb { -webkit-appearance: none; width: 26px; height: 26px; margin-top: -10px; border-radius: 9px; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.3), inset 0 0 0 .5px rgba(0,0,0,.1); }
+input[type=range].rng::-moz-range-thumb { width: 26px; height: 26px; border: 0; border-radius: 9px; background: #fff; box-shadow: 0 4px 12px rgba(0,0,0,.3); }
 
 /* ═══ 인트로 · E3 ═══
    가운데 대칭축에서 빛이 서고 → E와 거울 E(3)가 그 축에서 양쪽으로 똑같이 펼쳐져요 → 축이 한 번 빛나면
@@ -276,3 +300,43 @@ input[type=range].rng::-moz-range-thumb { width: 26px; height: 26px; border: 0; 
 }
 
 } /* components */
+
+/* ── E3 친구 (빈 화면 캐릭터) ── 둥실 · 깜빡 · 안테나 살랑 · 물건 통통 (조용하게) */
+.mascot .m-float { animation: mFloat 3.6s ease-in-out infinite; transform-box: fill-box; }
+.mascot .m-shadow { animation: mShadow 3.6s ease-in-out infinite; transform-origin: 60px 108px; }
+.mascot .m-eyes { animation: mBlink 4.8s infinite; transform-origin: 60px 68px; transform-box: view-box; }
+.mascot .m-ant { animation: mAnt 3.6s ease-in-out infinite; transform-origin: 60px 40px; transform-box: view-box; }
+.mascot .m-arm-r { animation: mWave 3.6s ease-in-out infinite; transform-origin: 94px 66px; transform-box: view-box; }
+.mascot .m-prop { animation: mProp 3.6s ease-in-out infinite, mIn .6s cubic-bezier(.3,1.5,.5,1) backwards .15s; }
+.mascot { animation: mIn .55s cubic-bezier(.3,1.4,.5,1) backwards; }
+@keyframes mFloat { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-4px) } }
+@keyframes mShadow { 0%,100% { transform: scaleX(1); opacity: .12 } 50% { transform: scaleX(.86); opacity: .08 } }
+@keyframes mBlink { 0%,92%,100% { transform: scaleY(1) } 95% { transform: scaleY(.12) } }
+@keyframes mAnt { 0%,100% { transform: rotate(-4deg) } 50% { transform: rotate(4deg) } }
+@keyframes mWave { 0%,70%,100% { transform: rotate(0) } 80% { transform: rotate(-14deg) } 90% { transform: rotate(6deg) } }
+@keyframes mProp { 0%,100% { transform: translateY(0) rotate(4deg) } 50% { transform: translateY(-5px) rotate(-2deg) } }
+@keyframes mIn { from { opacity: 0; transform: scale(.7) translateY(10px) } }
+@media (prefers-reduced-motion: reduce) { .mascot, .mascot * { animation: none !important } }
+/* 분석: 막대가 아래에서 자라고, 추이 선이 그려져요 */
+.bar-grow { animation: barGrow .7s cubic-bezier(.3,1.25,.5,1) backwards; transform-origin: bottom; }
+@keyframes barGrow { from { transform: scaleY(0); opacity: .3 } }
+.spark-draw { stroke-dasharray: 200; animation: sparkDraw 1s ease-out backwards .2s; }
+@keyframes sparkDraw { from { stroke-dashoffset: 200 } }
+/* 스튜디오 색 입히기: 강조색이 그 스튜디오 색으로 부드럽게 바뀌어요 */
+@property --c-acc { syntax: '<color>'; inherits: true; initial-value: #1579E6; }
+@property --c-acctx { syntax: '<color>'; inherits: true; initial-value: #5BAFF9; }
+.st-theme { animation: stTheme .9s ease backwards; }
+@keyframes stTheme { from { --c-acc: #1579E6; --c-acctx: #5BAFF9; } }
+/* 오리지널: 금빛 띠 (모서리를 살짝 덮고, 가장자리에 1px 빛) */
+.orig-sash { background: linear-gradient(90deg, #F5C04A, #FFE7A3 48%, #F5C04A); box-shadow: 0 1px 0 rgba(255,255,255,.55) inset, 0 -1px 0 rgba(120,70,0,.35) inset, 0 2px 6px rgba(0,0,0,.35); }
+.orig-tag { background: linear-gradient(90deg, #F5C04A, #FFE7A3); box-shadow: inset 0 0 0 1px rgba(255,255,255,.4); }
+.orig-glow { box-shadow: inset 0 0 0 1px rgba(245,192,74,.45), 0 12px 30px -18px rgba(245,192,74,.6); }
+/* 트릭 코인 지갑 */
+.tc-hero { background: linear-gradient(140deg, #1579E6, #0D3E7C 55%, #0A1F44); box-shadow: inset 0 0 0 1px rgba(185,222,255,.22), 0 16px 34px -20px rgba(21,121,230,.8); }
+.tc-hero::before { content: ''; position: absolute; right: -40px; top: -50px; width: 170px; height: 170px; border-radius: 46px; transform: rotate(18deg); background: linear-gradient(160deg, rgba(185,222,255,.35), transparent 70%); }
+.tc-bump { animation: tcBump .6s cubic-bezier(.3,1.6,.5,1); }
+@keyframes tcBump { 0% { transform: scale(1) } 35% { transform: scale(1.08) } 100% { transform: scale(1) } }
+.orig-line { background: linear-gradient(90deg, #F5C04A, #FFE7A3); transform-origin: left; animation: origLine .9s cubic-bezier(.3,1,.4,1) backwards .15s; }
+@keyframes origLine { from { transform: scaleX(0) } }
+.gly-cell { animation: glyIn .42s cubic-bezier(.3,1.4,.5,1) backwards; animation-delay: var(--d, 0ms); }
+@keyframes glyIn { from { opacity: 0; transform: scale(.6) } }

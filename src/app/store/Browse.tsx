@@ -102,7 +102,7 @@ function Feature({ w, label }: { w: Work; label: string }) {
   return (
     <div className="rise mt-5 px-5" style={{ '--d': '40ms' } as CSSProperties}>
       <p className="mb-2 text-[12.5px] font-extrabold uppercase tracking-[0.1em] text-tx2">{label}</p>
-      <div role="button" tabIndex={0} onClick={() => nav.openApp(w)} className="press-soft rim relative h-[230px] cursor-pointer overflow-hidden rounded-hero" style={{ background: `linear-gradient(160deg, ${C[0]} -30%, ${C[1]} 65%)` }}>
+      <div role="button" tabIndex={0} onClick={e => nav.openApp(w, { from: e.currentTarget })} className="press-soft rim relative h-[230px] cursor-pointer overflow-hidden rounded-hero" style={{ background: `linear-gradient(160deg, ${C[0]} -30%, ${C[1]} 65%)` }}>
         <span aria-hidden className="absolute -left-20 -top-24 size-[300px] rounded-full opacity-70" style={{ background: `radial-gradient(circle, ${C[0]}, transparent 70%)` }} />
         <span aria-hidden className="hero-gly absolute right-8 top-6 text-[96px] text-white drop-shadow-[0_16px_24px_rgba(0,0,0,.35)]"><Gly e={w.cover && w.cover.e} /></span>
         <div className="glass absolute inset-x-3 bottom-3 flex items-center gap-3 rounded-card p-3" style={{ background: 'rgba(2,8,20,.42)' }}>

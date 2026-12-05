@@ -4,10 +4,42 @@ import { GLY } from '@/lib/sandbox'
 import { avg, nStars, price, owns, fnum, type Member, type Studio, type Work } from '@/lib/core'
 import { getImg, useStore } from '@/lib/store'
 import { Ic } from './icons'
+import { Mascot } from './Mascot'
 import { Morph, useMorph, useMorphClose } from './morph'
+import { GlassButton, GlassCard, GlassLayer, GlassLens } from '@/components/liquid-glass'
 
 export const cx = (...a: (string | false | null | undefined | 0)[]) => a.filter(Boolean).join(' ')
 export const vib = (p: number | number[]) => { try { navigator.vibrate?.(p) } catch { } }
+
+/* ── 유리 버튼 (Liquid Glass 키트의 WebGL 유리를 그대로 · 다듬어서) ──
+   acc: 강조색 유리 · navy: 짙은 유리(아이콘 버튼) · glass: 맑은 유리(뒤를 굴절) · white · bad
+   soft · fill: 목록 안의 가벼운 버튼(유리 없이) — 화면에 유리가 너무 많으면 느려져요
+   유리가 그려지기 전(또는 WebGL이 없는 기기)엔 같은 색의 CSS 모양이 그대로 보여요 */
+export type BtnV = 'acc' | 'navy' | 'glass' | 'white' | 'bad' | 'soft' | 'fill'
+const TINT: Record<string, string> = { acc: 'bg-acc !text-white', navy: 'bg-[var(--c-navy)] !text-tx', white: 'bg-white !text-[#0A1F44]', bad: 'bg-[#E11D48] !text-white' }
+const RAD: Record<string, string> = { sm: 'rounded-ctl', md: 'rounded-[12px]', lg: 'rounded-btn' }
+const SQ: Record<string, string> = { sm: '!w-8 !px-0', md: '!w-10 !px-0', lg: '!w-12 !px-0' }
+export function Btn({ v = 'acc', size = 'lg', icon, children, className = '', wrap = '', mref, square, pull = false, onClick, disabled, label, type = 'button', ...rest }: {
+  v?: BtnV; size?: 'sm' | 'md' | 'lg'; icon?: ReactNode; children?: ReactNode; className?: string; wrap?: string; mref?: any; square?: boolean; pull?: boolean
+  onClick?: (e: any) => any; disabled?: boolean; label?: string; type?: 'button' | 'submit'; [k: string]: any
+}) {
+  let el: ReactNode
+  if (v === 'soft' || v === 'fill') {
+    el = <button type={type} aria-label={label} disabled={disabled} onClick={onClick} className={cx('btn', size !== 'lg' && size, v === 'soft' ? 'btn-soft' : 'btn-fill', square && SQ[size], className)} {...rest}>{icon}{children}</button>
+  } else {
+    el = <GlassButton material={v === 'glass' ? 'clear' : 'tinted'} size={size} pull={pull} icon={icon} iconPosition="start" aria-label={label} disabled={disabled} type={type} onClick={onClick}
+      className={cx(RAD[size], 'font-extrabold', v === 'glass' ? 'g-clear' : TINT[v], square && SQ[size], size === 'lg' && 'text-[15px]', className)} {...rest}>{children ?? ''}</GlassButton>
+  }
+  return mref ? <span ref={mref} data-mw="" className={cx('inline-flex', wrap)}>{el}</span> : el
+}
+/** 아이콘 하나짜리 유리 버튼 (머리 · 막대) */
+export function IBtn({ n, label, onClick, v = 'navy', size = 'md', mref, className = '', s }: { n: string; label: string; onClick?: (e: any) => any; v?: BtnV; size?: 'sm' | 'md' | 'lg'; mref?: any; className?: string; s?: number }) {
+  return <Btn v={v} size={size} square label={label} mref={mref} onClick={onClick} className={className} icon={<Ic n={n} s={s || (size === 'sm' ? 16 : 20)} w={2.1} />} />
+}
+/** 유리 카드 (뒤의 색면을 굴절해요) */
+export function GCard({ children, className = '', tint = 0.42, blur = 4, style }: { children: ReactNode; className?: string; tint?: number; blur?: number; style?: CSSProperties }) {
+  return <GlassCard tint={tint} blur={blur} className={cx('g-card', className)} style={style}>{children}</GlassCard>
+}
 
 /** 작품 표지 글리프: DKO와 같은 그림 (모르는 이모지는 그대로) */
 export function Gly({ e, className = '' }: { e?: string; className?: string }) {
@@ -35,8 +67,23 @@ export function AppIcon({ w, size = 60, className = '' }: { w?: Partial<Work>; s
         ? <Img src={w.cover.img} className="relative size-full object-cover" />
         : <span className="relative grid place-items-center text-white" style={{ fontSize: size * 0.5, filter: 'drop-shadow(0 2px 6px rgba(0,0,0,.3))' }}><Gly e={w && w.cover && w.cover.e} /></span>}
       <span className="pointer-events-none absolute inset-0" style={{ borderRadius: r, background: 'linear-gradient(180deg,rgba(255,255,255,.22),transparent 40%)' }} />
+      {w && w.orig && size >= 26 && <OrigSash size={size} />}
     </span>
   )
+}
+
+/** 오리지널 띠: 아이콘 왼쪽 위 모서리를 비스듬히 살짝 덮어요 (큰 아이콘에는 글자까지) */
+function OrigSash({ size }: { size: number }) {
+  const h = Math.max(6, Math.round(size * 0.15)), len = size * 0.92, txt = size >= 50
+  return (
+    <span aria-label="오리지널" className="orig-sash pointer-events-none absolute grid place-items-center overflow-hidden"
+      style={{ width: len, height: h, left: -len * 0.5 + size * 0.2, top: size * 0.2 - h / 2, transform: 'rotate(-45deg)', transformOrigin: '50% 50%' } as CSSProperties}>
+      {txt && <b className="relative font-black tracking-[0.14em] text-[#3A2400]" style={{ fontSize: Math.max(5.5, size * 0.088), lineHeight: 1 }}>ORIGINAL</b>}
+    </span>
+  )
+}
+export function OrigTag({ className = '' }: { className?: string }) {
+  return <span className={cx('orig-tag inline-flex h-[22px] items-center gap-1 rounded-tag px-1.5 text-[11px] font-black tracking-[0.04em] text-[#3A2400]', className)}><Ic n="ribbon" s={12} fill w={2.2} />ORIGINAL</span>
 }
 
 export function StudioLogo({ S, size = 44 }: { S?: Partial<Studio>; size?: number }) {
@@ -78,16 +125,29 @@ export function SectionHead({ t, sub, onMore, more = '모두 보기', className 
   )
 }
 
-export function Empty({ icon, t, sub, children }: { icon?: string; t: string; sub?: string; children?: ReactNode }) {
+export function Empty({ icon, t, sub, children, mood, size = 112 }: { icon?: string; t: string; sub?: string; children?: ReactNode; mood?: 'calm' | 'happy' | 'sleepy'; size?: number }) {
   return (
-    <div className="flex flex-col items-center px-8 py-12 text-center">
-      {icon && <div className="mb-4 grid size-16 place-items-center rounded-card bg-accsoft text-acctx"><Ic n={icon} s={28} /></div>}
+    <div className="flex flex-col items-center px-8 py-10 text-center">
+      <div className="mb-3"><Mascot kind={icon} size={size} mood={mood} /></div>
       <b className="text-[17px] font-bold text-tx">{t}</b>
       {sub && <p className="mt-1.5 text-[14px] leading-relaxed text-tx2">{sub}</p>}
       {children}
     </div>
   )
 }
+
+/** THRE3RIC 트릭 코인: 둥근 사각 코인 · 빙하 파랑 · 가운데 3 (E3의 대칭) */
+export function Coin({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={cx('shrink-0', className)}>
+      <defs><linearGradient id="tcg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#B9DEFF" /><stop offset=".55" stopColor="#5BAFF9" /><stop offset="1" stopColor="#1579E6" /></linearGradient></defs>
+      <rect x="2" y="2" width="20" height="20" rx="7" fill="url(#tcg)" /><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="6.4" fill="none" stroke="#fff" strokeOpacity=".55" strokeWidth=".9" />
+      <rect x="5" y="5" width="14" height="14" rx="4.6" fill="#0A1F44" opacity=".22" />
+      <path d="M9.4 7.6h3.9a2.1 2.1 0 0 1 0 4.2h-2.5m0 0h2.7a2.2 2.2 0 0 1 0 4.4H9.4" fill="none" stroke="#fff" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  )
+}
+export const tcL = (n: number) => n.toLocaleString() + ' TC'
 
 /** D-ot 동전 (DKO 무료 재화) */
 export function Dot({ size = 16 }: { size?: number }) {
@@ -100,26 +160,27 @@ export function Dot({ size = 16 }: { size?: number }) {
   )
 }
 
-/** [받기] [열기] [300 D-ot] 알약 */
-export function GetPill({ w, onRun, className = '' }: { w: Work; onRun: (w: Work) => void; className?: string }) {
+/** [받기] [열기] [30 TC] 알약 */
+export function GetPill({ w, onRun, className = '', from }: { w: Work; onRun: (w: Work, o?: { from?: HTMLElement | null }) => void; className?: string; from?: () => HTMLElement | null }) {
   const me = useStore(s => s.me), uid = useStore(s => s.uid), isAdmin = useStore(s => s.isAdmin), studios = useStore(s => s.studios)
   const own = owns(me, uid, isAdmin, w, studios.find(x => x.id === w.studio))
   return (
-    <button type="button" onClick={e => { e.stopPropagation(); vib(6); onRun(w) }} className={cx('press h-[32px] shrink-0 rounded-ctl px-4 text-[14px] font-extrabold', own ? 'bg-accsoft text-acctx' : 'btn-acc text-white', className)}>
-      {own ? '열기' : price(w) + ' D-ot'}
+    <button type="button" onClick={e => { e.stopPropagation(); vib(6); onRun(w, { from: from ? from() : null }) }} className={cx('press h-[32px] shrink-0 rounded-ctl px-4 text-[14px] font-extrabold', own ? 'bg-accsoft text-acctx' : 'btn-acc text-white', className)}>
+      {own ? '열기' : <span className="flex items-center gap-1"><Coin size={14} />{price(w)}</span>}
     </button>
   )
 }
 
-export function AppRow({ w, onOpen, onRun, rank, sub, i = 0 }: { w: Work; onOpen: (w: Work) => void; onRun: (w: Work) => void; rank?: number; sub?: string; i?: number }) {
+export function AppRow({ w, onOpen, onRun, rank, sub, i = 0 }: { w: Work; onOpen: (w: Work) => void; onRun: (w: Work, o?: { from?: HTMLElement | null }) => void; rank?: number; sub?: string; i?: number }) {
   const studios = useStore(s => s.studios)
+  const ic = useRef<HTMLSpanElement>(null)
   const S = studios.find(x => x.id === w.studio)
   const n = nStars(w)
   return (
     <div className="rise flex items-center gap-3 px-5" style={{ '--d': Math.min(i, 10) * 35 + 'ms' } as CSSProperties}>
       <button type="button" onClick={() => onOpen(w)} className="press-soft flex min-w-0 flex-1 items-center gap-3 py-2.5 text-left">
         {rank != null && <span className={cx('w-5 shrink-0 text-center text-[17px] font-black', rank <= 3 ? 'text-acctx' : 'text-tx3')}>{rank}</span>}
-        <AppIcon w={w} size={58} />
+        <span ref={ic} className="inline-grid shrink-0 rounded-[14px]"><AppIcon w={w} size={58} /></span>
         <span className="min-w-0 flex-1 border-b border-line pb-2.5 pt-0.5">
           <b className="block truncate text-[16px] font-bold text-tx">{w.title}</b>
           <span className="block truncate text-[13px] text-tx2">{sub || (w.desc || '').split('\n')[0]}</span>
@@ -130,7 +191,7 @@ export function AppRow({ w, onOpen, onRun, rank, sub, i = 0 }: { w: Work; onOpen
           </span>
         </span>
       </button>
-      <GetPill w={w} onRun={onRun} />
+      <GetPill w={w} onRun={onRun} from={() => ic.current} />
     </div>
   )
 }
@@ -140,30 +201,22 @@ export function Leaving({ gone, arch, children, className = '' }: { gone: boolea
   return <div className={cx('lv-wrap', gone && 'gone', gone && arch && 'arch', className)}><div className="lv-in">{children}</div></div>
 }
 
-/** 미끄러지는 알이 있는 고르기 (탭 바 렌즈와 같은 움직임) */
+/** 고르기 칸: 고른 칸으로 유리 렌즈가 미끄러지며 지나가는 글자를 비춰요 (키트의 GlassLens) */
 export function Seg<T extends string>({ value, onChange, options, className = '', size = 'md' }: { value: T; onChange: (v: T) => void; options: { value: T; label: ReactNode; n?: number }[]; className?: string; size?: 'sm' | 'md' }) {
-  const row = useRef<HTMLDivElement>(null), pill = useRef<HTMLSpanElement>(null), last = useRef<{ x: number; w: number } | null>(null)
-  useLayoutEffect(() => {
-    const r = row.current, p = pill.current; if (!r || !p) return
-    const el = r.querySelector<HTMLElement>('[aria-selected=true]'); if (!el) return
-    const to = { x: el.offsetLeft, w: el.offsetWidth }, from = last.current
-    p.style.width = to.w + 'px'; p.style.transform = `translate3d(${to.x}px,0,0)`
-    if (from && from.x !== to.x && p.animate) {
-      const L = Math.min(from.x, to.x), R = Math.max(from.x + from.w, to.x + to.w)
-      p.animate([{ transform: `translate3d(${from.x}px,0,0)`, width: from.w + 'px' }, { transform: `translate3d(${L}px,0,0) scaleY(.92)`, width: (R - L) + 'px', offset: .45 }, { transform: `translate3d(${to.x}px,0,0)`, width: to.w + 'px' }], { duration: 460, easing: 'cubic-bezier(.3,1.15,.4,1)' })
-    }
-    last.current = to
-  })
   const h = size === 'sm' ? 'h-8 text-[13px]' : 'h-10 text-[14px]'
   return (
-    <div ref={row} role="tablist" className={cx('relative flex rounded-btn bg-fill p-1 ring-1 ring-line', className)}>
-      <span ref={pill} aria-hidden className="tb-lens pointer-events-none absolute left-0 top-1 rounded-ctl bg-card" style={{ height: 'calc(100% - 8px)' }} />
-      {options.map(o => (
-        <button key={o.value} type="button" role="tab" aria-selected={o.value === value} onClick={() => { if (o.value !== value) { onChange(o.value); vib(5) } }}
-          className={cx('relative z-[1] flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-ctl px-3 font-extrabold transition-colors duration-300', h, o.value === value ? 'text-tx' : 'text-tx3')}>
-          {o.label}{o.n != null && <small className={cx('rounded-tag px-1.5 text-[11px] font-black tabular-nums', o.value === value ? 'bg-accsoft text-acctx' : 'bg-fill')}>{o.n}</small>}
-        </button>
-      ))}
+    <div role="tablist" data-glass-host="" className={cx('relative isolate flex rounded-btn bg-fill p-1 ring-1 ring-line', className)}>
+      <GlassLens value={value} />
+      {options.map(o => {
+        const on = o.value === value
+        return (
+          <button key={o.value} type="button" role="tab" aria-selected={on} onClick={() => { if (!on) { onChange(o.value); vib(5) } }}
+            className={cx('relative flex flex-1 items-center justify-center gap-1.5 whitespace-nowrap rounded-ctl px-3 font-extrabold outline-none transition-colors duration-300', h, on ? 'text-tx [[data-glass-traveling]_&]:text-tx3' : 'text-tx3')}>
+            {on && <span data-glass-highlight="" className="seg-hl absolute inset-0 rounded-ctl [[data-glass-moving]_&]:opacity-0" />}
+            <span className="relative z-20 flex items-center gap-1.5">{o.label}{o.n != null && <small className={cx('rounded-tag px-1.5 text-[11px] font-black tabular-nums', on ? 'bg-accsoft text-acctx' : 'bg-fill')}>{o.n}</small>}</span>
+          </button>
+        )
+      })}
     </div>
   )
 }
@@ -174,10 +227,11 @@ export function Select<T extends string>({ value, onChange, options, className =
   const cur = options.find(o => o.value === value) || options[0]
   return (
     <>
-      <button ref={m.ref} type="button" aria-haspopup="listbox" aria-label={label} onClick={() => m.open()}
-        className={cx('rim-acc btn-glass flex h-10 items-center gap-2 rounded-btn pl-3.5 pr-2.5 text-[14px] font-bold text-tx', wide && 'w-full justify-between', className)}>
-        {cur && cur.icon && <Ic n={cur.icon} s={16} className="text-acctx" />}<span className="truncate">{cur ? cur.label : ''}</span><Ic n="chevD" s={15} w={2.3} className="text-acctx" />
-      </button>
+      <span ref={m.ref} data-mw="" className={cx('rim-acc relative inline-flex rounded-[12px]', wide && 'w-full')}>
+        <GlassButton material="clear" size="md" pull={false} aria-haspopup="listbox" aria-label={label} onClick={() => m.open()} className={cx('g-clear rounded-[12px] !gap-2 !pl-3.5 !pr-2.5 !text-[14px] font-bold', wide && 'w-full !justify-between')}>
+          {cur && cur.icon && <Ic n={cur.icon} s={16} className="text-acctx" />}<span className="truncate">{cur ? cur.label : ''}</span><Ic n="chevD" s={15} w={2.3} className="text-acctx" />
+        </GlassButton>
+      </span>
       <Morph m={m} place="anchor" width={Math.max(200, wide ? 300 : 220)} dim={false} label={label}>
         <SelectList options={options} value={value} onPick={v => onChange(v as T)} />
       </Morph>
@@ -198,8 +252,8 @@ export function Switch({ checked, onChange, label, sub }: { checked: boolean; on
   return (
     <button type="button" role="switch" aria-checked={checked} onClick={() => { onChange(!checked); vib(6) }} className="flex w-full items-center gap-3 text-left">
       {(label || sub) && <span className="min-w-0 flex-1"><b className="block text-[15px] font-bold text-tx">{label}</b>{sub && <small className="block text-[12.5px] leading-snug text-tx2">{sub}</small>}</span>}
-      <span className={cx('relative h-[31px] w-[51px] shrink-0 rounded-full transition-colors duration-300', checked ? 'bg-acc' : 'bg-fill ring-1 ring-line')}>
-        <span className="absolute top-[2px] size-[27px] rounded-full bg-white shadow-[0_3px_8px_rgba(0,0,0,.25)] transition-[left] duration-300" style={{ left: checked ? 22 : 2, transitionTimingFunction: 'cubic-bezier(.3,1.4,.5,1)' }} />
+      <span className={cx('relative h-[31px] w-[51px] shrink-0 rounded-[11px] transition-colors duration-300', checked ? 'bg-acc' : 'bg-fill ring-1 ring-line')}>
+        <span className="sw-knob absolute top-[2px] h-[27px] w-[27px] rounded-[9px] bg-white shadow-[0_3px_8px_rgba(0,0,0,.25)]" style={{ left: checked ? 22 : 2 }} />
       </span>
     </button>
   )
@@ -225,8 +279,8 @@ export function SlideConfirm({ children, onConfirm, okLabel = '완료', busyLabe
   const start = useRef(0), max = () => (box.current ? box.current.offsetWidth - 56 : 200)
   const go = async () => { setSt('busy'); setX(max()); vib(10); try { await onConfirm(); setSt('ok'); vib([10, 40, 16]) } catch { setSt('idle'); setX(0); vib([20, 40, 20]) } }
   return (
-    <div ref={box} className={cx('relative h-14 select-none overflow-hidden rounded-[20px] bg-fill ring-1 ring-line', disabled && 'opacity-50')}>
-      <span className="absolute inset-y-0 left-0 rounded-[20px] bg-accsoft" style={{ width: x + 56, transition: st === 'drag' ? 'none' : 'width .45s cubic-bezier(.3,1.3,.5,1)' }} />
+    <div ref={box} className={cx('relative h-14 select-none overflow-hidden rounded-[18px] bg-fill ring-1 ring-line', disabled && 'opacity-50')}>
+      <span className="absolute inset-y-0 left-0 rounded-[18px] bg-accsoft" style={{ width: x + 56, transition: st === 'drag' ? 'none' : 'width .45s cubic-bezier(.3,1.3,.5,1)' }} />
       <span className={cx('pointer-events-none absolute inset-0 grid place-items-center pl-12 text-[15px] font-extrabold transition-opacity', st === 'ok' ? 'text-ok' : 'text-tx2')} style={{ opacity: st === 'drag' ? Math.max(.15, 1 - x / max()) : 1 }}>
         {st === 'busy' ? busyLabel : st === 'ok' ? okLabel : children}
       </span>
@@ -235,8 +289,9 @@ export function SlideConfirm({ children, onConfirm, okLabel = '완료', busyLabe
         onPointerDown={e => { if (disabled || st === 'busy' || st === 'ok') return; (e.target as HTMLElement).setPointerCapture(e.pointerId); start.current = e.clientX - x; setSt('drag') }}
         onPointerMove={e => { if (st !== 'drag') return; setX(Math.max(0, Math.min(max(), e.clientX - start.current))) }}
         onPointerUp={() => { if (st !== 'drag') return; if (x > max() * 0.82) go(); else { setSt('idle'); setX(0) } }}
-        className="btn-acc absolute left-1 top-1 grid h-12 w-12 place-items-center rounded-[16px] text-white" style={{ transform: `translateX(${x}px)`, transition: st === 'drag' ? 'none' : 'transform .45s cubic-bezier(.3,1.3,.5,1)', touchAction: 'none' }}>
-        {st === 'busy' ? <Ic n="refresh" s={20} className="spin" /> : st === 'ok' ? <Ic n="check" s={22} w={2.6} className="ok-pop" /> : <Ic n="arrowR" s={21} w={2.3} />}
+        data-glass-host="" className="absolute left-1 top-1 grid h-12 w-12 place-items-center rounded-[14px] bg-acc text-white" style={{ transform: `translateX(${x}px)`, transition: st === 'drag' ? 'none' : 'transform .45s cubic-bezier(.3,1.3,.5,1)', touchAction: 'none' }}>
+        <GlassLayer material="tinted" pull={false} swell={st !== 'drag'} />
+        <span className="relative z-10 grid place-items-center">{st === 'busy' ? <Ic n="refresh" s={20} className="spin" /> : st === 'ok' ? <Ic n="check" s={22} w={2.6} className="ok-pop" /> : <Ic n="arrowR" s={21} w={2.3} />}</span>
       </span>
     </div>
   )

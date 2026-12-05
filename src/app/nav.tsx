@@ -3,10 +3,14 @@ import { createContext, useContext } from 'react'
 import type { Studio, Work } from '@/lib/core'
 
 export type StoreTab = 'today' | 'apps' | 'games' | 'search'
-export type SpaceTab = 'home' | 'works' | 'road' | 'team'
+export type SpaceTab = 'home' | 'works' | 'road' | 'team' | 'stats'
+export type From = { from?: HTMLElement | null }
+/** 카드가 펼쳐지는 전환: 누른 카드의 자리 · 곡률 */
+export type Fr = { x: number; y: number; w: number; h: number; r: number }
+export const rectOf = (el?: HTMLElement | null): Fr | undefined => { if (!el || !el.isConnected) return; const b = el.getBoundingClientRect(); if (!b.width || b.bottom < 0 || b.top > innerHeight) return; const c = getComputedStyle(el).borderTopLeftRadius; return { x: b.left, y: b.top, w: b.width, h: b.height, r: c.endsWith('%') ? Math.min(b.width, b.height) * parseFloat(c) / 100 : parseFloat(c) || 0 } }
 export type Page =
-  | { k: 'app'; id: string; buy?: boolean }
-  | { k: 'dev'; id: string; sec?: 'road' | 'news' }
+  | { k: 'app'; id: string; buy?: boolean; fr?: Fr }
+  | { k: 'dev'; id: string; sec?: 'road' | 'news' | 'test'; fr?: Fr }
   | { k: 'list'; title: string; ids: string[]; rank?: boolean }
   | { k: 'edit'; id?: string; step?: number }
   | { k: 'news' }
@@ -18,10 +22,10 @@ export type Nav = {
   stack: Page[]
   push: (p: Page) => void
   pop: () => void
-  openApp: (w: Work, o?: { buy?: boolean }) => void
-  openDev: (S: Studio | string, o?: { sec?: 'road' | 'news' }) => void
-  run: (w: Work) => void
-  preview: (w: Work & { _code?: string }) => void
+  openApp: (w: Work, o?: { buy?: boolean } & From) => void
+  openDev: (S: Studio | string, o?: { sec?: 'road' | 'news' | 'test' } & From) => void
+  run: (w: Work, o?: From) => void
+  preview: (w: Work & { _code?: string; _test?: { rid: string; sid: string; ph?: string | null; v?: number } }, o?: From) => void
   list: (title: string, L: Work[], rank?: boolean) => void
   edit: (id?: string, step?: number) => void
   goSpace: (t?: SpaceTab) => void

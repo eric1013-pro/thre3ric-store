@@ -1,9 +1,12 @@
-// SPACE 홈: 내 프로필(사진 · D-ot) · 내 스튜디오 한눈에 · 바로 할 일 · 새 반응 · 담은 앱 · 설정
+// SPACE 홈: 내 프로필(사진 · 트릭 코인 · D-ot) · 내 스튜디오 한눈에 · 바로 할 일 · 새 반응 · 담은 앱 · 설정
 import { useEffect, useState, type CSSProperties } from 'react'
 import { act, logout, setTheme, useStore, type Theme } from '@/lib/store'
 import { DKO_URL, inDko, openShop, toDko } from '@/lib/bridge'
-import { ago, avg, fnum, nLikes, roadOf, roadProg, type Work } from '@/lib/core'
-import { AppIcon, Avatar, Dot, Seg, Switch, StudioLogo, cx, nickOf, pickFile, vib } from '../kit'
+import { ago, avg, fnum, nLikes, roadOf, roadProg, sumSeries, tcOf, type Work } from '@/lib/core'
+import { AppIcon, Avatar, Btn, Empty, Coin, Dot, GCard, Seg, Switch, StudioLogo, cx, nickOf, pickFile, vib } from '../kit'
+import { Morph, useMorph } from '../morph'
+import { Wallet } from '../shared/Wallet'
+import { Count } from './Stats'
 import { Ic } from '../icons'
 import { editPhoto } from '../PhotoEditor'
 import { useNav } from '../nav'
@@ -22,6 +25,7 @@ export async function changePic() {
 export default function SpaceHome() {
   const me = useStore(s => s.me), works = useStore(s => s.works), cms = useStore(s => s.cms), uid = useStore(s => s.uid), members = useStore(s => s.members), studios = useStore(s => s.studios), mode = useStore(s => s.mode), theme = useStore(s => s.theme)
   const nav = useNav()
+  const wm = useMorph()
   const { S, mine } = useCur()
   const [intro, setIntro] = useState(() => localStorage.getItem('t3-intro') !== 'once')
   useEffect(() => { const f = () => changePic(); window.addEventListener('e3-pic', f); return () => window.removeEventListener('e3-pic', f) }, [])
@@ -36,24 +40,24 @@ export default function SpaceHome() {
       <Head title="홈" sub="E3 SPACE" right={S ? <StudioSwitch S={S} /> : undefined} />
       {/* 내 프로필 */}
       <div className="px-5">
-        <div className="glass rise relative overflow-hidden rounded-hero p-5">
-          <span aria-hidden className="pointer-events-none absolute -right-14 -top-16 size-48 rounded-full bg-acc opacity-25 blur-2xl" />
+        <GCard className="rise relative overflow-hidden rounded-hero p-5">
           <div className="relative flex items-center gap-4">
             <button type="button" onClick={changePic} aria-label="프로필 사진 바꾸기" className="press relative">
               <Avatar m={me} size={72} />
-              <span className="btn-acc absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-[10px] text-white ring-2 ring-bg"><Ic n="camera" s={15} w={2.2} /></span>
+              <span className="bg-acc absolute -bottom-1 -right-1 grid size-7 place-items-center rounded-[10px] text-white ring-2 ring-bg"><Ic n="camera" s={15} w={2.2} /></span>
             </button>
             <div className="min-w-0 flex-1">
               <b className="block truncate text-[22px] font-black tracking-[-0.025em] text-tx">{(me && me.nick) || '크루'}</b>
-              <span className="mt-0.5 flex items-center gap-1.5 text-[14px] font-bold text-tx2"><Dot size={16} /><b className="tabular-nums text-tx">{((me && me.coins) || 0).toLocaleString()}</b> D-ot
+              <span className="mt-1 flex items-center gap-1.5 text-[14px] font-bold text-tx2"><span ref={wm.ref} data-mw="" className="inline-flex"><button type="button" onClick={() => wm.open()} className="press flex h-8 items-center gap-1.5 rounded-[10px] bg-accsoft pl-1.5 pr-2.5 text-[14px] font-black text-tx"><Coin size={18} /><Count n={tcOf(me)} /><small className="text-[11px] font-extrabold text-acctx">TC</small></button></span><Dot size={16} /><b className="tabular-nums text-tx">{((me && me.coins) || 0).toLocaleString()}</b> D-ot
                 <button type="button" onClick={openShop} className="press ml-1 rounded-tag bg-accsoft px-2 py-0.5 text-[12px] font-extrabold text-acctx">충전</button></span>
             </div>
           </div>
           <div className="relative mt-4 grid grid-cols-3 gap-2">
             {([['담은 앱', kept.length, 'box'], ['팔로잉', following.length, 'heart'], ['내 리뷰', myReviews, 'star']] as const).map(([k, v, ic], i) => (
-              <span key={k} className="rise rounded-btn bg-fill px-3 py-2.5" style={{ '--d': 60 + i * 40 + 'ms' } as CSSProperties}><small className="flex items-center gap-1 text-[11.5px] font-bold text-tx2"><Ic n={ic} s={12} />{k}</small><b className="text-[19px] font-black tabular-nums text-tx">{v}</b></span>))}
+              <span key={k} className="rise rounded-btn bg-fill px-3 py-2.5" style={{ '--d': 60 + i * 40 + 'ms' } as CSSProperties}><small className="flex items-center gap-1 text-[11.5px] font-bold text-tx2"><Ic n={ic} s={12} />{k}</small><b className="text-[19px] font-black text-tx"><Count n={v} /></b></span>))}
           </div>
-        </div>
+        </GCard>
+        <Morph m={wm} place="anchor" width={330} dim={false} label="트릭 코인 지갑"><Wallet /></Morph>
       </div>
 
       {/* 내 스튜디오 */}
@@ -66,7 +70,7 @@ export default function SpaceHome() {
             <div className="relative">
               <b className="block text-[20px] font-black text-white">내 스튜디오를 열어 보세요</b>
               <p className="mt-1.5 max-w-[280px] text-[14px] leading-relaxed text-white/70">게임 · 앱을 올리고, 소식을 쓰고, 팀과 아이디어를 나누고, 로드맵으로 크루와 함께 만들어요.</p>
-              <button type="button" onClick={() => nav.push({ k: 'studio', fresh: true })} className="btn btn-acc mt-5"><Ic n="plus" s={18} w={2.4} />스튜디오 열기</button>
+              <Btn v="acc" className="mt-5" icon={<Ic n="plus" s={18} w={2.4} />} onClick={() => nav.push({ k: 'studio', fresh: true })}>스튜디오 열기</Btn>
             </div>
           </div>
         )}
@@ -77,7 +81,7 @@ export default function SpaceHome() {
       {kept.length > 0 && <Shelf t="담은 앱" sub="DKO 전체 앱에도 같이 보여요" L={kept} />}
       {recent.length > 0 && <Shelf t="최근 연 앱" L={recent.slice(0, 10)} />}
       {bought.length > 0 && <Shelf t="산 앱" L={bought} />}
-      {!kept.length && <p className="mx-5 mt-8 rounded-card bg-fill px-4 py-4 text-[13.5px] leading-relaxed text-tx2">STORE 앱 화면의 [⋯] → [내 앱에 담기]로 담아 두면 여기와 DKO에서 바로 열려요.</p>}
+      {!kept.length && <div className="mt-6"><Empty icon="box" size={92} t="담은 앱이 없어요" sub="STORE 앱 화면의 더 보기 → [내 앱에 담기]로 담아 두면 여기와 DKO에서 바로 열려요." /></div>}
 
       {/* 설정 */}
       <section className="mt-10 px-5">
@@ -89,9 +93,9 @@ export default function SpaceHome() {
           <Switch label="열 때마다 인트로 보기" sub="끄면 하루에 처음 열 때만 보여요" checked={intro} onChange={v => { setIntro(v); try { localStorage.setItem('t3-intro', v ? 'always' : 'once') } catch { } }} />
         </div>
         <div className="mt-3 grid grid-cols-2 gap-2.5">
-          {inDko() ? <button type="button" onClick={toDko} className="btn btn-glass col-span-2"><Ic n="chevL" s={18} />DKO로 돌아가기</button> : <>
-            <button type="button" onClick={() => window.open(DKO_URL, '_blank')} className="btn btn-glass"><Ic n="external" s={17} />DKO 열기</button>
-            <button type="button" onClick={() => logout()} disabled={mode === 'demo'} className="btn btn-glass"><Ic n="logout" s={17} />로그아웃</button></>}
+          {inDko() ? <Btn v="navy" className="col-span-2 w-full" icon={<Ic n="chevL" s={18} />} onClick={toDko}>DKO로 돌아가기</Btn> : <>
+            <Btn v="navy" className="w-full" icon={<Ic n="external" s={17} />} onClick={() => window.open(DKO_URL, '_blank')}>DKO 열기</Btn>
+            <Btn v="navy" className="w-full" icon={<Ic n="logout" s={17} />} onClick={() => logout()} disabled={mode === 'demo'}>로그아웃</Btn></>}
         </div>
         {mode === 'demo' && <p className="mt-3 text-center text-[12px] text-tx3">지금은 예시 데이터로 보고 있어요</p>}
       </section>
@@ -109,7 +113,7 @@ function StudioCard() {
   const plays = W.reduce((n, w) => n + (+(w.plays || 0)), 0), likes = W.reduce((n, w) => n + nLikes(w), 0)
   const rated = W.filter(w => Object.keys(w.stars || {}).length), rate = rated.length ? rated.reduce((a, w) => a + avg(w), 0) / rated.length : 0
   const L = roadOf(S), open = cms.filter(c => W.some(w => w.id === c.w) && c.fb && c.st !== 'done').length
-  const team = cms.filter(c => c.w === 'team:' + S.id).length
+  const today = sumSeries(W, 1)[0]
   const C = S.col || ['#EC4899', '#1F2937']
   const go = (fn: () => void) => () => { vib(6); fn() }
   return (
@@ -130,7 +134,7 @@ function StudioCard() {
         <Quick ic="upload" t="새 작품 올리기" s={'작품 ' + W.length + '개'} on={go(() => nav.edit())} hot />
         <Quick ic="image" t="소식 쓰기" s="사진 · 글" on={go(() => nav.push({ k: 'news' }))} />
         <Quick ic="road" t="로드맵" s={L.length ? '진행률 ' + roadProg(L) + '%' : '계획 추가'} on={go(() => nav.setSTab('road'))} />
-        <Quick ic="team" t="팀 채팅" s={team ? '메시지 ' + team + ' · 피드백 ' + open : '아이디어 나누기'} on={go(() => nav.setSTab('team'))} />
+        <Quick ic="chart" t="분석" s={'오늘 ' + today + '명 · 피드백 ' + open} on={go(() => nav.setSTab('stats'))} />
       </div>
     </div>
   )
@@ -152,7 +156,7 @@ function Reactions({ S }: { S: string }) {
   if (!L.length) return null
   return (
     <section className="mt-8 px-5">
-      <div className="mb-2 flex items-end justify-between"><h2 className="text-[20px] font-extrabold text-tx">새로 받은 반응</h2><button type="button" onClick={() => { nav.setSTab('team'); setTimeout(() => window.dispatchEvent(new CustomEvent('e3-team', { detail: 'fb' })), 60) }} className="press flex items-center text-[14px] font-bold text-acctx">모두 보기<Ic n="chevR" s={16} w={2.2} /></button></div>
+      <div className="mb-2 flex items-end justify-between"><h2 className="text-[20px] font-extrabold text-tx">새로 받은 반응</h2><button type="button" onClick={() => { nav.setSTab('stats'); setTimeout(() => window.dispatchEvent(new CustomEvent('e3-stats', { detail: 'fb' })), 60) }} className="press flex items-center text-[14px] font-bold text-acctx">모두 보기<Ic n="chevR" s={16} w={2.2} /></button></div>
       <div className="flex flex-col gap-2">{L.map((c, i) => { const w = W.find(x => x.id === c.w)!; const f = c.fb && FB[c.fb]; return (
         <div key={c.id} className="card rise flex items-start gap-3 rounded-card p-3" style={{ '--d': i * 40 + 'ms' } as CSSProperties}>
           <AppIcon w={w} size={38} />

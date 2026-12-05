@@ -2,20 +2,23 @@
 import { type ReactNode } from 'react'
 import { logout, setTheme, useStore, type Theme } from '@/lib/store'
 import { DKO_URL, inDko, openShop, toDko } from '@/lib/bridge'
-import { Avatar, Dot, Seg, cx } from '../kit'
+import { Avatar, Btn, Coin, Dot, Seg, cx } from '../kit'
+import { tcOf } from '@/lib/core'
+import { TcChip } from './Wallet'
 import { Morph, MenuHead, MenuItem, MenuSep, useMorph } from '../morph'
 import { Ic } from '../icons'
 import { useNav } from '../nav'
 
 export default function Head({ title, sub, right, className = '' }: { title: ReactNode; sub?: ReactNode; right?: ReactNode; className?: string }) {
+  const world = useStore(s => s.world)
   return (
     <header className={cx('relative z-10 flex items-end justify-between gap-3 px-5 pb-4 pt-[calc(var(--sat)+20px)]', className)}>
       <div className="head-in min-w-0">
-        {inDko() && <button type="button" onClick={toDko} className="btn sm btn-glass mb-2.5 !h-8 !pl-2 !pr-3"><Ic n="chevL" s={16} w={2.3} />DKO</button>}
+        {inDko() && <span className="mb-2.5 inline-flex"><Btn v="navy" size="sm" icon={<Ic n="chevL" s={16} w={2.3} />} onClick={toDko}>DKO</Btn></span>}
         {sub && <p className="mb-0.5 truncate text-[12.5px] font-bold uppercase tracking-[0.06em] text-tx2">{sub}</p>}
         <h1 className="truncate text-[34px] font-black leading-[1.12] tracking-[-0.035em] text-tx">{title}</h1>
       </div>
-      <div className="flex shrink-0 items-center gap-2 pb-1">{right}<Account /></div>
+      <div className="flex shrink-0 items-center gap-2 pb-1">{right}{world === 'store' && !right && <TcChip />}<Account /></div>
     </header>
   )
 }
@@ -29,12 +32,12 @@ export function Account() {
   const nick = (me && me.nick) || '크루'
   return (
     <>
-      <button ref={m.ref} type="button" aria-label="내 계정" onClick={() => m.open()} className="press grid size-11 place-items-center rounded-[16px] p-[3px] btn-glass"><Avatar m={me} size={36} /></button>
+      <Btn v="navy" size="lg" square label="내 계정" mref={m.ref} className="!h-11 !w-11 !p-[4px]" onClick={() => m.open()} icon={<Avatar m={me} size={36} />} />
       <Morph m={m} place="anchor" width={280} dim={false} label="내 계정">
         <MenuHead>
           <div className="flex items-center gap-3"><Avatar m={me} size={46} />
             <div className="min-w-0"><b className="block truncate text-[17px] font-black text-tx">{nick}</b>
-              <span className="flex items-center gap-1.5 text-[13px] font-bold text-tx2"><Dot size={14} />{((me && me.coins) || 0).toLocaleString()} D-ot</span></div></div>
+              <span className="flex items-center gap-2.5 text-[13px] font-bold text-tx2"><span className="flex items-center gap-1"><Coin size={14} />{tcOf(me).toLocaleString()} TC</span><span className="flex items-center gap-1"><Dot size={14} />{((me && me.coins) || 0).toLocaleString()}</span></span></div></div>
           {mode === 'demo' && <p className="mt-2 rounded-ctl bg-fill px-2.5 py-1.5 text-[11.5px] font-semibold text-tx2">예시 데이터로 둘러보는 중이에요</p>}
         </MenuHead>
         <div className="mi-row px-1.5 pb-1.5" style={{ ['--i' as string]: 0 }}><Seg size="sm" value={theme} onChange={setTheme} options={THEMES} /></div>

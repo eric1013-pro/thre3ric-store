@@ -45,7 +45,7 @@ export default function Search() {
         <label className={cx('glass flex h-12 items-center gap-2.5 rounded-btn px-4 transition-shadow', focus && 'rim-acc')}>
           <Ic n="search" s={19} w={2.1} className="text-tx2" />
           <input ref={inp} value={q} onChange={e => setQ(e.target.value)} onFocus={() => setFocus(true)} onBlur={() => setFocus(false)} enterKeyHint="search" placeholder="앱, 게임, 스튜디오, 태그" className="h-full min-w-0 flex-1 bg-transparent text-[16px] text-tx outline-none placeholder:text-tx3" />
-          {q && <button type="button" aria-label="지우기" onClick={() => { setQ(''); inp.current?.focus() }} className="grid size-6 place-items-center rounded-full bg-tx3/40 text-bg"><Ic n="x" s={13} w={2.8} /></button>}
+          {q && <button type="button" aria-label="지우기" onClick={() => { setQ(''); inp.current?.focus() }} className="grid size-6 place-items-center rounded-[7px] bg-tx3/40 text-bg"><Ic n="x" s={13} w={2.8} /></button>}
         </label>
       </div>
       {res ? (
