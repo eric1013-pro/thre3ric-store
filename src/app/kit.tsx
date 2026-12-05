@@ -49,22 +49,23 @@ export function Gly({ e, className = '' }: { e?: string; className?: string }) {
 }
 
 /** 'wc:img_…' 같은 보관 사진도 알아서 불러와요 */
-export function Img({ src, alt = '', className = '', style, onLoad }: { src?: string | null; alt?: string; className?: string; style?: CSSProperties; onLoad?: () => void }) {
+export function Img({ src, alt = '', className = '', style, onLoad, onError }: { src?: string | null; alt?: string; className?: string; style?: CSSProperties; onLoad?: () => void; onError?: () => void }) {
   const [u, setU] = useState<string | null>(src && !src.startsWith('wc:') ? src : null)
   useEffect(() => { let on = true; if (!src) { setU(null); return } if (!src.startsWith('wc:')) { setU(src); return } setU(null); getImg(src).then(x => on && setU(x)); return () => { on = false } }, [src])
   if (!u) return <span className={cx('skel block', className)} style={style} />
-  return <img src={u} alt={alt} draggable={false} className={cx('fade', className)} style={style} onLoad={onLoad} />
+  return <img src={u} alt={alt} draggable={false} className={cx('fade', className)} style={style} onLoad={onLoad} onError={onError} />
 }
 
 /** 앱 아이콘: 표지 색 두 개 + 위쪽 빛 + 1px 가장자리 */
 export function AppIcon({ w, size = 60, className = '' }: { w?: Partial<Work>; size?: number; className?: string }) {
   const C = (w && w.cover && w.cover.c) || ['#5BAFF9', '#0A1F44']
   const r = Math.round(size * 0.24)
+  const [bad, setBad] = useState<string | null>(null)
   return (
     <span className={cx('relative inline-grid shrink-0 place-items-center overflow-hidden', className)} style={{ width: size, height: size, borderRadius: r, background: C[1], boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.12), 0 6px 16px -10px rgba(0,0,0,.5)' }}>
       <span className="absolute" style={{ left: '-30%', top: '-55%', width: '120%', height: '110%', borderRadius: '50%', background: C[0], opacity: 0.92 }} />
-      {w && w.cover && w.cover.img
-        ? <Img src={w.cover.img} className="relative size-full object-cover" />
+      {w && w.cover && w.cover.img && bad !== w.cover.img
+        ? <Img src={w.cover.img} className="relative size-full object-cover" onError={() => setBad(w.cover!.img!)} />
         : <span className="relative grid place-items-center text-white" style={{ fontSize: size * 0.5, filter: 'drop-shadow(0 2px 6px rgba(0,0,0,.3))' }}><Gly e={w && w.cover && w.cover.e} /></span>}
       <span className="pointer-events-none absolute inset-0" style={{ borderRadius: r, background: 'linear-gradient(180deg,rgba(255,255,255,.22),transparent 40%)' }} />
       {w && w.orig && size >= 26 && <OrigSash size={size} />}
@@ -88,11 +89,12 @@ export function OrigTag({ className = '' }: { className?: string }) {
 
 export function StudioLogo({ S, size = 44 }: { S?: Partial<Studio>; size?: number }) {
   const C = (S && S.col) || ['#5BAFF9', '#0A1F44']
+  const [bad, setBad] = useState<string | null>(null)
   const r = Math.round(size * 0.3)
   return (
     <span className="relative inline-grid shrink-0 place-items-center overflow-hidden text-white" style={{ width: size, height: size, borderRadius: r, background: C[1], fontSize: size * 0.5, boxShadow: 'inset 0 0 0 1px rgba(255,255,255,.14)' }}>
       <span className="absolute inset-x-0 top-0 h-1/2" style={{ background: C[0], opacity: 0.6 }} />
-      {S && S.logo ? <Img src={S.logo} className="relative size-full object-cover" /> : <span className="relative"><Gly e={(S && S.emoji) || '🎮'} /></span>}
+      {S && S.logo && bad !== S.logo ? <Img src={S.logo} className="relative size-full object-cover" onError={() => setBad(S.logo!)} /> : <span className="relative"><Gly e={(S && S.emoji) || '🎮'} /></span>}
     </span>
   )
 }

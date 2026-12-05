@@ -207,9 +207,10 @@ function TabBar({ world, tab, stab }: { world: World; tab: StoreTab; stab: Space
   })
   const tap = (it: TI) => { vib(5); if (mini) { setMini(false); if (it.on) return } it.go() }
   return (
-    <nav ref={wrap} data-w={world} className={cx('tabbar tbn pointer-events-none fixed inset-x-0 bottom-0 z-40 flex items-end justify-center gap-2 px-3 pb-[calc(var(--sab)+8px)]', mini && 'is-mini')}>
-      <div role="tablist" aria-label={world === 'store' ? 'E3 STORE' : 'E3 SPACE'} data-glass-host="" onClick={() => mini && setMini(false)}
-        className={cx('tb rim pointer-events-auto relative isolate flex min-w-0 flex-1 rounded-hero p-[5px]', mini ? 'mini' : 'max-w-[400px]')}>
+    <nav ref={wrap} data-w={world} className={cx('tabbar tbn pointer-events-none fixed inset-x-0 bottom-0 z-40 px-3 pb-[calc(var(--sab)+8px)]', mini && 'is-mini')}>
+      <div className="mx-auto flex w-full max-w-[480px] items-end justify-between gap-2">
+      <div key={world} role="tablist" aria-label={world === 'store' ? 'E3 STORE' : 'E3 SPACE'} data-glass-host="" onClick={() => mini && setMini(false)}
+        className={cx('tb rim pointer-events-auto relative isolate flex min-w-0 flex-1 rounded-hero p-[5px]', mini && 'mini')}>
         <GlassLens value={world + ':' + cur} />
         {items.map((it, i) => (
           <button key={world + it.k} data-k={it.k} type="button" role="tab" aria-selected={it.on} aria-label={it.l} onClick={e => { e.stopPropagation(); tap(it) }}
@@ -224,6 +225,7 @@ function TabBar({ world, tab, stab }: { world: World; tab: StoreTab; stab: Space
         className={cx('tb tb-side rim pointer-events-auto relative grid shrink-0 place-items-center rounded-[22px] text-tx', mini ? 'size-[56px]' : 'size-[64px]')}>
         <span className="tb-ic flex flex-col items-center gap-[3px]"><Ic n={side.ic} s={23} /><span className={cx('tb-l text-[10.5px] font-bold', mini && 'hidden')}>{side.l}</span></span>
       </button>
+      </div>
     </nav>
   )
 }

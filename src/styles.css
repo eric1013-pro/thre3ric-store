@@ -165,7 +165,9 @@ html.playing .tabbar, html.in-page .tabbar { transform: translateY(140%); opacit
 .tb-i .tb-l { transition: opacity .25s ease, max-height .4s var(--swift), margin .4s var(--swift); max-height: 14px; overflow: hidden; }
 /* 스크롤하면 작아져요: 지금 탭 하나만 남고 글자가 숨어요 (올리거나 누르면 다시 펴져요) */
 .tb.mini { max-width: 76px !important; }
-.tb.mini .tb-i:not([aria-selected=true]) { flex-grow: 0; flex-basis: 0; opacity: 0; pointer-events: none; }
+.tb-i { overflow: hidden; }
+.tb.mini .tb-i:not([aria-selected=true]) { flex: 0 0 0px; opacity: 0; pointer-events: none; }
+.tb.mini .tb-i[aria-selected=true] { flex: 0 0 66px; }
 .tb.mini .tb-i { height: 46px !important; }
 .tb.mini .tb-l { opacity: 0; max-height: 0; margin-top: -3px; }
 .tb-side { transition: transform .5s var(--swift), opacity .3s; }

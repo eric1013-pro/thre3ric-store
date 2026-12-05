@@ -135,7 +135,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
       {(w.shots || []).length > 0 && (
         <section className="mt-9">
           <h2 className="mb-3 px-5 text-[21px] font-extrabold text-tx">미리 보기</h2>
-          <div className="no-bar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5">{w.shots!.map((s, i) => <Img key={i} src={s} alt={w.title + ' 화면 ' + (i + 1)} className="h-[360px] shrink-0 snap-start rounded-card object-cover ring-1 ring-line" />)}</div>
+          <div className="no-bar flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-px-5 px-5">{w.shots!.map((s, i) => <Img key={i} onError={() => {}} src={s} alt={w.title + ' 화면 ' + (i + 1)} className="h-[360px] shrink-0 snap-start rounded-card object-cover ring-1 ring-line" />)}</div>
         </section>
       )}
 

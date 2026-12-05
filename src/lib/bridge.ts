@@ -22,7 +22,11 @@ export function inDko() {
   return embedded
 }
 
-const send = (m: any) => { try { window.parent.postMessage(m, location.origin === 'null' ? '*' : location.origin) } catch { window.parent.postMessage(m, '*') } }
+// DKO가 다른 주소(github.io ↔ web.app)에서 띄워도 말이 닿게: 알려 준 출처(po)가 DKO 주소일 때만 그쪽으로 보내요
+const PARENTS = ['https://eric1013-pro.github.io', 'https://overwatche3-6508d.web.app', 'https://overwatche3-6508d.firebaseapp.com']
+let po: string | null = null
+const parentOrigin = () => { if (po) return po; try { const q = new URLSearchParams(location.search).get('po') || sessionStorage.getItem('t3-po') || ''; if (PARENTS.includes(q)) { sessionStorage.setItem('t3-po', q); return (po = q) } } catch { } return (po = location.origin === 'null' ? '*' : location.origin) }
+const send = (m: any) => { try { window.parent.postMessage(m, parentOrigin()) } catch { } }
 
 /** DKO로 돌아가요: DKO 안이면 창을 닫고, 따로 열었으면 DKO로 가요. */
 export function toDko() { if (inDko()) send({ t3: 'close' }); else location.href = DKO_URL }

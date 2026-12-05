@@ -2,6 +2,8 @@
 <html lang="ko" data-theme="dark" class="dark" style="color-scheme:dark;background:#020814">
 <head>
 <meta charset="utf-8" />
+<!-- 층 순서를 맨 먼저 정해요: 유리 키트가 넣는 <style>(@layer components)이 먼저 와도 기본 리셋이 버튼 모양을 덮지 않게 -->
+<style>@layer properties, theme, base, components, utilities;</style>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
 <meta name="theme-color" content="#020814" />
 <meta name="apple-mobile-web-app-capable" content="yes" />

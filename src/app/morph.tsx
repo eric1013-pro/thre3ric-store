@@ -174,8 +174,8 @@ export function grow(el: HTMLElement, fr: Fr, back: boolean): Promise<void> {
   if (!el.animate || matchMedia('(prefers-reduced-motion: reduce)').matches) return Promise.resolve()
   const W = innerWidth, H = innerHeight
   const a = `inset(${fr.y}px ${Math.max(0, W - fr.x - fr.w)}px ${Math.max(0, H - fr.y - fr.h)}px ${fr.x}px round ${fr.r}px)`, z = 'inset(0px 0px 0px 0px round 0px)'
-  const k = [{ clipPath: a, opacity: back ? 0.6 : 1 }, { clipPath: z, opacity: 1 }]
-  const anim = el.animate(back ? [...k].reverse() : k, { duration: back ? 420 : 620, easing: back ? 'cubic-bezier(.4,0,.2,1)' : CARD_SPRING, fill: back ? 'forwards' : 'none' })
+  const k = back ? [{ clipPath: z, opacity: 1 }, { clipPath: a, opacity: 1, offset: 0.7 }, { clipPath: a, opacity: 0 }] : [{ clipPath: a, opacity: 0.5 }, { clipPath: z, opacity: 1 }]
+  const anim = el.animate(k, { duration: back ? 420 : 620, easing: back ? 'cubic-bezier(.4,0,.2,1)' : CARD_SPRING, fill: back ? 'forwards' : 'none' })
   const kids = el.firstElementChild as HTMLElement | null
   if (kids && kids.animate) kids.animate(back ? [{ transform: 'none' }, { transform: `translateY(${(fr.y - 40) * 0.25}px) scale(.94)` }] : [{ transform: `translateY(${(fr.y - 40) * 0.25}px) scale(.94)` }, { transform: 'none' }], { duration: back ? 420 : 620, easing: back ? 'cubic-bezier(.4,0,.2,1)' : CARD_SPRING, fill: back ? 'forwards' : 'none' })
   return anim.finished.then(() => {}, () => {})

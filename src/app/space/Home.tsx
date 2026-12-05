@@ -48,8 +48,7 @@ export default function SpaceHome() {
             </button>
             <div className="min-w-0 flex-1">
               <b className="block truncate text-[22px] font-black tracking-[-0.025em] text-tx">{(me && me.nick) || '크루'}</b>
-              <span className="mt-1 flex items-center gap-1.5 text-[14px] font-bold text-tx2"><span ref={wm.ref} data-mw="" className="inline-flex"><button type="button" onClick={() => wm.open()} className="press flex h-8 items-center gap-1.5 rounded-[10px] bg-accsoft pl-1.5 pr-2.5 text-[14px] font-black text-tx"><Coin size={18} /><Count n={tcOf(me)} /><small className="text-[11px] font-extrabold text-acctx">TC</small></button></span><Dot size={16} /><b className="tabular-nums text-tx">{((me && me.coins) || 0).toLocaleString()}</b> D-ot
-                <button type="button" onClick={openShop} className="press ml-1 rounded-tag bg-accsoft px-2 py-0.5 text-[12px] font-extrabold text-acctx">충전</button></span>
+              <span className="mt-1 flex items-center gap-1.5 text-[14px] font-bold text-tx2"><span ref={wm.ref} data-mw="" className="inline-flex"><button type="button" onClick={() => wm.open()} className="press flex h-8 items-center gap-1.5 rounded-[10px] bg-accsoft pl-1.5 pr-2.5 text-[14px] font-black text-tx"><Coin size={18} /><Count n={tcOf(me)} /><small className="text-[11px] font-extrabold text-acctx">TC</small></button></span><span className="flex items-center gap-1 whitespace-nowrap text-[13px]"><Dot size={15} /><b className="tabular-nums text-tx">{((me && me.coins) || 0).toLocaleString()}</b></span></span>
             </div>
           </div>
           <div className="relative mt-4 grid grid-cols-3 gap-2">
