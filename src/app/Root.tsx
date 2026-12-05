@@ -183,7 +183,7 @@ function TabBar({ world, tab, stab }: { world: World; tab: StoreTab; stab: Space
   useEffect(() => {
     const last = new WeakMap<EventTarget, number>(); let acc = 0
     const f = (e: Event) => {
-      const t = e.target as HTMLElement; if (!t || !(t instanceof HTMLElement) || t.closest('[data-morph],.sheet,[role=dialog]')) return
+      const t = e.target as HTMLElement; if (!t || !(t instanceof HTMLElement) || !t.matches('.tab-scroll, .pg') || t.closest('[role=dialog],[role=menu]')) return
       const y = t.scrollTop, p0 = last.get(t); last.set(t, y); const p = p0 == null ? (y < 900 ? 0 : y) : p0
       const d = y - p
       if (y < 60) { acc = 0; setMini(false); return }
