@@ -5,6 +5,7 @@ import { admin, putImg, useStore } from '@/lib/store'
 import { ago, won, type Order, type RwItem, type T3Cfg } from '@/lib/core'
 import { Avatar, Btn, Coin, Empty, FIELD, Img, Pt, Seg, Select, SheetHead, Switch, cx, nickOf, pickFile, vib } from '../kit'
 import { Ic } from '../icons'
+import { bankLine, bankReady } from '@/config/bank'
 import { Morph, useMorph, useMorphClose } from '../morph'
 import { editPhoto } from '../PhotoEditor'
 import PageHead from './PageHead'
@@ -188,7 +189,7 @@ function Settings() {
           </div>
         ))}
         <button type="button" onClick={() => tc({ packs: [...f.tc.packs, { tc: 100, won: 1000 }] })} className="press mt-1 flex items-center gap-1 text-[13px] font-bold text-acctx"><Ic n="plus" s={14} />묶음 추가</button>
-        <input value={f.tc.bank} onChange={e => tc({ bank: e.target.value.slice(0, 80) })} placeholder="입금 계좌 (은행 · 번호 · 예금주)" className={FIELD + ' mt-2 h-10 text-[14px]'} />
+        <div className="mt-2 flex items-start gap-2 rounded-[12px] bg-fill px-3 py-2.5 text-[12.5px] leading-relaxed text-tx2"><Ic n="info" s={15} className="mt-0.5 shrink-0 text-acctx" /><span>입금 계좌는 저장소의 <code className="rounded-[5px] bg-bg/60 px-1 text-[11.5px] text-tx">src/config/bank.ts</code> 파일에서 직접 적어요. 지금: <b className={bankReady() ? 'text-ok' : 'text-[#F5C04A]'}>{bankReady() ? bankLine() : '비어 있어요 (충전 요청이 잠겨 있어요)'}</b></span></div>
         <label className="mt-2 flex items-center justify-between text-[13.5px] font-bold text-tx2">1 TC를 D-ot 몇 개로?<input type="number" value={f.tc.dotRate} onChange={e => tc({ dotRate: Math.max(1, Math.round(+e.target.value || 1)) })} className={FIELD + ' h-10 !w-24 px-3 text-right text-[14px] font-black'} /></label>
       </Box>
       <Box t="오늘의 앱 배경">

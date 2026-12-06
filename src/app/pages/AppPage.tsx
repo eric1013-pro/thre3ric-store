@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { act, toast, useStore } from '@/lib/store'
 import { APP_URL } from '@/lib/bridge'
 import { ago, avg, isOrig, bytes, catL, fnum, nLikes, nPlayers, nStars, owns, price, roadOf, roadPub, subUrl, tcOf, PHASE, type Comment, type Phase, type Studio, type Sub, type Work } from '@/lib/core'
-import { AppIcon, AppRow, Avatar, Btn, Coin, Empty, IBtn, OrigTag, FIELD, Img, Leaving, SectionHead, Select, SheetHead, SlideConfirm, StarRate, Stars, UpVote, cx, nickOf, vib } from '../kit'
+import { AppIcon, AppRow, Avatar, Btn, Coin, Empty, IBtn, OrigTag, FIELD, Img, Leaving, SectionHead, Select, SheetHead, Sort, SlideConfirm, StarRate, Stars, UpVote, cx, nickOf, vib } from '../kit'
 import { Ic } from '../icons'
 import { Morph, MenuButton, MenuItem, MenuSep, useMorph, useMorphClose, type MorphCtl } from '../morph'
 import { RoadCard } from '../shared/Road'
@@ -169,7 +169,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
           <div className="flex items-center justify-between gap-3"><span className="text-[14px] font-bold text-tx">{myStar ? '내 별점' : '눌러서 평가하기'}</span><StarRate value={myStar} onRate={n => { act.star(w, n); if (!myReview) setAsked(Date.now()) }} size={26} /></div>
           {asked > 0 && <button ref={askBtn} type="button" key={asked} onClick={e => { setAsked(0); write('review', e.currentTarget) }} className="swap-in press mt-2.5 flex w-full items-center justify-between rounded-btn bg-accsoft px-3.5 py-2.5 text-[13.5px] font-bold text-acctx">고마워요! 한 줄 리뷰도 남길까요?<Ic n="chevR" s={16} w={2.4} /></button>}
         </div></>}
-        {reviews.length > 1 && <div className="mt-5 flex items-center justify-between"><span className="text-[14px] font-bold text-tx2">리뷰 {reviews.length}</span><Select label="리뷰 정렬" value={rvSort} onChange={setRvSort} options={[{ value: 'new', label: '최신순', icon: 'clock' }, { value: 'hi', label: '별점 높은 순', icon: 'star' }, { value: 'lo', label: '별점 낮은 순', icon: 'chevD' }]} /></div>}
+        {reviews.length > 1 && <div className="mt-5 flex items-center justify-between"><span className="text-[14px] font-bold text-tx2">리뷰 {reviews.length}</span><Sort label="리뷰 정렬" value={rvSort} onChange={setRvSort} options={[{ value: 'new', label: '최신순', icon: 'clock' }, { value: 'hi', label: '별점 높은 순', icon: 'star' }, { value: 'lo', label: '별점 낮은 순', icon: 'chevD' }]} /></div>}
         <div className="mt-3 flex flex-col gap-3">
           {reviews.length ? reviews.slice(0, 6).map((x, i) => <Leaving key={x.id} gone={!!gone[x.id]}><Review x={x} nick={nickOf(members, x.uid, me)} star={(w.stars || {})[x.uid]} mine={x.uid === uid} i={i} fresh={x.at > born.current} onRemove={() => remove(x.id)} /></Leaving>)
             : <p className="py-4 text-center text-[14px] text-tx2">아직 리뷰가 없어요. 첫 리뷰를 남겨 주세요.</p>}
@@ -180,7 +180,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
       <section className="mt-10 px-5">
         <div className="mb-3 flex items-end justify-between"><h2 className="text-[21px] font-extrabold text-tx">피드백 <small className="text-[14px] font-bold text-tx3">{nFbOpen}개 열림</small></h2>
           <button type="button" onClick={e => write('fb', e.currentTarget)} className="btn sm btn-soft"><Ic n="plus" s={15} w={2.4} />남기기</button></div>
-        {cms.some(x => x.w === w.id && x.fb) && <div className="mb-3 flex justify-end"><Select label="피드백 보기" value={fbView} onChange={setFbView} options={[{ value: 'top', label: '공감 많은 순', icon: 'arrowUp' }, { value: 'new', label: '최신순', icon: 'clock' }, { value: 'bug', label: '버그만', icon: 'flag' }, { value: 'idea', label: '제안만', icon: 'idea' }, { value: 'love', label: '칭찬만', icon: 'heart' }]} /></div>}
+        {cms.some(x => x.w === w.id && x.fb) && <div className="mb-3 flex justify-end"><Sort label="피드백 보기" value={fbView} onChange={setFbView} options={[{ value: 'top', label: '공감 많은 순', icon: 'arrowUp' }, { value: 'new', label: '최신순', icon: 'clock' }, { value: 'bug', label: '버그만', icon: 'flag' }, { value: 'idea', label: '제안만', icon: 'idea' }, { value: 'love', label: '칭찬만', icon: 'heart' }]} /></div>}
         <div className="flex flex-col gap-2">
           {fbs.length ? fbs.slice(0, 5).map((x, i) => {
             const up = !!(x.ups || {})[uid || '']; const T = FB[x.fb || 'idea'] || FB.idea
@@ -251,21 +251,38 @@ function OrigStory({ w, S }: { w: Work; S?: Studio }) {
 
 /** 사기: THRE3RIC COIN으로 밀어서 결제 (모자라면 지갑에서 충전 요청) */
 function Buy({ w }: { w: Work }) {
-  const me = useStore(s => s.me)
+  const me = useStore(s => s.me), studios = useStore(s => s.studios)
   const nav = useNav(), close = useMorphClose()
   const [done, setDone] = useState(false)
   const p = price(w), have = tcOf(me)
   const [start] = useState(have)
   const short = have < p && !done
+  const S = studios.find(x => x.id === w.studio)
+  const b0 = done ? start : have, b1 = Math.max(0, b0 - p)
   return (
     <div>
-      <SheetHead title={w.title} sub={done ? '내 앱에 들어왔어요. 언제든 바로 열 수 있어요.' : p + ' THRE3RIC COIN으로 사면 언제든 바로 열 수 있어요.'} icon={<AppIcon w={w} size={52} />} />
-      <div className="flex items-center justify-between rounded-btn bg-fill px-4 py-3 text-[14px]"><span className="text-tx2">내 THRE3RIC COIN</span><b className={cx('flex items-center gap-1.5 tabular-nums', short ? 'text-bad' : 'text-tx')}><Coin size={16} />{(done ? start : have).toLocaleString()} → {Math.max(0, (done ? start : have) - p).toLocaleString()}</b></div>
+      <div className={cx('buy-hero relative -mx-1 mb-4 overflow-hidden rounded-[22px] p-4', done && 'is-done')} style={{ '--a': (w.cover && w.cover.c && w.cover.c[0]) || '#5BAFF9', '--b': (w.cover && w.cover.c && w.cover.c[1]) || '#0A1F44' } as CSSProperties}>
+        <span aria-hidden className="lg-blob" />
+        <div className="relative flex items-center gap-3.5">
+          <span className={cx('relative', done && 'ok-pop')}><AppIcon w={w} size={60} />{done && <span className="absolute -bottom-1 -right-1 grid size-6 place-items-center rounded-[8px] bg-[#2FBF71] text-white ring-2 ring-[var(--c-card)]"><Ic n="check" s={14} w={3} /></span>}</span>
+          <span className="min-w-0 flex-1"><b className="block truncate text-[19px] font-black text-white">{w.title}</b><small className="block truncate text-[12.5px] font-semibold text-white/70">{S ? S.name : ''} · {catL(w.cat)}</small></span>
+          <span className="text-right"><b className="flex items-center justify-end gap-1 text-[24px] font-black tabular-nums leading-none text-white"><Coin size={20} />{p}</b><small className="text-[11px] font-bold text-white/60">THRE3RIC COIN</small></span>
+        </div>
+      </div>
+      {done ? <p className="swap-in mb-3 text-center text-[14px] font-bold text-tx">내 앱에 들어왔어요 · 언제든 바로 열 수 있어요</p>
+        : <p className="mb-3 text-[13px] leading-relaxed text-tx2">한 번 사면 계속 열 수 있어요. 새 버전이 나와도 다시 사지 않아요.</p>}
+      <dl className="grid grid-cols-[1fr_auto] gap-y-2 rounded-[16px] bg-fill px-4 py-3 text-[13.5px]">
+        <dt className="text-tx2">내 THRE3RIC COIN</dt><dd className="flex items-center justify-end gap-1 font-bold tabular-nums text-tx"><Coin size={14} />{b0.toLocaleString()}</dd>
+        <dt className="text-tx2">결제</dt><dd className="font-bold tabular-nums text-tx">− {p.toLocaleString()}</dd>
+        <i className="col-span-2 h-px bg-line" />
+        <dt className="font-bold text-tx">{done ? '남은 코인' : '결제 후'}</dt><dd className={cx('flex items-center justify-end gap-1 text-[15px] font-black tabular-nums', short ? 'text-bad' : 'text-tx')}><Coin size={15} />{short ? (p - have).toLocaleString() + ' 모자라요' : b1.toLocaleString()}</dd>
+      </dl>
       <div className="mt-4">
         {short ? <ShortTc need={p} />
-          : <SlideConfirm okLabel="구매 완료" busyLabel="결제하는 중" onConfirm={async () => { await act.buy(w); setDone(true) }}>{'밀어서 ' + p + ' TC 결제'}</SlideConfirm>}
+          : done ? <Btn v="acc" className="swap-in w-full" wrap="w-full" icon={<Ic n="play" s={17} fill />} onClick={() => { close(); setTimeout(() => nav.run(w), 420) }}>바로 열기</Btn>
+          : <SlideConfirm okLabel="구매 완료" busyLabel="결제하는 중" onConfirm={async () => { await act.buy(w); setTimeout(() => setDone(true), 450) }}>{'밀어서 ' + p + ' COIN 결제'}</SlideConfirm>}
       </div>
-      {done && <Btn v="acc" className="swap-in mt-3 w-full" wrap="w-full" icon={<Ic n="play" s={17} fill />} onClick={() => { close(); setTimeout(() => nav.run(w), 420) }}>바로 열기</Btn>}
+      {!done && <p className="mt-2.5 text-center text-[11.5px] text-tx3">결제한 코인은 만든 스튜디오의 수익으로 기록돼요</p>}
     </div>
   )
 }

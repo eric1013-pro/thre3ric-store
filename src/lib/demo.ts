@@ -57,7 +57,7 @@ export function demoSeed() {
   const config = [{ id: 't3', rw: { open: true, banner: { t: 'TRICK REWARD 상점 오픈!', s: '게임을 플레이하고, 다양한 리워드를 교환하세요!' }, rate: { first: 10, work: 300, day: 1000 },
     items: [it('i1', '버거 세트 쿠폰', 'food', 15000, { tag: 'limit', stock: 5, desc: '버거 · 감자튀김 · 음료 세트' }), it('i2', '아이스 아메리카노', 'food', 12000, { tag: 'hot' }), it('i3', '앱 마켓 기프트카드 1만원', 'card', 10000), it('i4', '간편결제 포인트 7천원', 'card', 7000, { tag: 'new' }),
       it('i5', '문화상품권 1만원', 'voucher', 7000), it('i6', '배달 쿠폰 1만원', 'voucher', 8000), it('i7', '랜덤 게임 아이템 쿠폰', 'game', 5000, { tag: 'hot' }), it('i8', 'DKO 프리미엄 패스 1주', 'game', 3000, { tag: 'new', stock: 20 })] },
-    tc: { bank: '카카오뱅크 3333-00-0000000 (THRE3RIC)', dotRate: 10 }, look: { today: 'aurora' } }]
+    tc: { bank: '', dotRate: 10 }, look: { today: 'aurora' } }]
   const orders = [
     { id: 'o1', uid: 'u2', nick: '하늘', kind: 't3rw', status: 'pending', item: { id: 'i7', name: '랜덤 게임 아이템 쿠폰', pts: 5000, img: null, cat: 'game' }, pts: 5000, memo: '', code: 'RQ2K8D', createdAt: t - 3 * H },
     { id: 'o2', uid: 'u3', nick: '보라색오리', kind: 't3tc', status: 'pending', tc: 550, won: 5000, depositor: '김보라', code: 'TX81LM', coins: 0, createdAt: t - 5 * H },

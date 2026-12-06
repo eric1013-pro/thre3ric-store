@@ -2,7 +2,7 @@
 import { useState, type CSSProperties } from 'react'
 import { act, useStore } from '@/lib/store'
 import { ago, avg, bytes, catL, fnum, nLikes, nPlayers, price } from '@/lib/core'
-import { AppIcon, Leaving, OgChip, Seg, Select, cx } from '../kit'
+import { AppIcon, Leaving, OgChip, Seg, Select, Sort, cx } from '../kit'
 import { Ic } from '../icons'
 import { NewsCard, newsOf } from '../shared/News'
 import { useNav } from '../nav'
@@ -37,7 +37,7 @@ export default function Works() {
               <span className="relative"><b className="block text-[18px] font-black text-tx">새 작품 올리기</b><small className="text-[13px] text-tx2">HTML 파일 · 코드 붙여넣기 · 사이트 연결</small></span>
             </button>
           </div>
-          {W.length > 1 && <div className="mt-6 flex items-center justify-between px-5"><span className="text-[14px] font-bold text-tx2">올린 작품 {W.length}</span><Select label="정렬" value={so} onChange={setSo} options={SORT} /></div>}
+          {W.length > 1 && <div className="mt-6 flex items-center justify-between px-5"><span className="text-[14px] font-bold text-tx2">올린 작품 {W.length}</span><Sort label="정렬" value={so} onChange={setSo} options={SORT} /></div>}
           <div className="mt-3 flex flex-col gap-2.5 px-5">
             {W.map((w, i) => (
               <div key={w.id} className="card rise rounded-card p-3" style={{ '--d': i * 35 + 'ms' } as CSSProperties}>

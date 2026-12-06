@@ -481,3 +481,32 @@ input[type=range].rng::-moz-range-thumb { width: 26px; height: 26px; border: 0; 
 [data-w=space] .tab-scroll.space-sky { background: transparent; }
 
 @media (prefers-reduced-motion: reduce) { .lg-blob, .hbg *, .world-cosmos *, [class^=bgp-] { animation: none !important; } }
+
+/* ═══ 밀어서 확인 (GlassSlideToConfirm) · 트릭 곡률 ═══ */
+.g-slide [data-glass-host], .g-slide [data-glass-slide=bed], .g-slide [data-glass-slide=done] { border-radius: 18px !important; }
+.g-slide [data-glass-slide=fill] { border-radius: 15px !important; }
+.g-slide [data-glass-slide=label] { font-weight: 800; color: var(--c-tx2); }
+.g-slide [data-glass-slide=bed] { background: var(--c-fill) !important; box-shadow: inset 0 0 0 1px var(--c-line); }
+
+/* ═══ 충전 묶음 · 입금 계좌 카드 · 영수증 ═══ */
+.tc-pack { transition: background-color .3s, box-shadow .3s, transform .45s var(--swift); }
+.tc-pack.on { background: color-mix(in oklab, var(--c-acc) 14%, var(--c-card)); transform: translateY(-2px); box-shadow: 0 14px 30px -18px color-mix(in oklab, var(--c-acc) 70%, transparent); }
+.tc-pack-glow { position: absolute; right: -30px; top: -40px; width: 110px; height: 110px; border-radius: 36px; background: radial-gradient(circle, color-mix(in oklab, var(--c-acc) 45%, transparent), transparent 70%); animation: lgDrift 9s ease-in-out infinite alternate; }
+.bank-card { background: linear-gradient(135deg, #2F8CF0 0%, #134C9C 55%, #0A2552 100%); box-shadow: 0 16px 34px -20px rgba(31,139,255,.8), inset 0 1px 0 rgba(255,255,255,.18); }
+.bank-shine { position: absolute; inset: 0; background: linear-gradient(115deg, transparent 30%, rgba(255,255,255,.14) 46%, transparent 60%); background-size: 260% 100%; animation: bankShine 7s ease-in-out infinite; }
+@keyframes bankShine { 0%, 60% { background-position: 120% 0; } 100% { background-position: -40% 0; } }
+.rcpt-top { background: radial-gradient(80% 90% at 50% 0%, color-mix(in oklab, var(--color-ok) 14%, transparent), transparent 70%); }
+.rcpt-cut { height: 14px; margin: 0 12px; background: radial-gradient(circle at 7px 7px, var(--c-bg) 6px, transparent 6.5px) 0 0 / 18px 14px repeat-x; opacity: .9; border-top: 1px dashed var(--c-line); }
+.trk-wait { background: linear-gradient(90deg, var(--c-acc) 0 30%, var(--c-fill) 30%); background-size: 200% 100%; animation: trkWait 1.6s ease-in-out infinite; }
+@keyframes trkWait { 0% { background-position: 100% 0; } 100% { background-position: 0 0; } }
+
+.buy-hero { background: linear-gradient(140deg, var(--a) -30%, var(--b) 70%); isolation: isolate; }
+.buy-hero .lg-blob { opacity: .55; }
+.buy-hero.is-done { box-shadow: inset 0 0 0 2px rgba(47,191,113,.55); }
+
+/* ═══ 정렬 (GlassSelect) · 트릭 곡률로 ═══ */
+.g-sel [data-glass-host] { height: 38px !important; border-radius: 12px !important; padding-left: 13px !important; padding-right: 10px !important; gap: 8px; font-size: 13.5px !important; font-weight: 700 !important; color: var(--c-tx) !important; border-color: var(--c-line) !important; background: color-mix(in oklab, var(--c-card) 70%, transparent) !important; }
+.g-sel [data-glass-host] svg { color: var(--c-acctx); opacity: 1 !important; }
+[data-glass-popup] { border-radius: 20px !important; }
+[data-glass-popup] [role=option] { border-radius: 13px !important; font-weight: 600; }
+[data-glass-popup] [role=option][data-selected] { color: var(--c-acctx); }

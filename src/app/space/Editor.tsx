@@ -7,8 +7,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { act, bytesOf, space, ST_MAX, toast, useStore, type Draft } from '@/lib/store'
 import { ST_CAT, bytes, catL, price, type Work } from '@/lib/core'
 import { GLY_KEYS } from '@/lib/sandbox'
-import { AppIcon, Btn, Coin, OgChip, FIELD, Gly, SheetHead, SlideConfirm, StudioLogo, Switch, cx, pickFile, vib } from '../kit'
+import { AppIcon, Btn, Coin, OgChip, FIELD, Gly, Seg, SheetHead, SlideConfirm, StudioLogo, Switch, cx, pickFile, vib } from '../kit'
 import { Ic } from '../icons'
+import { APP_URL } from '@/lib/bridge'
 import { Morph, useMorph, useMorphClose } from '../morph'
 import { editPhoto } from '../PhotoEditor'
 import { useNav } from '../nav'
@@ -306,10 +307,18 @@ function StepInfo({ d, up, old }: { d: Draft; up: (p: Partial<Draft>) => void; o
         <div className="flex flex-wrap gap-1.5">{d.tags.map(t => <button key={t} type="button" onClick={() => up({ tags: d.tags.filter(x => x !== t) })} className="ed-pop press flex h-8 items-center gap-1 rounded-ctl bg-accsoft px-2.5 text-[13px] font-bold text-acctx">#{t}<Ic n="x" s={12} /></button>)}</div>
         {d.tags.length < 6 && <form onSubmit={e => { e.preventDefault(); addTag() }} className="mt-2 flex gap-2"><input value={tag} onChange={e => setTag(e.target.value)} placeholder="#레이싱" enterKeyHint="done" className={FIELD + ' h-11 text-[15px]'} /><button type="submit" className="btn md btn-fill">추가</button></form>}
       </Card>
-      <Card t="가격" sub="THRE3RIC COIN(TC) · THRE3RIC 작품 어디서나 쓰는 코인이에요">
-        <div className="grid grid-cols-3 gap-2">{PRICES.map(p => <button key={p} type="button" onClick={() => { up({ price: p }); vib(4) }} className={cx('btn md transition-colors duration-200', d.price === p ? 'btn-acc' : 'btn-fill')}>{p ? <><Coin size={15} />{p}</> : '무료'}</button>)}</div>
-        <label className="mt-3 flex items-center gap-2 text-[13px] font-semibold text-tx2">직접 적기<input type="number" inputMode="numeric" min={0} max={500} value={d.price || ''} onChange={e => up({ price: Math.max(0, Math.min(500, Math.round(+e.target.value || 0))) })} placeholder="0" className={FIELD + ' h-10 !w-28 px-3 text-[15px] font-bold'} />TC</label>
-        <p className="mt-2 text-[12px] leading-relaxed text-tx3">게임 안에서 아이템을 팔 때도 같은 코인을 써요: <code className="rounded-[5px] bg-fill px-1 text-[11.5px] text-tx2">parent.postMessage(&#123; t3pay: &#123; id, n: 5, item: '부스터' &#125; &#125;, '*')</code></p>
+      <Card t="가격" sub="THRE3RIC COIN · THRE3RIC 작품 어디서나 쓰는 코인이에요">
+        <Seg value={d.price ? 'paid' : 'free'} onChange={(v: string) => { up({ price: v === 'free' ? 0 : d.price || 10 }); vib(5) }} options={[{ value: 'free', label: <><Ic n="gift" s={15} />무료</> }, { value: 'paid', label: <><Coin size={15} />유료 앱</> }]} />
+        {d.price > 0 && <div className="swap-in mt-3">
+          <div className="grid grid-cols-5 gap-1.5">{PRICES.filter(Boolean).map(p => <button key={p} type="button" onClick={() => { up({ price: p }); vib(4) }} className={cx('press flex h-[52px] flex-col items-center justify-center rounded-[13px] ring-1 transition-colors duration-200', d.price === p ? 'bg-accsoft text-acctx ring-acc' : 'bg-fill text-tx ring-line')}><b className="flex items-center gap-1 text-[15px] font-black"><Coin size={13} />{p}</b><small className="text-[10px] font-bold opacity-60">약 {(p * 10).toLocaleString()}원</small></button>)}</div>
+          <label className="mt-2.5 flex items-center gap-2 rounded-[13px] bg-fill px-3 ring-1 ring-line focus-within:ring-acc"><span className="text-[12.5px] font-bold text-tx2">직접 적기</span><input type="number" inputMode="numeric" min={1} max={500} value={d.price || ''} onChange={e => up({ price: Math.max(0, Math.min(500, Math.round(+e.target.value || 0))) })} className="h-11 min-w-0 flex-1 bg-transparent text-right text-[16px] font-black tabular-nums text-tx outline-none" /><span className="text-[12.5px] font-bold text-tx3">COIN</span></label>
+          <div className="mt-3 flex items-center gap-3 rounded-[14px] bg-fill px-3 py-2.5"><span className="text-[12px] font-bold text-tx2">STORE에서</span><span className="flex-1" /><span className="btn-acc flex h-8 items-center gap-1 rounded-ctl px-3.5 text-[13.5px] font-extrabold text-white"><Coin size={13} />{d.price}</span><Ic n="arrowR" s={14} className="text-tx3" /><span className="flex h-8 items-center rounded-ctl bg-accsoft px-3.5 text-[13.5px] font-extrabold text-acctx">열기</span></div>
+          <p className="mt-2 text-[12px] leading-relaxed text-tx3">크루가 밀어서 결제하면 바로 열려요. 판매 기록은 [분석]에 모여요. 나와 스튜디오 멤버는 무료로 열려요.</p>
+        </div>}
+        <details className="ed-more mt-3 rounded-[14px] bg-fill px-3.5 py-2.5"><summary className="cursor-pointer text-[13px] font-bold text-tx2">게임 안에서 아이템 팔기 (THRE3RIC SDK)</summary>
+          <pre className="mt-2 overflow-x-auto rounded-[10px] bg-bg/60 p-2.5 text-[11.5px] leading-relaxed text-tx2">{'<script src="' + APP_URL + 't3.js"></script>\nconst r = await T3.pay(5, \'부스터 x3\')\nif (r.ok) giveBooster()\nawait T3.reward(10, \'3분 기록 달성\') // TRICK 포인트'}</pre>
+          <p className="mt-1.5 text-[11.5px] leading-relaxed text-tx3">E3 안에서는 결제 창이 뜨고, E3 밖에서는 작은 결제 창이 열려요. 크루가 밀어야만 결제돼요.</p>
+        </details>
       </Card>
       <Card t="오리지널" sub="기획부터 공개까지 공들여 만든 작품에 붙여요 · 운영진 심사 뒤에 띠가 붙어요" right={old && old.orig ? <OgChip w={old} /> : undefined}>
         {old && old.orig && old.ogSt === 'no' && old.ogWhy && <p className="mb-3 rounded-[12px] bg-[#FF8A9A]/12 px-3 py-2 text-[12.5px] leading-relaxed text-[#FF8A9A]"><b>반려 사유</b> · {old.ogWhy}<br /><span className="text-tx2">제작 이야기를 보완해서 저장하면 다시 심사해요.</span></p>}

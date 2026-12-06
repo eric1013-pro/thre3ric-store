@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react'
 import { space, useStore } from '@/lib/store'
 import { PHASE, ago, avg, dayLabel, fnum, nStars, nTesters, returning, roadOf, series, sumSeries, type Comment, type Phase, type Road, type Studio, type Work } from '@/lib/core'
-import { AppIcon, Avatar, Empty, FIELD, Seg, Select, cx, nickOf, vib } from '../kit'
+import { AppIcon, Avatar, Empty, FIELD, Seg, Select, Sort, cx, nickOf, vib } from '../kit'
 import { Ic } from '../icons'
 import { useNav } from '../nav'
 import Head from '../shared/Head'
@@ -135,7 +135,7 @@ export function Feedback({ S }: { S: Studio }) {
           <span className="grid size-9 place-items-center rounded-ctl" style={{ color: T[k][1], background: T[k][1] + '22' }}><Ic n={T[k][2]} s={18} /></span>
           <span><b className="block text-[19px] font-black leading-none tabular-nums text-tx">{n(k)}</b><small className="text-[12px] font-bold text-tx2">{T[k][0]}</small></span>
         </button>))}</div>
-      <div className="mt-4 flex items-center justify-between px-5"><span className="text-[14px] font-bold text-tx2">{L.length}개</span><Select label="피드백 보기" value={v} onChange={setV} options={VIEW} /></div>
+      <div className="mt-4 flex items-center justify-between px-5"><span className="text-[14px] font-bold text-tx2">{L.length}개</span><Sort label="피드백 보기" value={v} onChange={setV} options={VIEW} /></div>
       <div className="mt-3 flex flex-col gap-2.5 px-5">
         {L.map((c, i) => <FbItem key={c.id} c={c} i={i} rd={c.rd ? roadOf(S).find(r => r.id === c.rd) : undefined} w={W.find(x => x.id === c.w)!} replies={cms.filter(r => r.re === c.id).sort((a, b) => a.at - b.at)} star={(W.find(x => x.id === c.w)?.stars || {})[c.uid]} />)}
         {!L.length && <Empty icon={v === 'open' ? 'inbox' : 'chat'} mood={v === 'open' ? 'happy' : 'calm'} t={v === 'open' ? '처리할 피드백이 없어요' : '여기엔 아직 없어요'} sub={v === 'open' ? '깔끔해요! 새 피드백이 오면 여기에 모여요.' : undefined} />}

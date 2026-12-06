@@ -6,7 +6,9 @@ import { getImg, useStore } from '@/lib/store'
 import { Ic } from './icons'
 import { Mascot } from './Mascot'
 import { Morph, useMorph, useMorphClose } from './morph'
-import { GlassButton, GlassCard, GlassLayer, GlassLens } from '@/components/liquid-glass'
+import { GlassButton, GlassCard, GlassLayer, GlassLens, GlassSlideToConfirm } from '@/components/liquid-glass'
+import { GlassSelect } from '@/components/liquid-glass/glass-select'
+import { Switch as GSwitch } from '@/components/liquid-glass/controls/Switch'
 
 export const cx = (...a: (string | false | null | undefined | 0)[]) => a.filter(Boolean).join(' ')
 export const vib = (p: number | number[]) => { try { navigator.vibrate?.(p) } catch { } }
@@ -262,6 +264,15 @@ export function Select<T extends string>({ value, onChange, options, className =
     </>
   )
 }
+/** 정렬 고르기: Liquid Glass 키트의 GlassSelect (목록이 버튼에서 자라나와요) */
+export function Sort<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: string }[]; label?: string }) {
+  return (
+    <span className="g-sel inline-flex">
+      <GlassSelect label={<span className="sr-only">{label || '정렬'}</span>} value={value} onValueChange={v => { if (v) { vib(5); onChange(v as T) } }} className="!w-auto !gap-0"
+        options={options.map(o => ({ value: o.value, label: <span className="flex items-center gap-2">{o.icon && <Ic n={o.icon} s={15} />}{o.label}</span> }))} />
+    </span>
+  )
+}
 function SelectList({ options, value, onPick }: { options: { value: string; label: string; icon?: string }[]; value: string; onPick: (v: string) => void }) {
   const close = useMorphClose()
   return <div role="listbox">{options.map((o, i) => (
@@ -271,15 +282,14 @@ function SelectList({ options, value, onPick }: { options: { value: string; labe
     </button>))}</div>
 }
 
-/** iOS 느낌 스위치 */
+/** 유리 스위치 (Liquid Glass 키트의 Switch: 누르거나 끌면 손잡이가 투명 렌즈로 부풀어 트랙을 굴절해요) */
 export function Switch({ checked, onChange, label, sub }: { checked: boolean; onChange: (v: boolean) => void; label?: ReactNode; sub?: ReactNode }) {
+  const set = (v: boolean) => { if (v !== checked) { onChange(v); vib(6) } }
   return (
-    <button type="button" role="switch" aria-checked={checked} onClick={() => { onChange(!checked); vib(6) }} className="flex w-full items-center gap-3 text-left">
-      {(label || sub) && <span className="min-w-0 flex-1"><b className="block text-[15px] font-bold text-tx">{label}</b>{sub && <small className="block text-[12.5px] leading-snug text-tx2">{sub}</small>}</span>}
-      <span className={cx('relative h-[31px] w-[51px] shrink-0 rounded-[11px] transition-colors duration-300', checked ? 'bg-acc' : 'bg-fill ring-1 ring-line')}>
-        <span className="sw-knob absolute top-[2px] h-[27px] w-[27px] rounded-[9px] bg-white shadow-[0_3px_8px_rgba(0,0,0,.25)]" style={{ left: checked ? 22 : 2 }} />
-      </span>
-    </button>
+    <div className="flex w-full items-center gap-3 text-left">
+      {(label || sub) && <span role="presentation" onClick={() => set(!checked)} className="min-w-0 flex-1 cursor-pointer"><b className="block text-[15px] font-bold text-tx">{label}</b>{sub && <small className="block text-[12.5px] leading-snug text-tx2">{sub}</small>}</span>}
+      <span className="g-switch inline-flex shrink-0"><GSwitch checked={checked} onChange={set} label="" size="md" color="#2F8CF0" /></span>
+    </div>
   )
 }
 
@@ -297,26 +307,15 @@ export function Range({ value, onChange, min = 0, max = 100, step = 1, label, sh
 export const FIELD = 'w-full rounded-btn bg-fill px-4 text-[16px] text-tx outline-none ring-1 ring-line transition-shadow placeholder:text-tx3 focus:ring-2 focus:ring-acctx/60'
 
 /** 밀어서 확인 (유리 손잡이) */
-export function SlideConfirm({ children, onConfirm, okLabel = '완료', busyLabel = '처리하는 중', disabled }: { children: ReactNode; onConfirm: () => Promise<void>; okLabel?: string; busyLabel?: string; disabled?: boolean }) {
-  const box = useRef<HTMLDivElement>(null)
-  const [x, setX] = useState(0), [st, setSt] = useState<'idle' | 'drag' | 'busy' | 'ok'>('idle')
-  const start = useRef(0), max = () => (box.current ? box.current.offsetWidth - 56 : 200)
-  const go = async () => { setSt('busy'); setX(max()); vib(10); try { await onConfirm(); setSt('ok'); vib([10, 40, 16]) } catch { setSt('idle'); setX(0); vib([20, 40, 20]) } }
+/** 밀어서 확인 (Liquid Glass 키트의 GlassSlideToConfirm: 유리 손잡이가 끌리며 늘어나고, 끝에서 체크로 바뀌어요). 결제 · 공유 · 공개 · 교환이 모두 이걸 써요 */
+export function SlideConfirm({ children, onConfirm, okLabel = '완료', busyLabel = '처리하는 중', disabled, tone = 'acc' }: { children: ReactNode; onConfirm: () => Promise<void>; okLabel?: string; busyLabel?: string; disabled?: boolean; tone?: 'acc' | 'gold' | 'ok' }) {
   return (
-    <div ref={box} className={cx('relative h-14 select-none overflow-hidden rounded-[18px] bg-fill ring-1 ring-line', disabled && 'opacity-50')}>
-      <span className="absolute inset-y-0 left-0 rounded-[18px] bg-accsoft" style={{ width: x + 56, transition: st === 'drag' ? 'none' : 'width .45s cubic-bezier(.3,1.3,.5,1)' }} />
-      <span className={cx('pointer-events-none absolute inset-0 grid place-items-center pl-12 text-[15px] font-extrabold transition-opacity', st === 'ok' ? 'text-ok' : 'text-tx2')} style={{ opacity: st === 'drag' ? Math.max(.15, 1 - x / max()) : 1 }}>
-        {st === 'busy' ? busyLabel : st === 'ok' ? okLabel : children}
-      </span>
-      <span role="slider" aria-valuenow={x} tabIndex={0} aria-label={typeof children === 'string' ? children : '밀어서 확인'}
-        onKeyDown={e => { if (!disabled && st === 'idle' && (e.key === 'Enter' || e.key === ' ')) go() }}
-        onPointerDown={e => { if (disabled || st === 'busy' || st === 'ok') return; (e.target as HTMLElement).setPointerCapture(e.pointerId); start.current = e.clientX - x; setSt('drag') }}
-        onPointerMove={e => { if (st !== 'drag') return; setX(Math.max(0, Math.min(max(), e.clientX - start.current))) }}
-        onPointerUp={() => { if (st !== 'drag') return; if (x > max() * 0.82) go(); else { setSt('idle'); setX(0) } }}
-        data-glass-host="" className="absolute left-1 top-1 grid h-12 w-12 place-items-center rounded-[14px] bg-acc text-white" style={{ transform: `translateX(${x}px)`, transition: st === 'drag' ? 'none' : 'transform .45s cubic-bezier(.3,1.3,.5,1)', touchAction: 'none' }}>
-        <GlassLayer material="tinted" pull={false} swell={st !== 'drag'} />
-        <span className="relative z-10 grid place-items-center">{st === 'busy' ? <Ic n="refresh" s={20} className="spin" /> : st === 'ok' ? <Ic n="check" s={22} w={2.6} className="ok-pop" /> : <Ic n="arrowR" s={21} w={2.3} />}</span>
-      </span>
+    <div className={cx('g-slide', 'g-slide-' + tone)}>
+      <GlassSlideToConfirm size="lg" hint={!disabled} disabled={disabled} resetAfter={0} pendingLabel={busyLabel} successLabel={okLabel} errorLabel="다시 밀어 주세요"
+        fillClassName={tone === 'gold' ? 'bg-[#F5C04A] text-[#3A2400]' : tone === 'ok' ? 'bg-[#2FBF71] text-white' : 'bg-[#2F8CF0] text-white'}
+        onConfirm={async () => { vib(10); await onConfirm(); vib([10, 40, 16]) }} onConfirmError={() => vib([20, 40, 20])}>
+        {typeof children === 'string' ? children : String(children ?? '밀어서 확인')}
+      </GlassSlideToConfirm>
     </div>
   )
 }
