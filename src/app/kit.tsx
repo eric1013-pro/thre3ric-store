@@ -24,11 +24,13 @@ export function Btn({ v = 'acc', size = 'lg', icon, children, className = '', wr
   onClick?: (e: any) => any; disabled?: boolean; label?: string; type?: 'button' | 'submit'; [k: string]: any
 }) {
   let el: ReactNode
+  // 정사각 버튼: 너비를 따로 준 경우(!w-11 등)엔 기본 너비를 빼서 높이 = 너비가 되게
+  const sq = square && (/(^|\s)!w-/.test(className) ? '!px-0 !gap-0 aspect-square' : SQ[size] + ' !gap-0 aspect-square')
   if (v === 'soft' || v === 'fill') {
-    el = <button type={type} aria-label={label} disabled={disabled} onClick={onClick} className={cx('btn', size !== 'lg' && size, v === 'soft' ? 'btn-soft' : 'btn-fill', square && SQ[size], className)} {...rest}>{icon}{children}</button>
+    el = <button type={type} aria-label={label} disabled={disabled} onClick={onClick} className={cx('btn', size !== 'lg' && size, v === 'soft' ? 'btn-soft' : 'btn-fill', sq, className)} {...rest}>{icon}{children}</button>
   } else {
     el = <GlassButton material={v === 'glass' ? 'clear' : 'tinted'} size={size} pull={pull} icon={icon} iconPosition="start" aria-label={label} disabled={disabled} type={type} onClick={onClick}
-      className={cx(RAD[size], 'font-extrabold', v === 'glass' ? 'g-clear' : TINT[v], square && SQ[size], size === 'lg' && 'text-[15px]', className)} {...rest}>{children ?? ''}</GlassButton>
+      className={cx(RAD[size], 'font-extrabold', v === 'glass' ? 'g-clear' : TINT[v], sq, size === 'lg' && 'text-[15px]', className)} {...rest}>{children ?? ''}</GlassButton>
   }
   return mref ? <span ref={mref} data-mw="" className={cx('inline-flex', wrap)}>{el}</span> : el
 }
@@ -146,7 +148,7 @@ export function Empty({ icon, t, sub, children, mood, size = 112 }: { icon?: str
   )
 }
 
-/** THRE3RIC 트릭 코인: 둥근 사각 코인 · 빙하 파랑 · 가운데 3 (E3의 대칭) */
+/** THRE3RIC COIN: 둥근 사각 코인 · 빙하 파랑 · 가운데 3 (E3의 대칭) */
 export function Coin({ size = 16, className = '' }: { size?: number; className?: string }) {
   return (
     <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={cx('shrink-0', className)}>
@@ -158,6 +160,18 @@ export function Coin({ size = 16, className = '' }: { size?: number; className?:
   )
 }
 export const tcL = (n: number) => n.toLocaleString() + ' TC'
+
+/** TRICK 포인트: 짙은 파랑 둥근 사각 · 흰 T · 반짝임 (TRICK REWARD) */
+export function Pt({ size = 16, className = '' }: { size?: number; className?: string }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 24 24" aria-hidden="true" className={cx('shrink-0', className)}>
+      <defs><linearGradient id="ptg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#7FC2FF" /><stop offset=".5" stopColor="#3D7BFF" /><stop offset="1" stopColor="#1D3FD8" /></linearGradient></defs>
+      <rect x="2" y="2" width="20" height="20" rx="7" fill="url(#ptg)" /><rect x="2.6" y="2.6" width="18.8" height="18.8" rx="6.4" fill="none" stroke="#fff" strokeOpacity=".6" strokeWidth=".9" />
+      <path d="M7.6 7.6h8.8M12 7.6v9" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /><path d="M17.4 13.2l.55 1.25 1.25.55-1.25.55-.55 1.25-.55-1.25-1.25-.55 1.25-.55z" fill="#fff" />
+    </svg>
+  )
+}
+export const ptL = (n: number) => n.toLocaleString() + 'P'
 
 /** D-ot 동전 (DKO 무료 재화) */
 export function Dot({ size = 16 }: { size?: number }) {

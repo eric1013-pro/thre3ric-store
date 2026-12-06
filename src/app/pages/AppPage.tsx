@@ -11,7 +11,7 @@ import { NewsCard } from '../shared/News'
 import { useNav } from '../nav'
 import PageHead from './PageHead'
 import ShareSheet from './ShareSheet'
-import { Wallet } from '../shared/Wallet'
+import { ShortTc } from '../shared/Wallet'
 
 const FB: Record<string, { l: string; c: string; ic: string }> = { idea: { l: '제안', c: '#FFC46B', ic: 'idea' }, bug: { l: '버그', c: '#FF8A9A', ic: 'flag' }, love: { l: '칭찬', c: '#FF9BC8', ic: 'heart' } }
 export const shareUrl = (w: Work) => APP_URL + '?store#/app/' + w.id
@@ -97,7 +97,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
       {/* 하위 문서: 같은 저장소 안의 다른 페이지 */}
       {(w.subs || []).length > 0 && (
         <section className="mt-7 px-5">
-          <div className="mb-2.5 flex items-end justify-between"><h2 className="text-[19px] font-extrabold text-tx">하위 문서</h2>{w.repo && <span className="flex items-center gap-1 text-[12px] font-semibold text-tx3"><Ic n="code" s={12} />{w.repo}</span>}</div>
+          <div className="mb-2.5 flex items-end justify-between"><h2 className="text-[19px] font-extrabold text-tx">하위 문서</h2></div>
           <div className="card overflow-hidden rounded-card">
             {w.subs!.map((x, i) => (
               <button key={x.id} type="button" onClick={e => openSub(x, e.currentTarget.querySelector('[data-ic]') as HTMLElement)} className="press rise flex w-full items-center gap-3 border-b border-line px-3.5 py-3 text-left last:border-0" style={{ '--d': i * 40 + 'ms' } as CSSProperties}>
@@ -198,7 +198,7 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
       {/* 정보 */}
       <section className="mt-10 px-5">
         <h2 className="mb-2 text-[21px] font-extrabold text-tx">정보</h2>
-        {[['제공', S ? S.name : '-'], ['분류', catL(w.cat)], ['종류', w.kind === 'code' ? '코드로 올린 앱 · 기록은 이 기기에 저장돼요' : '링크로 연결된 앱'], ['크기', bytes(w.size) || '-'], ['버전', 'v' + (w.ver || 1)], ['처음 공개', w.createdAt ? new Date(w.createdAt).toLocaleDateString('ko-KR') : '-'], ['가격', p ? p + ' 트릭 코인' : '무료'], ['리믹스', w.remix === false ? '허용 안 함' : '허용'], ...(w.repo ? [['저장소', 'github.com/' + w.repo]] : [])].map(([a, b]) => (
+        {[['제공', S ? S.name : '-'], ['분류', catL(w.cat)], ['종류', w.kind === 'code' ? '코드로 올린 앱 · 기록은 이 기기에 저장돼요' : '링크로 연결된 앱'], ['크기', bytes(w.size) || '-'], ['버전', 'v' + (w.ver || 1)], ['처음 공개', w.createdAt ? new Date(w.createdAt).toLocaleDateString('ko-KR') : '-'], ['가격', p ? p + ' THRE3RIC COIN' : '무료'], ['리믹스', w.remix === false ? '허용 안 함' : '허용']].map(([a, b]) => (
           <div key={a} className="flex justify-between gap-4 border-b border-line py-3 text-[14.5px]"><span className="text-tx2">{a}</span><span className="text-right font-semibold text-tx">{b}</span></div>
         ))}
       </section>
@@ -249,21 +249,20 @@ function OrigStory({ w, S }: { w: Work; S?: Studio }) {
   )
 }
 
-/** 사기: 트릭 코인으로 밀어서 결제 (모자라면 그 자리에서 충전) */
+/** 사기: THRE3RIC COIN으로 밀어서 결제 (모자라면 지갑에서 충전 요청) */
 function Buy({ w }: { w: Work }) {
   const me = useStore(s => s.me)
   const nav = useNav(), close = useMorphClose()
-  const [done, setDone] = useState(false), [charge, setCharge] = useState(false)
+  const [done, setDone] = useState(false)
   const p = price(w), have = tcOf(me)
   const [start] = useState(have)
   const short = have < p && !done
   return (
     <div>
-      <SheetHead title={w.title} sub={done ? '내 앱에 들어왔어요. 언제든 바로 열 수 있어요.' : p + ' 트릭 코인으로 사면 언제든 바로 열 수 있어요.'} icon={<AppIcon w={w} size={52} />} />
-      <div className="flex items-center justify-between rounded-btn bg-fill px-4 py-3 text-[14px]"><span className="text-tx2">내 트릭 코인</span><b className={cx('flex items-center gap-1.5 tabular-nums', short ? 'text-bad' : 'text-tx')}><Coin size={16} />{(done ? start : have).toLocaleString()} → {Math.max(0, (done ? start : have) - p).toLocaleString()}</b></div>
+      <SheetHead title={w.title} sub={done ? '내 앱에 들어왔어요. 언제든 바로 열 수 있어요.' : p + ' THRE3RIC COIN으로 사면 언제든 바로 열 수 있어요.'} icon={<AppIcon w={w} size={52} />} />
+      <div className="flex items-center justify-between rounded-btn bg-fill px-4 py-3 text-[14px]"><span className="text-tx2">내 THRE3RIC COIN</span><b className={cx('flex items-center gap-1.5 tabular-nums', short ? 'text-bad' : 'text-tx')}><Coin size={16} />{(done ? start : have).toLocaleString()} → {Math.max(0, (done ? start : have) - p).toLocaleString()}</b></div>
       <div className="mt-4">
-        {short ? (charge ? <div className="swap-in"><Wallet need={p} onDone={() => setCharge(false)} /></div>
-          : <Btn v="soft" className="w-full" icon={<Coin size={16} />} onClick={() => setCharge(true)}>{p - have} TC 모자라요 · 충전하기</Btn>)
+        {short ? <ShortTc need={p} />
           : <SlideConfirm okLabel="구매 완료" busyLabel="결제하는 중" onConfirm={async () => { await act.buy(w); setDone(true) }}>{'밀어서 ' + p + ' TC 결제'}</SlideConfirm>}
       </div>
       {done && <Btn v="acc" className="swap-in mt-3 w-full" wrap="w-full" icon={<Ic n="play" s={17} fill />} onClick={() => { close(); setTimeout(() => nav.run(w), 420) }}>바로 열기</Btn>}

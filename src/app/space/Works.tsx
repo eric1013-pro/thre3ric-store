@@ -7,6 +7,7 @@ import { Ic } from '../icons'
 import { NewsCard, newsOf } from '../shared/News'
 import { useNav } from '../nav'
 import Head from '../shared/Head'
+import { StudioOverview } from './Home'
 import { NoStudio, StudioSwitch, useCur } from './common'
 
 const SORT = [{ value: 'up', label: '최근 고친 순', icon: 'clock' }, { value: 'hot', label: '많이 연 순', icon: 'flame' }, { value: 'star', label: '별점 순', icon: 'star' }, { value: 'fb', label: '반응 많은 순', icon: 'chat' }]
@@ -18,14 +19,15 @@ export default function Works() {
   const [v, setV] = useState<'works' | 'news'>('works')
   const [so, setSo] = useState('up')
   const [gone, setGone] = useState<Record<string, 1>>({})
-  if (!S) return <><Head title="작품" sub="E3 SPACE" /><NoStudio what="작품 올리기" /></>
+  if (!S) return <><Head title="작품" /><StudioOverview /></>
   const nc = (id: string) => cms.filter(c => c.w === id && !c.re).length
   const W = works.filter(w => w.studio === S.id).sort((a, b) => so === 'hot' ? (+(b.plays || 0)) - (+(a.plays || 0)) : so === 'star' ? avg(b) - avg(a) : so === 'fb' ? nc(b.id) - nc(a.id) : (b.updatedAt || b.createdAt || 0) - (a.updatedAt || a.createdAt || 0))
   const news = newsOf(cms, S.id)
   return (
     <>
       <Head title="작품" sub={S.name} right={<StudioSwitch S={S} />} />
-      <div className="px-5"><Seg value={v} onChange={setV} options={[{ value: 'works', label: <><Ic n="box" s={15} />작품</>, n: W.length }, { value: 'news', label: <><Ic n="image" s={15} />소식</>, n: news.length }]} /></div>
+      <StudioOverview />
+      <div className="mt-7 px-5"><Seg value={v} onChange={setV} options={[{ value: 'works', label: <><Ic n="box" s={15} />작품</>, n: W.length }, { value: 'news', label: <><Ic n="image" s={15} />소식</>, n: news.length }]} /></div>
       {v === 'works' ? (
         <div key="w" className="swap-in">
           <div className="mt-4 px-5">

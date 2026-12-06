@@ -47,7 +47,7 @@ export default function StudioPage({ id, sec }: { id: string; sec?: 'road' | 'ne
       <div className="relative -mt-3 flex justify-center gap-2.5 px-5">
         {S.off ? <Btn v="acc" wrap="min-w-[150px]" className="w-full" icon={<Ic n="play" s={17} fill />} onClick={(e: any) => { const w = W[0]; if (w) nav.run(w, { from: e.currentTarget }) }}>{S.name} 열기</Btn>
           : <Btn v={fol ? 'navy' : 'acc'} className="min-w-[130px]" icon={<Ic n={fol ? 'check' : 'plus'} s={17} w={2.6} />} onClick={() => { act.follow(S); vib(8) }}><span key={fol ? 1 : 0} className="act-swap">{fol ? '팔로잉' : '팔로우'}</span></Btn>}
-        {mine && <Btn v="navy" icon={<Ic n="sliders" s={17} />} onClick={() => nav.goSpace('home')}>SPACE에서 관리</Btn>}
+        {mine && <Btn v="navy" icon={<Ic n="sliders" s={17} />} onClick={() => nav.goSpace('works')}>SPACE에서 관리</Btn>}
       </div>
 
       {/* 팀 */}

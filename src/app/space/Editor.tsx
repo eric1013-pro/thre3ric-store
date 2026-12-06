@@ -1,7 +1,7 @@
 // 작품 올리기 · 고치기
 //  ① 올리기: HTML 파일(끌어다 놓기 · 고르기) / 코드 붙여넣기 / 사이트 연결 — 파일을 읽으면 제목 · 설명을 알아서 채우고, 열리지 않을 위험(따로 있는 파일 참조)을 미리 알려 줘요
 //  ② 꾸미기: 아이콘(직접 그린 그림 · 사진 편집) · 두 가지 색(사진에서 자동으로 뽑아 제안) · 스크린샷
-//  ③ 소개: 이름 · 설명 · 분류 · 태그 · 가격(트릭 코인) · 오리지널 · 리믹스
+//  ③ 소개: 이름 · 설명 · 분류 · 태그 · 가격(THRE3RIC COIN) · 오리지널 · 리믹스
 //  ④ 공개: 확인 목록 · 미리 실행 · (고칠 땐) 업데이트 노트 · 밀어서 공개
 import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { act, bytesOf, space, ST_MAX, toast, useStore, type Draft } from '@/lib/store'
@@ -306,7 +306,7 @@ function StepInfo({ d, up, old }: { d: Draft; up: (p: Partial<Draft>) => void; o
         <div className="flex flex-wrap gap-1.5">{d.tags.map(t => <button key={t} type="button" onClick={() => up({ tags: d.tags.filter(x => x !== t) })} className="ed-pop press flex h-8 items-center gap-1 rounded-ctl bg-accsoft px-2.5 text-[13px] font-bold text-acctx">#{t}<Ic n="x" s={12} /></button>)}</div>
         {d.tags.length < 6 && <form onSubmit={e => { e.preventDefault(); addTag() }} className="mt-2 flex gap-2"><input value={tag} onChange={e => setTag(e.target.value)} placeholder="#레이싱" enterKeyHint="done" className={FIELD + ' h-11 text-[15px]'} /><button type="submit" className="btn md btn-fill">추가</button></form>}
       </Card>
-      <Card t="가격" sub="THRE3RIC 트릭 코인(TC) · THRE3RIC 작품 어디서나 쓰는 코인이에요">
+      <Card t="가격" sub="THRE3RIC COIN(TC) · THRE3RIC 작품 어디서나 쓰는 코인이에요">
         <div className="grid grid-cols-3 gap-2">{PRICES.map(p => <button key={p} type="button" onClick={() => { up({ price: p }); vib(4) }} className={cx('btn md transition-colors duration-200', d.price === p ? 'btn-acc' : 'btn-fill')}>{p ? <><Coin size={15} />{p}</> : '무료'}</button>)}</div>
         <label className="mt-3 flex items-center gap-2 text-[13px] font-semibold text-tx2">직접 적기<input type="number" inputMode="numeric" min={0} max={500} value={d.price || ''} onChange={e => up({ price: Math.max(0, Math.min(500, Math.round(+e.target.value || 0))) })} placeholder="0" className={FIELD + ' h-10 !w-28 px-3 text-[15px] font-bold'} />TC</label>
         <p className="mt-2 text-[12px] leading-relaxed text-tx3">게임 안에서 아이템을 팔 때도 같은 코인을 써요: <code className="rounded-[5px] bg-fill px-1 text-[11.5px] text-tx2">parent.postMessage(&#123; t3pay: &#123; id, n: 5, item: '부스터' &#125; &#125;, '*')</code></p>

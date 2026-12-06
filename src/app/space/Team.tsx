@@ -21,13 +21,13 @@ export default function Team() {
   const cms = useStore(s => s.cms)
   const [v, setV] = useState<'chat' | 'crew'>('chat')
   useEffect(() => { const f = (e: Event) => { const d = (e as CustomEvent).detail; setV(d === 'crew' ? 'crew' : 'chat') }; window.addEventListener('e3-team', f); return () => window.removeEventListener('e3-team', f) }, [])
-  if (!S) return <><Head title="팀" sub="E3 SPACE" /><NoStudio what="팀 채팅" /></>
+  if (!S) return <><Head title="콜라보" /><NoStudio what="팀 채팅" /></>
   const team = [S.by, ...(S.members || [])].filter((x, i, a) => x && a.indexOf(x) === i)
   const coop = team.length >= 2
   const nMsg = cms.filter(c => c.w === 'team:' + S.id).length
   return (
     <>
-      <Head title="팀" sub={coop ? S.name + ' · ' + team.length + '명이 함께' : S.name} right={<StudioSwitch S={S} />} />
+      <Head title="콜라보" sub={coop ? S.name + ' · ' + team.length + '명이 함께' : S.name} right={<StudioSwitch S={S} />} />
       <div className="px-5"><Seg value={v} onChange={setV} options={[{ value: 'chat', label: <><Ic n={coop ? 'chat' : 'lock'} s={15} />채팅</>, n: coop ? nMsg || undefined : undefined }, { value: 'crew', label: <><Ic n="users" s={15} />멤버</>, n: team.length }]} /></div>
       <div key={v} className="swap-in">{v === 'crew' ? <Crew S={S} /> : coop ? <Chat S={S} /> : <CoopGate S={S} onInvite={() => setV('crew')} />}</div>
     </>

@@ -13,7 +13,7 @@ export default function Stats() {
   const cms = useStore(s => s.cms), works = useStore(s => s.works), uid = useStore(s => s.uid)
   const [v, setV] = useState<'stat' | 'fb'>('stat')
   useEffect(() => { const f = (e: Event) => setV((e as CustomEvent).detail); window.addEventListener('e3-stats', f); return () => window.removeEventListener('e3-stats', f) }, [])
-  if (!S) return <><Head title="분석" sub="E3 SPACE" /><NoStudio what="통계와 피드백" /></>
+  if (!S) return <><Head title="분석" /><NoStudio what="통계와 피드백" /></>
   const ids = new Set([...works.filter(w => w.studio === S.id).map(w => w.id), 'test:' + S.id])
   const nOpen = cms.filter(c => ids.has(c.w) && c.fb && c.st !== 'done' && c.uid !== uid).length
   return (
