@@ -85,7 +85,7 @@ function TcPanel() {
   return (
     <>
       <div className="grid grid-cols-2 gap-2.5">
-        <Tile on={v === 'charge'} ic={<Ic n="plus" s={20} w={2.4} />} t="충전하기" s="계좌 입금 → 운영진 확인" onClick={() => setV(v === 'charge' ? 'none' : 'charge')} />
+        <Tile on={v === 'charge'} ic={<Ic n="plus" s={20} w={2.4} />} t="충전하기" s="입금 → 확인 → 지급" onClick={() => setV(v === 'charge' ? 'none' : 'charge')} />
         <Tile on={v === 'dot'} ic={<Dot size={20} />} t="D-ot으로 바꾸기" s={'1 COIN = ' + rate + ' D-ot'} onClick={() => setV(v === 'dot' ? 'none' : 'dot')} />
       </div>
       {v === 'charge' && <div className="swap-in mt-3"><ChargeFlow /></div>}
