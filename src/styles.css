@@ -346,7 +346,9 @@ input[type=range].rng::-moz-range-thumb { width: 26px; height: 26px; border: 0; 
 .gly-cell { animation: glyIn .42s cubic-bezier(.3,1.4,.5,1) backwards; animation-delay: var(--d, 0ms); }
 @keyframes glyIn { from { opacity: 0; transform: scale(.6) } }
 /* 분류 칩 줄: 유리 렌즈가 지나가는 얕은 홈 */
-.cat-track { background: var(--c-fill); box-shadow: inset 0 0 0 1px var(--c-line), inset 0 1px 2px rgba(0,0,0,.18); }
+.cat-track { background: transparent; }
+.cat-chip { background: color-mix(in oklab, var(--c-card) 82%, transparent); box-shadow: inset 0 0 0 1px var(--c-line); }
+.cat-chip.on { box-shadow: none; }
 /* 도움말: 유리 타일이 비칠 색면 (세계 색 오로라) */
 .help-bg { background: radial-gradient(120% 60% at 90% 0%, color-mix(in oklab, var(--c-acc) 38%, transparent), transparent 60%), radial-gradient(90% 50% at 0% 40%, color-mix(in oklab, var(--c-cy) 22%, transparent), transparent 65%), var(--c-bg); }
 .help-acc [data-glass-accordion-item] { color: var(--c-tx); }
@@ -512,3 +514,8 @@ input[type=range].rng::-moz-range-thumb { width: 26px; height: 26px; border: 0; 
 [data-glass-popup] [role=option][data-selected] { color: var(--c-acctx); }
 
 .share-prev { background: linear-gradient(135deg, color-mix(in oklab, var(--c-acc) 14%, var(--c-card)), var(--c-card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c-acc) 22%, transparent); }
+
+.fb-box { --tw-ring-color: color-mix(in oklab, var(--fc, var(--c-line)) 45%, transparent); }
+.fb-box:focus-within { box-shadow: 0 0 0 2px color-mix(in oklab, var(--fc, var(--c-acc)) 70%, transparent), 0 14px 30px -20px var(--fc, var(--c-acc)); }
+.fb-plus { box-shadow: 0 8px 20px -10px #2F8CF0; }
+.idea-hero { background: linear-gradient(135deg, color-mix(in oklab, #FFC46B 14%, var(--c-card)), var(--c-card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, #FFC46B 20%, transparent); isolation: isolate; }

@@ -7,8 +7,9 @@ import { useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperti
 import { act, bytesOf, space, ST_MAX, toast, useStore, type Draft } from '@/lib/store'
 import { ST_CAT, bytes, catL, price, type Work } from '@/lib/core'
 import { GLY_KEYS } from '@/lib/sandbox'
-import { AppIcon, Btn, Coin, OgChip, FIELD, Gly, Seg, SheetHead, SlideConfirm, StudioLogo, Switch, cx, pickFile, vib } from '../kit'
+import { AppIcon, Btn, Coin, OgChip, FIELD, Gly, Img, Seg, SheetHead, SlideConfirm, StudioLogo, Switch, cx, pickFile, vib } from '../kit'
 import { Ic } from '../icons'
+import { GlassLens } from '@/components/liquid-glass'
 import { APP_URL } from '@/lib/bridge'
 import { Morph, useMorph, useMorphClose } from '../morph'
 import { editPhoto } from '../PhotoEditor'
@@ -114,8 +115,8 @@ export default function Editor({ id, step: step0 }: { id?: string; step?: number
       </div>
 
       {step < 3 && <div className="sticky bottom-0 z-10 mt-6 flex gap-2.5 bg-gradient-to-t from-bg via-bg/95 to-transparent px-5 pb-[calc(var(--sab)+14px)] pt-6">
-        {step > 0 && <Btn v="navy" onClick={() => setStep(step - 1)}>이전</Btn>}
-        <button type="button" onClick={() => setStep(step + 1)} className="btn btn-acc flex-1">다음 · {STEPS[step + 1]}<Ic n="chevR" s={17} w={2.4} /></button>
+        {step > 0 && <Btn v="navy" square label="이전" onClick={() => setStep(step - 1)} icon={<Ic n="chevL" s={19} w={2.4} />} />}
+        <Btn v="acc" className="flex-1" onClick={() => setStep(step + 1)}>다음 · {STEPS[step + 1]}<Ic n="chevR" s={17} w={2.4} /></Btn>
       </div>}
       {step === 3 && <div className="h-[calc(var(--sab)+60px)]" />}
 
@@ -131,23 +132,19 @@ function Del({ title, onYes }: { title: string; onYes: () => Promise<void> }) {
 
 /* ── 단계 표시: 고른 단계 뒤로 알이 미끄러져요 ── */
 function Stepper({ step, setStep, done }: { step: number; setStep: (n: number) => void; done: boolean[] }) {
-  const row = useRef<HTMLDivElement>(null), pill = useRef<HTMLSpanElement>(null), last = useRef<{ x: number; w: number } | null>(null)
-  useLayoutEffect(() => {
-    const r = row.current, p = pill.current; if (!r || !p) return
-    const el = r.children[step + 1] as HTMLElement; if (!el) return
-    const to = { x: el.offsetLeft, w: el.offsetWidth }, from = last.current
-    p.style.width = to.w + 'px'; p.style.transform = `translate3d(${to.x}px,0,0)`
-    if (from && from.x !== to.x && p.animate) { const L = Math.min(from.x, to.x), R = Math.max(from.x + from.w, to.x + to.w); p.animate([{ transform: `translate3d(${from.x}px,0,0)`, width: from.w + 'px' }, { transform: `translate3d(${L}px,0,0)`, width: (R - L) + 'px', offset: .45 }, { transform: `translate3d(${to.x}px,0,0)`, width: to.w + 'px' }], { duration: 440, easing: 'cubic-bezier(.3,1.15,.4,1)' }) }
-    last.current = to
-  }, [step])
+  // 유리 렌즈(GlassLens)가 고른 단계로 미끄러지며 글자를 비춰요
   return (
-    <div ref={row} role="tablist" aria-label="단계" className="relative mt-4 grid grid-cols-4 gap-1 rounded-btn bg-fill p-1 ring-1 ring-line">
-      <span ref={pill} aria-hidden className="btn-acc pointer-events-none absolute left-0 top-1 h-[calc(100%-8px)] rounded-ctl" />
-      {STEPS.map((t, i) => (
-        <button key={t} type="button" role="tab" aria-selected={i === step} onClick={() => { setStep(i); vib(5) }} className={cx('relative z-[1] flex h-10 items-center justify-center gap-1 rounded-ctl text-[13.5px] font-extrabold transition-colors duration-300', i === step ? 'text-white' : 'text-tx2')}>
-          {done[i] && i !== step ? <Ic n="check" s={13} w={3} className="text-ok" /> : <span className={cx('text-[11px] font-black', i === step ? 'opacity-80' : 'opacity-50')}>{i + 1}</span>}{t}
-        </button>
-      ))}
+    <div role="tablist" aria-label="단계" data-glass-host="" className="ed-steps relative isolate mt-4 grid grid-cols-4 gap-1 rounded-btn bg-fill p-1 ring-1 ring-line">
+      <GlassLens value={String(step)} />
+      {STEPS.map((t, i) => {
+        const on = i === step
+        return (
+          <button key={t} type="button" role="tab" aria-selected={on} onClick={() => { if (!on) { setStep(i); vib(5) } }} className={cx('relative flex h-10 items-center justify-center gap-1 rounded-ctl text-[13.5px] font-extrabold outline-none transition-colors duration-300', on ? 'text-tx [[data-glass-traveling]_&]:text-tx3' : 'text-tx3')}>
+            {on && <span data-glass-highlight="" className="seg-hl absolute inset-0 rounded-ctl [[data-glass-moving]_&]:opacity-0" />}
+            <span className="relative z-20 flex items-center gap-1">{done[i] && !on ? <Ic n="check" s={13} w={3} className="text-ok" /> : <span className={cx('grid size-[17px] place-items-center rounded-[6px] text-[10.5px] font-black', on ? 'bg-acc text-white' : 'bg-fill')}>{i + 1}</span>}{t}</span>
+          </button>
+        )
+      })}
     </div>
   )
 }
@@ -258,7 +255,7 @@ function StepLook({ d, up }: { d: Draft; up: (p: Partial<Draft>) => void }) {
   // 사진에서 대표 색 두 개를 뽑아 표지 색으로 먼저 제안해요 (아직 기본 색이면 바로 입혀요)
   const suggest = async (url: string) => { const L = await pickColors(url).catch(() => []); if (!L.length) return; setSug(L); const isDef = d.cover.c[0] === PAL[0][0] && d.cover.c[1] === PAL[0][1]; if (isDef) setCover({ c: L[0] }) }
   const iconPhoto = async () => { const [f] = await pickFile('image/*'); if (!f) return; const r = await editPhoto(f, { aspect: 1, max: 256, title: '아이콘 사진', text: false }); if (r) { setCover({ img: r.url }); suggest(r.url) } }
-  const addShots = async () => { const F = (await pickFile('image/*', true)).slice(0, 4 - d.shots.length); if (!F.length) return; if (F.length === 1) { const r = await editPhoto(F[0], { max: 720, title: '스크린샷' }); if (r && r.url.length < 260000) { up({ shots: [...d.shots, r.url].slice(0, 4) }); if (!d.cover.img) suggest(r.url) } return } const L = await Promise.all(F.map(f => shrink(f, 720, 0.72).catch(() => ''))); const ok = L.filter(x => x && x.length < 260000); up({ shots: [...d.shots, ...ok].slice(0, 4) }); if (ok[0] && !d.cover.img) suggest(ok[0]) }
+  const addShots = async () => { const F = (await pickFile('image/*', true)).slice(0, 6 - d.shots.length); if (!F.length) return; if (F.length === 1) { const r = await editPhoto(F[0], { max: 720, title: '스크린샷' }); if (r && r.url.length < 260000) { up({ shots: [...d.shots, r.url].slice(0, 6) }); if (!d.cover.img) suggest(r.url) } return } const L = await Promise.all(F.map(f => shrink(f, 720, 0.72).catch(() => ''))); const ok = L.filter(x => x && x.length < 260000); up({ shots: [...d.shots, ...ok].slice(0, 6) }); if (ok[0] && !d.cover.img) suggest(ok[0]) }
   const keys = [...(d.cover.e && !GLY_KEYS.includes(d.cover.e) ? [d.cover.e] : []), ...GLY_KEYS]
   return (
     <div className="flex flex-col gap-4">
@@ -282,12 +279,12 @@ function StepLook({ d, up }: { d: Draft; up: (p: Partial<Draft>) => void }) {
           </button>) })}</div>
         <div className="mt-3 flex items-center gap-4 text-[13px] font-semibold text-tx2">{([0, 1] as const).map(i => <label key={i} className="flex items-center gap-2">{i ? '바탕' : '빛'}<input type="color" value={d.cover.c[i]} onChange={e => { const c = [...d.cover.c] as [string, string]; c[i] = e.target.value; setCover({ c }) }} className="h-8 w-10 cursor-pointer rounded-ctl border-0 bg-transparent p-0" /></label>)}</div>
       </Card>
-      <Card t="스크린샷" sub="최대 4장 · 하나씩 고르면 편집기로 다듬을 수 있어요" right={<span className="text-[12px] font-bold text-tx2">{d.shots.length}/4</span>}>
+      <Card t="스크린샷" sub="최대 6장 · 하나씩 고르면 편집기로 다듬을 수 있어요" right={<span className="text-[12px] font-bold text-tx2">{d.shots.length}/6</span>}>
         <div className="no-bar -mx-1 flex gap-2 overflow-x-auto px-1">
           {d.shots.map((s, i) => (
-            <span key={i} className="rise relative h-36 w-[84px] shrink-0 overflow-hidden rounded-btn ring-1 ring-line"><img src={s} alt={'스크린샷 ' + (i + 1)} className="size-full object-cover" />
+            <span key={i} className="rise relative h-36 w-[84px] shrink-0 overflow-hidden rounded-btn ring-1 ring-line"><Img src={s} alt={'스크린샷 ' + (i + 1)} className="size-full object-cover" />
               <button type="button" aria-label="빼기" onClick={() => up({ shots: d.shots.filter((_, j) => j !== i) })} className="press absolute right-1 top-1 grid size-6 place-items-center rounded-[8px] bg-black/60 text-white"><Ic n="x" s={13} /></button></span>))}
-          {d.shots.length < 4 && <button type="button" onClick={addShots} className="press grid h-36 w-[84px] shrink-0 place-items-center rounded-btn border border-dashed border-line text-tx2"><Ic n="plus" s={22} /></button>}
+          {d.shots.length < 6 && <button type="button" onClick={addShots} className="press grid h-36 w-[84px] shrink-0 place-items-center rounded-btn border border-dashed border-line text-tx2"><Ic n="plus" s={22} /></button>}
         </div>
       </Card>
     </div>
@@ -302,7 +299,7 @@ function StepInfo({ d, up, old }: { d: Draft; up: (p: Partial<Draft>) => void; o
     <div className="flex flex-col gap-4">
       <Card t="이름"><div className="relative"><input value={d.title} onChange={e => up({ title: e.target.value.slice(0, 40) })} placeholder="예: 에임 연습장" className={FIELD + ' h-12 pr-14 text-[17px] font-bold'} /><small className="absolute right-3.5 top-1/2 -translate-y-1/2 text-[11px] font-bold tabular-nums text-tx3">{d.title.length}/40</small></div></Card>
       <Card t="소개" sub="첫 줄은 목록에 한 줄 소개로 나와요"><textarea value={d.desc} onChange={e => up({ desc: e.target.value.slice(0, 2000) })} rows={5} placeholder={'반응 속도와 트래킹을 연습해요.\n\n· 30초 모드\n· 최고 기록 저장'} className={FIELD + ' resize-none p-3.5 text-[15px] leading-relaxed'} /></Card>
-      <Card t="분류"><div className="flex flex-wrap gap-2">{ST_CAT.filter(c => c[0] !== 'all').map(([k, l]) => <button key={k} type="button" onClick={() => up({ cat: k })} className={cx('btn md', d.cat === k ? 'btn-acc' : 'btn-fill')}>{l}</button>)}</div></Card>
+      <Card t="분류"><div className="flex flex-wrap gap-2">{ST_CAT.filter(c => c[0] !== 'all').map(([k, l]) => <Btn key={k} v={d.cat === k ? 'acc' : 'glass'} size="md" onClick={() => { up({ cat: k }); vib(4) }} className={d.cat === k ? '' : '!text-tx'}>{l}</Btn>)}</div></Card>
       <Card t="태그" sub="최대 6개 · STORE 분류 칩과 검색에 쓰여요">
         <div className="flex flex-wrap gap-1.5">{d.tags.map(t => <button key={t} type="button" onClick={() => up({ tags: d.tags.filter(x => x !== t) })} className="ed-pop press flex h-8 items-center gap-1 rounded-ctl bg-accsoft px-2.5 text-[13px] font-bold text-acctx">#{t}<Ic n="x" s={12} /></button>)}</div>
         {d.tags.length < 6 && <form onSubmit={e => { e.preventDefault(); addTag() }} className="mt-2 flex gap-2"><input value={tag} onChange={e => setTag(e.target.value)} placeholder="#레이싱" enterKeyHint="done" className={FIELD + ' h-11 text-[15px]'} /><button type="submit" className="btn md btn-fill">추가</button></form>}

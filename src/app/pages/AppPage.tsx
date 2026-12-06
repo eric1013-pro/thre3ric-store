@@ -3,7 +3,7 @@ import { useEffect, useRef, useState, type CSSProperties, type ReactNode } from 
 import { act, toast, useStore } from '@/lib/store'
 import { APP_URL } from '@/lib/bridge'
 import { ago, avg, isOrig, bytes, catL, fnum, nLikes, nPlayers, nStars, owns, price, roadOf, roadPub, subUrl, tcOf, PHASE, type Comment, type Phase, type Studio, type Sub, type Work } from '@/lib/core'
-import { AppIcon, AppRow, Avatar, Btn, Coin, Empty, IBtn, OrigTag, FIELD, Img, Leaving, SectionHead, Select, SheetHead, Sort, SlideConfirm, StarRate, Stars, UpVote, cx, nickOf, vib } from '../kit'
+import { AppIcon, AppRow, Avatar, Btn, Coin, Empty, IBtn, OrigTag, FIELD, Seg, Img, Leaving, SectionHead, Select, SheetHead, Sort, SlideConfirm, StarRate, Stars, UpVote, cx, nickOf, vib } from '../kit'
 import { Ic } from '../icons'
 import { Morph, MenuButton, MenuItem, MenuSep, useMorph, useMorphClose, type MorphCtl } from '../morph'
 import { RoadCard } from '../shared/Road'
@@ -178,9 +178,11 @@ export default function AppPage({ id, buy }: { id: string; buy?: boolean }) {
 
       {/* 피드백 */}
       <section className="mt-10 px-5">
-        <div className="mb-3 flex items-end justify-between"><h2 className="text-[21px] font-extrabold text-tx">피드백 <small className="text-[14px] font-bold text-tx3">{nFbOpen}개 열림</small></h2>
-          <button type="button" onClick={e => write('fb', e.currentTarget)} className="btn sm btn-soft"><Ic n="plus" s={15} w={2.4} />남기기</button></div>
-        {cms.some(x => x.w === w.id && x.fb) && <div className="mb-3 flex justify-end"><Sort label="피드백 보기" value={fbView} onChange={setFbView} options={[{ value: 'top', label: '공감 많은 순', icon: 'arrowUp' }, { value: 'new', label: '최신순', icon: 'clock' }, { value: 'bug', label: '버그만', icon: 'flag' }, { value: 'idea', label: '제안만', icon: 'idea' }, { value: 'love', label: '칭찬만', icon: 'heart' }]} /></div>}
+        <div className="mb-3 flex items-center justify-between gap-2"><h2 className="min-w-0 truncate text-[21px] font-extrabold text-tx">피드백 <small className="text-[14px] font-bold text-tx3">{nFbOpen}개 열림</small></h2>
+          <span className="flex shrink-0 items-center gap-2">
+            {cms.some(x => x.w === w.id && x.fb) && <Sort label="피드백 보기" value={fbView} onChange={setFbView} options={[{ value: 'top', label: '공감 많은 순', icon: 'arrowUp' }, { value: 'new', label: '최신순', icon: 'clock' }, { value: 'bug', label: '버그만', icon: 'flag' }, { value: 'idea', label: '제안만', icon: 'idea' }, { value: 'love', label: '칭찬만', icon: 'heart' }]} />}
+            <Btn v="acc" size="md" square label="피드백 남기기" className="!h-[38px] !w-[38px] fb-plus" onClick={(e: any) => write('fb', e.currentTarget)} icon={<Ic n="plus" s={19} w={2.6} />} />
+          </span></div>
         <div className="flex flex-col gap-2">
           {fbs.length ? fbs.slice(0, 5).map((x, i) => {
             const up = !!(x.ups || {})[uid || '']; const T = FB[x.fb || 'idea'] || FB.idea
@@ -287,28 +289,42 @@ function Buy({ w }: { w: Work }) {
   )
 }
 
-/** 리뷰 · 피드백 쓰기 */
+/** 리뷰 · 피드백 쓰기: 종류를 고르면(유리 렌즈) 색 · 안내 · 빠른 문장이 바뀌어요 */
+const FB_HINT: Record<string, { ph: string; tip: string; q: string[] }> = {
+  bug: { ph: '예: 2단계에서 점프하면 벽을 통과해요', tip: '어디서 · 무엇을 했더니 · 어떻게 됐는지 적으면 빨리 고쳐져요', q: ['어디서: ', '했던 것: ', '기기: '] },
+  idea: { ph: '예: 소리를 끄는 버튼이 있으면 좋겠어요', tip: '있으면 좋겠는 것, 바뀌면 좋겠는 것을 적어 주세요', q: ['이런 기능이 있으면: ', '조작이 이랬으면: '] },
+  love: { ph: '예: 타격감이 정말 좋아요!', tip: '좋았던 점은 만든 사람에게 큰 힘이 돼요', q: ['특히 좋았던 점: ', '계속 하게 되는 이유: '] },
+}
 export function Write({ w, kind, mine: my, test }: { w: Work; kind: 'review' | 'fb'; mine?: Comment; test?: { bt?: string | null; rd: string; v?: number } }) {
-  const uid = useStore(s => s.uid)
   const close = useMorphClose()
-  const star = (w.stars || {})[uid || ''] || 0
   const edit = kind === 'review' && !!my
   const [t, setT] = useState(edit ? my!.t : ''), [fb, setFb] = useState('idea'), [busy, setBusy] = useState(false)
+  const ta = useRef<HTMLTextAreaElement>(null)
   const send = async () => {
     if (busy || !t.trim()) return; setBusy(true)
     const ok = edit ? await act.editComment(my!, t) : await act.comment(w, t, kind === 'fb' ? { fb, ...(test ? { bt: test.bt || 'alpha', rd: test.rd } : {}) } : {})
     setBusy(false); if (ok) { vib([6, 30, 10]); close(); toast(kind === 'fb' ? '피드백을 보냈어요. 고마워요!' : edit ? '리뷰를 고쳤어요' : '리뷰를 남겼어요', 'ok') }
   }
+  const T = FB[fb] || FB.idea, H = FB_HINT[fb] || FB_HINT.idea
+  const add = (q: string) => { const v = (t && !t.endsWith('\n') ? t + '\n' : t) + q; setT(v.slice(0, 300)); vib(4); setTimeout(() => { const e = ta.current; if (e) { e.focus(); e.setSelectionRange(e.value.length, e.value.length) } }, 30) }
   return (
     <div>
-      <SheetHead title={test ? '테스트 피드백' : kind === 'fb' ? '피드백 남기기' : edit ? '내 리뷰 고치기' : '리뷰 쓰기'} sub={test ? (test.bt ? PHASE[test.bt as Phase].l + ' ' : '') + '테스트' + (test.v ? ' v' + test.v : '') + '를 써 본 느낌을 보내요. 만든 사람의 분석 탭에 테스트 표시와 함께 모여요.' : kind === 'fb' ? '만든 사람에게 바로 전달돼요. 버그라면 어떻게 하면 생기는지 적어 주세요.' : w.title + '을(를) 써 본 느낌을 크루에게 알려 주세요.'} />
-      {kind === 'review' && !w.off && <div className="mb-3 flex justify-center rounded-btn bg-fill py-2"><StarRate value={star} onRate={n => act.star(w, n)} size={28} /></div>}
-      {kind === 'fb' && <div className="mb-3 grid grid-cols-3 gap-2">{Object.entries(FB).map(([k, v]) => (
-        <button key={k} type="button" onClick={() => { setFb(k); vib(5) }} className={cx('press flex h-11 items-center justify-center gap-1.5 rounded-btn text-[14px] font-extrabold transition-colors duration-300')} style={fb === k ? { background: v.c, color: '#1A1020' } : { background: 'var(--c-fill)', color: v.c }}><Ic n={v.ic} s={16} w={2.2} />{v.l}</button>))}</div>}
-      <div className="relative"><textarea data-autofocus value={t} onChange={e => setT(e.target.value)} maxLength={300} rows={4} placeholder={kind === 'fb' ? '예: 소리를 끄는 버튼이 있으면 좋겠어요' : '좋았던 점, 아쉬운 점'} className={FIELD + ' resize-none p-3.5 leading-relaxed'} /><span className={cx('pointer-events-none absolute bottom-2.5 right-3 text-[11.5px] font-bold tabular-nums', t.length > 270 ? 'text-bad' : 'text-tx3')}>{t.length}/300</span></div>
-      <div className="mt-4 grid grid-cols-2 gap-2.5">
+      <SheetHead title={test ? '테스트 피드백' : kind === 'fb' ? '피드백 남기기' : edit ? '내 리뷰 고치기' : '리뷰 쓰기'}
+        sub={test ? (test.bt ? PHASE[test.bt as Phase].l + ' ' : '') + '테스트' + (test.v ? ' v' + test.v : '') + ' · 만든 사람의 분석 탭에 테스트 표시와 함께 모여요' : kind === 'fb' ? w.title + ' 만든 사람에게 바로 전달돼요' : w.title + '을(를) 써 본 느낌을 크루에게 알려 주세요'}
+        icon={kind === 'fb' ? <span className="grid size-[46px] shrink-0 place-items-center rounded-[14px] transition-colors duration-300" style={{ background: T.c + '26', color: T.c }}><Ic key={fb} n={T.ic} s={22} w={2.2} className="ok-pop" /></span> : <AppIcon w={w} size={46} />} />
+      {kind === 'fb' && <Seg value={fb} onChange={(v: string) => { setFb(v); vib(5) }} options={Object.entries(FB).map(([k, v]) => ({ value: k, label: <><Ic n={v.ic} s={15} w={2.2} style={{ color: v.c }} />{v.l}</> }))} />}
+      {kind === 'fb' && <p key={'tip' + fb} className="swap-in mt-2.5 flex items-start gap-1.5 px-0.5 text-[12.5px] leading-relaxed text-tx2"><Ic n="info" s={14} className="mt-0.5 shrink-0" style={{ color: T.c }} />{H.tip}</p>}
+      <div className={cx('fb-box relative mt-3 rounded-[18px] ring-1 transition-shadow duration-300', kind === 'fb' ? '' : 'ring-line')} style={kind === 'fb' ? { ['--fc' as string]: T.c } : undefined}>
+        <textarea ref={ta} data-autofocus value={t} onChange={e => setT(e.target.value)} maxLength={300} rows={5} placeholder={kind === 'fb' ? H.ph : '좋았던 점, 아쉬운 점'} className="block w-full resize-none rounded-[18px] bg-fill p-3.5 pb-9 text-[15px] leading-relaxed text-tx outline-none placeholder:text-tx3" />
+        <span className="absolute inset-x-3 bottom-2 flex items-center gap-1.5">
+          {kind === 'fb' && H.q.map(q => <button key={q} type="button" onClick={() => add(q)} className="press h-6 rounded-[8px] bg-bg/50 px-2 text-[11px] font-bold text-tx2">+ {q.replace(': ', '')}</button>)}
+          <span className="flex-1" />
+          <span className={cx('text-[11.5px] font-bold tabular-nums', t.length > 270 ? 'text-bad' : 'text-tx3')}>{t.length}/300</span>
+        </span>
+      </div>
+      <div className="mt-4 grid grid-cols-[1fr_2fr] gap-2.5">
         <Btn v="fill" onClick={close}>취소</Btn>
-        <Btn v="acc" onClick={send} disabled={!t.trim() || busy} className="w-full">{busy ? '올리는 중' : kind === 'fb' ? '보내기' : edit ? '고치기' : '올리기'}</Btn>
+        <Btn v="acc" onClick={send} disabled={!t.trim() || busy} className="w-full" icon={<Ic n="send" s={16} />}>{busy ? '보내는 중' : kind === 'fb' ? T.l + ' 보내기' : edit ? '고치기' : '리뷰 올리기'}</Btn>
       </div>
     </div>
   )

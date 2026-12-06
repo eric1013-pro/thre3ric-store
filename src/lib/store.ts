@@ -244,7 +244,9 @@ export const space = {
     const code = W.kind === 'code' ? String(W.code || '') : ''
     if (W.kind === 'code' && W.code != null) { if (code.trim().length < 20) { toast('코드를 넣어 주세요.', 'err'); return null } if (bytesOf(code) > ST_MAX) { toast('코드가 너무 커요 (최대 15MB).', 'err'); return null } }
     const old = id ? S.works.find(x => x.id === id) : undefined
-    const o: any = { studio: W.studio, title, desc: String(W.desc || '').slice(0, 2000), cat: W.cat || 'game', tags: (W.tags || []).slice(0, 6), kind: W.kind, url, cover: W.cover, remix: W.remix !== false, pt: Math.max(0, Math.min(500, Math.round(+W.price || 0))), price: Math.max(0, Math.min(500, Math.round(+W.price || 0))) * 10, orig: !!W.orig, og: W.orig ? { since: String((W.og && W.og.since) || '').slice(0, 7), note: String((W.og && W.og.note) || '').slice(0, 400) } : null, shots: (W.shots || []).filter(x => typeof x === 'string' && x.startsWith('data:image/') && x.length < 260000).slice(0, 4), updatedAt: now() }
+    const o: any = { studio: W.studio, title, desc: String(W.desc || '').slice(0, 2000), cat: W.cat || 'game', tags: (W.tags || []).slice(0, 6), kind: W.kind, url, cover: W.cover, remix: W.remix !== false, pt: Math.max(0, Math.min(500, Math.round(+W.price || 0))), price: Math.max(0, Math.min(500, Math.round(+W.price || 0))) * 10, orig: !!W.orig, og: W.orig ? { since: String((W.og && W.og.since) || '').slice(0, 7), note: String((W.og && W.og.note) || '').slice(0, 400) } : null, updatedAt: now() }
+    // 스크린샷 최대 6장: 새 사진은 따로(workcode) 담고 작품 문서엔 짧은 참조만 남겨요 (문서 1MB 한도)
+    try { o.shots = await Promise.all((W.shots || []).filter(x => typeof x === 'string' && (x.startsWith('wc:') || (x.startsWith('data:image/') && x.length < 260000))).slice(0, 6).map(x => x.startsWith('data:') ? putImg(x) : x)) } catch { toast('스크린샷을 올리지 못했어요.', 'err'); return null }
     if (W.kind === 'code' && W.code != null) o.size = bytesOf(code); else if (old) o.size = old.size || 0; else o.size = 0
     // 오리지널 심사: 새로 신청하거나 반려된 뒤 다시 신청하면 '심사 중', 이미 승인된 건 그대로, 끄면 지워요
     if (!W.orig) Object.assign(o, { ogSt: null, ogWhy: '' })

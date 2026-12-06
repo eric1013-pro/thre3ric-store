@@ -4,6 +4,7 @@ import { space, useStore } from '@/lib/store'
 import { PHASE, ago, avg, dayLabel, fnum, nStars, nTesters, returning, roadOf, series, sumSeries, type Comment, type Phase, type Road, type Studio, type Work } from '@/lib/core'
 import { AppIcon, Avatar, Empty, FIELD, Seg, Select, Sort, cx, nickOf, vib } from '../kit'
 import { Ic } from '../icons'
+import { GlassLens } from '@/components/liquid-glass'
 import { useNav } from '../nav'
 import Head from '../shared/Head'
 import { NoStudio, StudioSwitch, useCur } from './common'
@@ -57,8 +58,12 @@ function Numbers({ S }: { S: Studio }) {
   const tests = roadOf(S).filter(x => x.st === 'test')
   return (
     <div className="mt-4 px-5">
-      {W.length > 1 && <div className="no-bar -mx-5 mb-3 flex gap-2 overflow-x-auto px-5">{[{ id: 'all', title: '전체' } as Work, ...W].map(w => (
-        <button key={w.id} type="button" onClick={() => { setPick(w.id); vib(5) }} className={cx('press flex h-9 shrink-0 items-center gap-1.5 rounded-ctl pl-1.5 pr-3 text-[13px] font-bold transition-colors duration-300', pick === w.id ? 'bg-acc text-white' : 'bg-fill text-tx2', w.id === 'all' && 'pl-3')}>{w.id !== 'all' && <AppIcon w={w} size={24} />}{w.title}</button>))}</div>}
+      {W.length > 1 && <div className="no-bar -mx-5 mb-3 overflow-x-auto px-5"><div role="tablist" aria-label="작품 고르기" data-glass-host="" className="relative isolate flex w-max gap-1 rounded-btn bg-fill p-1 ring-1 ring-line">
+        <GlassLens value={pick} />
+        {[{ id: 'all', title: '전체' } as Work, ...W].map(w => { const on = pick === w.id; return (
+          <button key={w.id} type="button" role="tab" aria-selected={on} onClick={() => { if (!on) { setPick(w.id); vib(5) } }} className={cx('relative flex h-9 shrink-0 items-center gap-1.5 rounded-ctl pl-1.5 pr-3 text-[13px] font-bold outline-none transition-colors duration-300', on ? 'text-tx [[data-glass-traveling]_&]:text-tx3' : 'text-tx3', w.id === 'all' && 'pl-3')}>
+            {on && <span data-glass-highlight="" className="seg-hl absolute inset-0 rounded-ctl [[data-glass-moving]_&]:opacity-0" />}
+            <span className="relative z-20 flex items-center gap-1.5">{w.id !== 'all' && <AppIcon w={w} size={24} />}{w.title}</span></button>) })}</div></div>}
       <div className="grid grid-cols-2 gap-2.5">
         {[{ l: '오늘 연 크루', n: today, ic: 'play', s: '한 사람 하루 한 번' }, { l: '최근 7일', n: wk, ic: 'calendar', s: prevWk ? (delta >= 0 ? '+' : '') + delta + '% · 지난주보다' : '지난주 기록 없음', up: delta >= 0 }, { l: '다시 찾은 크루', n: ret, ic: 'refresh', s: '이틀 이상 연 사람' }, { l: '평균 별점', n: star, d: 1, ic: 'star', s: rated.length ? '평가 ' + rated.reduce((a, w) => a + nStars(w), 0) + '개' : '아직 평가 없음' }].map((k, i) => (
           <div key={k.l} className="card rise rounded-card p-3.5" style={{ '--d': i * 45 + 'ms' } as CSSProperties}>
