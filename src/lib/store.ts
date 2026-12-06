@@ -128,6 +128,12 @@ export const act = {
     const m = S.me || {} as any; const n = String(note || '').trim().slice(0, 200)
     try { await B!.add('messages', { uid: S.uid, nick: m.nick || '크루', pos: m.pos || null, tier: m.tier || null, div: m.div || 3, admin: false, room, text: (n ? n + ' · ' : '') + '[' + (it.lab || '공유') + '] ' + (it.t || ''), shr: { k: it.k, lab: it.lab, t: String(it.t || '').slice(0, 60), s: String(it.s || '').slice(0, 90), link: it.link || null }, ...(n ? { note: n } : {}), createdAt: Date.now() }); return true } catch { toast('보내지 못했어요. 잠시 뒤 다시 해 주세요.', 'err'); return false }
   },
+  /** DKO 커뮤니티(자유 게시판)에 글로 공유: DKO가 shr 카드를 그대로 그려요 */
+  async shareCommunity(it: { k: string; lab: string; t: string; s?: string; link: any }, title: string, body: string) {
+    const m = S.me || {} as any
+    try { await B!.add('cposts', { ch: 'free', title: String(title || it.t || '').trim().slice(0, 60) || it.t, body: String(body || '').trim().slice(0, 2000), shr: { k: it.k, lab: it.lab, t: String(it.t || '').slice(0, 60), s: String(it.s || '').slice(0, 90), link: it.link || null }, uid: S.uid, nick: m.nick || '크루', votes: {}, nc: 0, createdAt: Date.now() }); return true }
+    catch { toast('커뮤니티에 올리지 못했어요.', 'err'); return false }
+  },
   async uncomment(id: string) { const c = S.cms.find(x => x.id === id); await B!.remove('workcm', id).catch(() => toast('지우지 못했어요.', 'err')); if (c) dropImg(c.img) },
   /** 공감 · 반응 (ups 칸만 고쳐요 → DKO 규칙에서 누구나 가능) */
   async up(x: Comment, v: any = 1) { if (x.uid === S.uid && v === 1) return; const U = { ...(x.ups || {}) }; if (U[S.uid!] === v || (v === 1 && U[S.uid!])) delete U[S.uid!]; else U[S.uid!] = v; await B!.update('workcm', x.id, { ups: U }).catch(() => {}) },

@@ -510,3 +510,5 @@ input[type=range].rng::-moz-range-thumb { width: 26px; height: 26px; border: 0; 
 [data-glass-popup] { border-radius: 20px !important; }
 [data-glass-popup] [role=option] { border-radius: 13px !important; font-weight: 600; }
 [data-glass-popup] [role=option][data-selected] { color: var(--c-acctx); }
+
+.share-prev { background: linear-gradient(135deg, color-mix(in oklab, var(--c-acc) 14%, var(--c-card)), var(--c-card)); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--c-acc) 22%, transparent); }

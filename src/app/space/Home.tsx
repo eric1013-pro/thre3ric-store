@@ -48,7 +48,7 @@ export default function MePage() {
             <div className="min-w-0 flex-1"><b className="block truncate text-[22px] font-black tracking-[-0.025em] text-tx">{(me && me.nick) || '크루'}</b><small className="text-[12.5px] font-bold text-tx2">{mode === 'demo' ? '예시 데이터로 보는 중' : 'DKO 계정으로 로그인'}</small></div>
           </div>
           <button type="button" onClick={e => nav.push({ k: 'wallet', fr: rectOf(e.currentTarget) } as any)} className="press relative mt-4 grid w-full grid-cols-3 gap-2 text-left">
-            {([[<Coin size={16} />, 'THRE3RIC COIN', tcOf(me)], [<Dot size={16} />, 'D-ot', dotOf(me)], [<Pt size={16} />, 'TRICK 포인트', rwOf(me).pts]] as const).map(([g, l, v], i) => (
+            {([[<Coin size={16} />, 'COIN', tcOf(me)], [<Dot size={16} />, 'D-ot', dotOf(me)], [<Pt size={16} />, '포인트', rwOf(me).pts]] as const).map(([g, l, v], i) => (
               <span key={i} className="rise rounded-btn bg-fill px-3 py-2.5" style={{ '--d': 60 + i * 40 + 'ms' } as CSSProperties}><small className="flex items-center gap-1 truncate text-[10.5px] font-extrabold text-tx2">{g}{l}</small><b className="block text-[18px] font-black text-tx"><Count n={v as number} /></b></span>))}
           </button>
           <div className="relative mt-2 grid grid-cols-3 gap-2">
