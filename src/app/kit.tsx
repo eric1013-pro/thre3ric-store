@@ -280,7 +280,7 @@ export function Select<T extends string>({ value, onChange, options, className =
  *  목록은 버튼과 같은 너비로 자라나와서 버튼 너비를 가장 긴 이름에 맞춰 둬요 (글자가 세로로 꺾이지 않게) */
 export function Sort<T extends string>({ value, onChange, options, label }: { value: T; onChange: (v: T) => void; options: { value: T; label: string; icon?: string }[]; label?: string }) {
   const longest = Math.max(...options.map(o => [...o.label].reduce((n, ch) => n + (/[가-힣]/.test(ch) ? 14 : ch === ' ' ? 4.5 : 8.5), 0)))
-  const w = Math.round(longest + 20 + 34 + 30)
+  const w = Math.round(longest + 62)
   return (
     <GlassSelect label={<span className="sr-only">{label || '정렬'}</span>} value={value} onValueChange={v => { if (v) { vib(5); onChange(v as T) } }} className="!w-auto !gap-0"
       triggerStyle={{ width: w }}
